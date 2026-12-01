@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <script>try{var t=localStorage.getItem('muntrick.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;if(localStorage.getItem('muntrick.lang')==='en')document.documentElement.lang='en'}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MunTrick — ইংরেজি শব্দ শেখার সহজ পদ্ধতি</title>
+  <meta name="description" content="MunTrick — Keyword, Memory Link আর গল্পের মাধ্যমে ইংরেজি শব্দ মনে রাখার বাংলা ওয়েবসাইট।">
+  <meta property="og:title" content="MunTrick — ট্রিকে ট্রিকে ইংরেজি শব্দ">
+  <meta property="og:description" content="Keyword + Memory Link + গল্প: ইংরেজি শব্দ মাথায় গেঁথে যাবে।">
+  <meta property="og:site_name" content="MunTrick">
+  <meta name="theme-color" content="#14213D">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <!-- Fonts: Hind Siliguri (Bangla), Lora (headings), Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+
+  <!-- Styles (order matters: base → layout → components → pages) -->
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="#home"><img class="logo-mark" src="assets/img/favicon.svg" alt="" width="30" height="30"><b class="lt">Mun<span>Trick</span></b></a>
+    <nav id="nav"></nav>
+    <div class="sp"></div>
+    <div id="mode-badge" class="mode-badge" hidden></div>
+    <div class="acc" title="উচ্চারণ">
+      <button data-action="voice.accent" data-accent="uk">🇬🇧 UK</button>
+      <button data-action="voice.accent" data-accent="us">🇺🇸 US</button>
+    </div>
+    <div class="pts" id="points" title="মোট পয়েন্ট">⭐ <span id="points-value">0</span></div>
+    <div class="tgl">
+      <button id="lang-btn" class="tg keep" data-action="ui.lang" title="View in English">EN</button>
+      <button id="theme-btn" class="tg" data-action="ui.theme" title="ডার্ক থিম">🌙</button>
+    </div>
+  </header>
+
+  <canvas id="confetti"></canvas>
+  <main class="wrap" id="app"><p class="center">লোড হচ্ছে…</p></main>
+
+  <noscript>এই সাইট চালাতে JavaScript চালু থাকতে হবে।</noscript>
+  <!-- App entry (ES module). Must be served over http(s), not opened as a file. -->
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
