@@ -1,0 +1,163 @@
+/* ==========================================================
+   main.js — অ্যাপ চালু করা (entry point)
+   ----------------------------------------------------------
+   ১) অগ্রগতি লোড  ২) ডেটাবেস (থাকলে)  ৩) data.json লোড
+   ৪) সব পেজের রুট রেজিস্টার  ৫) প্রথম পেজ দেখানো
+   নতুন পেজ যোগ করতে: pages/ ফোল্ডারে ফাইল বানিয়ে এখানে addRoute() দিন।
+   ========================================================== */
+import { CONFIG } from './config.js';
+import { $, toast, hash } from './core/utils.js';
+import { initStore, state } from './core/store.js';
+import { loadContent, lessonByNo } from './core/data.js';
+import { initActions } from './core/actions.js';
+import { initRouter, addRoute, setFallback, setBeforeEach, route, go } from './core/router.js';
+import { updatePointsBadge } from './core/ui.js';
+import { initAuth, onAuthChange, auth, userName } from './core/auth.js';
+import { markAccentButtons } from './core/voice.js';
+import { mode, isOwner, isPreview, tryOwnerKey, leaveOwnerMode, isLessonOpen, isStepOpen, needsPurchase, STEP_INDEX } from './core/access.js';
+
+import { introPage } from './pages/intro.js';
+import { homePage, learnedWords } from './pages/home.js';
+import { welcomePage } from './pages/welcome.js';
+import { coursesPage } from './pages/courses.js';
+import { lessonPage } from './pages/lesson.js';
+import { startFlashcards } from './pages/flashcards.js';
+import { startMatch } from './pages/match.js';
+import { startQuiz, stopTimer, carryOverWords } from './pages/quiz.js';
+import { examPage } from './pages/exam.js';
+import { storyPage } from './pages/story.js';
+import { reviewPage, reviewWords } from './pages/review.js';
+import { adminPage } from './pages/admin.js';
+import { accountPage, buyPage, paymentResultPage } from './pages/account.js';
+import { feedbackPage } from './pages/feedback.js';
+import { dailyPage, dailyReview } from './pages/daily.js';
+import { shuffle } from './core/utils.js';
+import { initProtect } from './core/protect.js';
+import { tr, isEn, setLang, getTheme, setTheme } from './core/lang.js';
+import { translateDom, watchDom } from './core/i18n.js';
+import { isEnrolled } from './core/enroll.js';
+import { checkoutPage } from './pages/checkout.js';
+import { registerActions } from './core/actions.js';
+
+/* ---------- Header (menu changes with mode / login) ---------- */
+function renderHeader() {
+  const inside = Boolean(auth.user) || !CONFIG.REQUIRE_LOGIN;
+  const nav = inside ? [
+    ['courses', tr('কোর্স', 'Courses')], ['home', tr('লেসন', 'Lessons')], ['daily', tr('📅 আজকের রুটিন', '📅 Today')],
+    ['review', tr('রিভিশন', 'Revision')], ['intro', tr('পদ্ধতি', 'Method')],
+    isPreview() && ['feedback', tr('💬 মতামত দিন', '💬 Feedback')],
+    isOwner() && ['admin', tr('এডমিন', 'Admin')],
+    auth.user ? ['account', '👤 ' + (userName().split(' ')[0] || tr('অ্যাকাউন্ট', 'Account'))] : ['welcome', tr('সাইন ইন', 'Sign in')]
+  ].filter(Boolean) : [['intro', tr('পদ্ধতি', 'Method')], ['welcome', tr('সাইন ইন / সাইন আপ', 'Sign in / Sign up')]];
+  $('#nav').innerHTML = nav.map(([r, t]) => `<a href="#${r}" data-route="${r}">${t}</a>`).join('');
+  const logo = document.querySelector('header .logo');
+  if (logo) logo.setAttribute('href', inside ? '#courses' : '#welcome');
+  const badge = $('#mode-badge');
+  if (isOwner()) badge.innerHTML = tr('👑 মালিক মোড <a href="#student-mode">শিক্ষার্থী হিসেবে দেখুন</a>', '👑 Owner mode <a href="#student-mode">View as student</a>');
+  else if (isPreview()) badge.innerHTML = tr('🔓 প্রিভিউ · সব লেসন খোলা', '🔓 Preview · all lessons open');
+  badge.hidden = !(isOwner() || isPreview());
+  const lb = $('#lang-btn'); if (lb) { lb.textContent = isEn() ? 'বাংলা' : 'EN'; lb.title = isEn() ? 'বাংলায় দেখুন' : 'View in English'; }
+  const tb = $('#theme-btn'); if (tb) { tb.textContent = getTheme() === 'dark' ? '☀️' : '🌙'; tb.title = tr(getTheme() === 'dark' ? 'লাইট থিম' : 'ডার্ক থিম', getTheme() === 'dark' ? 'Light theme' : 'Dark theme'); }
+  markAccentButtons();
+  translateDom(document.querySelector('header'));
+}
+
+/** লগইন ছাড়া যে পাতাগুলো খোলা যায় */
+const PUBLIC = /^(welcome|intro|owner-.+|student-mode|payment-success|payment-failed)?$/;
+/** কোর্সের ভেতরের পাতা — কোর্স কেনা না থাকলে চেকআউটে পাঠায় */
+const IN_COURSE = /^(home|lesson-.+|daily.*|review.*|checkup)$/;
+
+registerActions({
+  'ui.lang': () => { setLang(isEn() ? 'bn' : 'en'); renderHeader(); route(); },
+  'ui.theme': () => { setTheme(getTheme() === 'dark' ? 'light' : 'dark'); renderHeader(); }
+});
+
+/* ---------- Routes ---------- */
+function lessonRoute(nStr, step) {
+  const n = Number(nStr);
+  const l = lessonByNo(n);
+  if (!l) return go('home');
+  if (needsPurchase(l.ch)) return go('buy');
+  if (!isLessonOpen(n)) { toast(`🔒 আগের লেসনের পরীক্ষায় ${Math.round(CONFIG.PASS_MARK * 100)}% পেলে খুলবে`); return go('home'); }
+  if (step && !isStepOpen(n, STEP_INDEX[step])) { toast('🔒 আগের ধাপ শেষ করুন'); return go('lesson-' + n); }
+
+  switch (step) {
+    case 'flash': return startFlashcards([...carryOverWords(n), ...l.words], { back: 'lesson-' + n, title: 'Flash Cards · Lesson ' + n, lessonNo: n });
+    case 'match': return startMatch(n);
+    case 'sentence': return startQuiz({ mode: 'sentence', n, list: shuffle([...l.words, ...carryOverWords(n)]) });
+    case 'story': return storyPage(n);
+    case 'exam': return examPage(n);
+    default: return lessonPage(n);
+  }
+}
+
+function registerRoutes() {
+  addRoute(/^intro$/, introPage);
+  addRoute(/^welcome$/, welcomePage);
+  addRoute(/^courses$/, coursesPage);
+  addRoute(/^checkout-([\w-]+)$/, checkoutPage);
+  addRoute(/^home$/, homePage);
+  addRoute(/^checkup$/, () => {
+    const list = learnedWords();
+    if (!list.length) { toast('প্রথম লেসনের পরীক্ষায় পাস করলে এই পরীক্ষা খুলবে'); return go('home'); }
+    startQuiz({ mode: 'review', list: shuffle(list).slice(0, 20) });
+  });
+  addRoute(/^review$/, reviewPage);
+  addRoute(/^daily$/, dailyPage);
+  addRoute(/^daily-(\d+)(?:-(quiz))?$/, (n, step) => dailyReview(Number(n), step));
+  addRoute(/^review-cards$/, () => startFlashcards(reviewWords(), { back: 'review', title: 'রিভিশন ফ্লাশকার্ড' }));
+  addRoute(/^review-quiz$/, () => startQuiz({ mode: 'review', list: reviewWords() }));
+  addRoute(/^lesson-(\d+)(?:-(flash|match|sentence|story|exam))?$/, lessonRoute);
+  addRoute(/^account$/, accountPage);
+  addRoute(/^buy$/, buyPage);
+  addRoute(/^payment-success$/, () => paymentResultPage(true));
+  addRoute(/^payment-failed$/, () => paymentResultPage(false));
+  addRoute(/^feedback$/, feedbackPage);
+  addRoute(/^admin$/, () => (isOwner() ? adminPage() : (toast('🔒 এই পাতা শুধু মালিকের জন্য'), go('home'))));
+  addRoute(/^owner-(.+)$/, key => {
+    toast(tryOwnerKey(key) ? '👑 মালিক মোড চালু — সব লেসন খোলা' : '❌ ভুল মালিক-কোড');
+    renderHeader();
+    history.replaceState(null, '', location.pathname + location.search + '#courses');
+    route();
+  });
+  addRoute(/^student-mode$/, () => { leaveOwnerMode(); renderHeader(); toast('🎓 শিক্ষার্থী মোড'); go('courses'); });
+  setFallback(() => go(auth.user || !CONFIG.REQUIRE_LOGIN ? 'courses' : 'welcome'));
+  setBeforeEach(h => {
+    if (!h.endsWith('-exam')) stopTimer();
+    if (CONFIG.REQUIRE_LOGIN && !auth.user && !PUBLIC.test(h)) { go('welcome'); return false; }
+    if (IN_COURSE.test(h) && !isEnrolled('vocab')) {
+      toast(tr('🛒 আগে কোর্সটি কিনুন', '🛒 Please buy the course first'));
+      go('checkout-vocab'); return false;
+    }
+    return true;
+  });
+}
+
+/* ---------- Boot ---------- */
+async function boot() {
+  watchDom();
+  initStore(mode);
+  initActions();
+  initProtect(isOwner());
+  initRouter();
+  registerRoutes();
+  updatePointsBadge(false);
+  renderHeader();
+
+  try {
+    await Promise.all([initAuth(), loadContent()]);
+  } catch (err) {
+    console.error(err);
+    $('#app').innerHTML = '<p class="center">ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে পেজটি রিফ্রেশ করুন।</p>';
+    return;
+  }
+  onAuthChange(() => { renderHeader(); updatePointsBadge(false); route(); });
+  renderHeader();
+  updatePointsBadge(false);
+  route();
+}
+
+/* Handy for developers in the browser console */
+window.MunTrick = window.WordSmith = { hash, CONFIG, state: () => state };
+
+boot();

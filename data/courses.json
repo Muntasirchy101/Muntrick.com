@@ -1,0 +1,63 @@
+[
+ {
+  "id": "vocab",
+  "live": true,
+  "route": "home",
+  "icon": "book",
+  "color": "#F8E8D2",
+  "title": "ইংরেজি ভোকাবুলারি",
+  "en": "Vocabulary Mastery",
+  "desc": "Keyword + Memory Link + গল্পে শব্দ — বিগিনার থেকে অ্যাডভান্সড",
+  "price": 1500,
+  "features": [
+   [
+    "৫০টি লেসন · ৪৯৮টি শব্দ",
+    "50 lessons · 498 words"
+   ],
+   [
+    "৩ লেভেল: বিগিনার → অ্যাডভান্সড",
+    "3 levels: Beginner → Advanced"
+   ],
+   [
+    "Keyword + Memory Link + ছবি",
+    "Keyword + Memory Link + pictures"
+   ],
+   [
+    "৫০ পর্বের একটানা গল্প",
+    "A 50-episode continuous story"
+   ],
+   [
+    "শব্দের ভিডিও ও দৈনিক রিভিশন",
+    "Word videos & daily revision"
+   ],
+   [
+    "আজীবন অ্যাক্সেস",
+    "Lifetime access"
+   ]
+  ],
+  "title_en": "English Vocabulary",
+  "desc_en": "Learn words with Keyword + Memory Link + stories — Beginner to Advanced"
+ },
+ {
+  "id": "phrasal",
+  "live": false,
+  "icon": "chat",
+  "color": "#DDEBF6",
+  "title": "গল্পে গল্পে Phrasal Verb",
+  "en": "400 Phrasal Verbs",
+  "desc": "গল্পের মাধ্যমে ৪০০টি দরকারি phrasal verb",
+  "title_en": "Phrasal Verbs Through Stories",
+  "desc_en": "400 essential phrasal verbs, taught through stories"
+ },
+ {
+  "id": "spoken",
+  "live": false,
+  "icon": "mic",
+  "color": "#E6F2E1",
+  "title": "স্পোকেন ইংলিশ",
+  "en": "Spoken English",
+  "desc": "প্রতিদিনের কথাবার্তায় আত্মবিশ্বাসী ইংরেজি",
+  "title_en": "Spoken English",
+  "desc_en": "Confident English for everyday conversation"
+ }
+]

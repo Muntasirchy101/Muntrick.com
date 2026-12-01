@@ -1,0 +1,67 @@
+# ==========================================================
+# MunTrick — .htaccess (Apache / cPanel হোস্টিংয়ের জন্য)
+# Netlify, Cloudflare Pages, Vercel-এ এই ফাইল লাগে না (উপেক্ষা করে)।
+# ==========================================================
+
+# সঠিক ফাইল টাইপ
+AddType application/json .json
+AddType text/javascript .js
+AddType image/svg+xml .svg
+AddType image/webp .webp
+AddDefaultCharset UTF-8
+
+# HTTPS-এ পাঠানো (SSL চালু থাকলে)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ক্যাশিং: CSS/JS/ছবি ৭ দিন; data.json সবসময় নতুন করে দেখা
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType text/javascript "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType application/json "access plus 0 seconds"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# কম্প্রেশন (দ্রুত লোড)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/json image/svg+xml
+</IfModule>
+
+# নিরাপত্তা হেডার
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# ডকুমেন্টেশন ও সার্ভার কোড ওয়েবে দেখানো বন্ধ
+<FilesMatch "\.(md|sql|ts)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
+
+# ----------------------------------------------------------
+# ভিডিও সুরক্ষা (assets/videos): অন্য সাইট বা সরাসরি লিংকে খোলা বন্ধ
+# শুধু নিজের সাইটের পেজ থেকে চালানো যাবে; wget/curl-এর মতো টুল আটকাবে।
+# ⚠ এটা পুরো নিরাপত্তা নয় — IDM ব্রাউজারের ভেতর থেকে ধরতে পারে।
+# ----------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteCond %{REQUEST_URI} ^/assets/videos/.*\.(mp4|webm)$ [NC]
+  RewriteCond %{HTTP_HOST}@@%{HTTP_REFERER} !^(?:www\.)?([^@]+)@@https?://(?:www\.)?\1/ [NC]
+  RewriteRule . - [F,L]
+  RewriteCond %{REQUEST_URI} ^/assets/videos/ [NC]
+  RewriteCond %{HTTP_USER_AGENT} (wget|curl|aria2|python|libwww|httrack|youtube-dl|yt-dlp|ffmpeg) [NC]
+  RewriteRule . - [F,L]
+</IfModule>
+<FilesMatch "\.(mp4|webm)$">
+  Header set Content-Disposition "inline"
+  Header set X-Robots-Tag "noindex"
+</FilesMatch>

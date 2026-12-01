@@ -1,0 +1,155 @@
+/* ==========================================================
+   core/store.js — শিক্ষার্থীর অগ্রগতি (learner progress)
+   ----------------------------------------------------------
+   সব অগ্রগতি একটা অবজেক্টে থাকে (state)। ব্রাউজারের localStorage-এ
+   সেভ হয়; ডেটাবেস যুক্ত থাকলে auth.js লগইন করা ব্যবহারকারীর
+   অগ্রগতি Supabase-এর `progress` টেবিলেও সিঙ্ক করে।
+
+   state = {
+     points:   number,
+     accent:   'us' | 'uk',
+     examMin:  number,
+     seenIntro:boolean,
+     known:    { [word]: 1 },           // ফ্লাশকার্ডে "জানি"
+     wrong:    { [word]: 1..3 },        // রিভিশন তালিকা (কতবার ভুল)
+     lessons:  { [n]: { flash, match, sent, story, exam, passed } }
+   }
+   ========================================================== */
+import { CONFIG } from '../config.js';
+
+const emptyState = () => ({
+  points: 0,
+  accent: CONFIG.DEFAULT_ACCENT,
+  examMin: CONFIG.DEFAULT_EXAM_MINUTES,
+  seenIntro: false,
+  known: {},
+  wrong: {},
+  lessons: {},
+  srs: {},        // { [n]: { start, stage, next, log: [dates] } } — দৈনিক রিভিশন সূচি
+  daily: { streak: 0, last: '' }
+});
+
+export let state = emptyState();
+let storageKey = 'wordsmith.progress';
+let remoteSaver = null;           // set by auth.js when the user is logged in
+const listeners = new Set();
+
+let baseKey = 'wordsmith.progress';
+
+/** Different modes (student / preview / owner) keep separate progress. */
+export function initStore(mode) {
+  baseKey = storageKey = 'wordsmith.progress.v6.' + mode; // v6: লেসনের নতুন ক্রম, তাই অগ্রগতি নতুন করে
+  loadKey();
+}
+function loadKey() {
+  state = emptyState();
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (saved) state = { ...emptyState(), ...saved };
+  } catch { /* storage unavailable — keep in memory */ }
+}
+
+/** লগইন করা ব্যবহারকারীর নিজের অগ্রগতি (একই ব্রাউজারে একাধিক অ্যাকাউন্ট আলাদা থাকে)।
+ *  প্রথমবার লগইনে আগের (লগইন ছাড়া) অগ্রগতি তার অ্যাকাউন্টে চলে যায়। */
+export function useUser(id) {
+  storageKey = id ? baseKey + '.u.' + id : baseKey;
+  try {
+    if (id && !localStorage.getItem(storageKey) && localStorage.getItem(baseKey)) {
+      localStorage.setItem(storageKey, localStorage.getItem(baseKey));
+    }
+  } catch { /* ignore */ }
+  loadKey();
+  listeners.forEach(fn => fn(state));
+}
+
+export function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* ignore */ }
+  if (remoteSaver) remoteSaver(state);
+  listeners.forEach(fn => fn(state));
+}
+
+export const onChange = fn => listeners.add(fn);
+export const setRemoteSaver = fn => { remoteSaver = fn; };
+
+/** Replace the whole state (used after loading progress from the database). */
+export function replaceState(next) {
+  state = { ...emptyState(), ...next };
+  save();
+}
+
+/** Progress record of one lesson (created on first access). */
+export function lessonProgress(n) {
+  if (!state.lessons[n]) state.lessons[n] = { flash: false, match: 0, sent: 0, story: false, exam: 0, passed: false };
+  return state.lessons[n];
+}
+
+/* ---------- Revision list (ভুল শব্দ) ---------- */
+export function markWrong(word) {
+  state.wrong[word] = Math.min(3, (state.wrong[word] || 0) + 1);
+  save();
+}
+/** A correct answer in review / carry-over lowers the wrong count; 0 → removed. */
+export function markRight(word) {
+  if (!state.wrong[word]) return;
+  state.wrong[word]--;
+  if (state.wrong[word] <= 0) delete state.wrong[word];
+  save();
+}
+
+/* ---------- দৈনিক রিভিশন (Spaced Repetition) ----------
+   লেসন পাস করলে সূচি শুরু: ১, ২, ৪, ৭, ১৫, ৩০ দিন পর আবার রিভিশন।
+   আজ যে লেসন শিখলেন, কাল সেটা আবার আসবে + নতুন লেসন; পরশু আবার… */
+const dayStr = d => d.toISOString().slice(0, 10);
+export const todayStr = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return dayStr(d); };
+export const addDays = (str, k) => { const d = new Date(str + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + k); return dayStr(d); };
+export const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
+
+export function srsStart(n) {
+  state.srs = state.srs || {};
+  if (state.srs[n]) return;
+  const t = todayStr();
+  state.srs[n] = { start: t, stage: 0, next: addDays(t, CONFIG.REVIEW_DAYS[0]), log: [] };
+  save();
+}
+
+/** আজ (বা আগে) যে লেসনগুলোর রিভিশন বাকি — পুরোনো আগে */
+export function dueReviews(day = todayStr()) {
+  return Object.entries(state.srs || {})
+    .filter(([, r]) => r.stage < CONFIG.REVIEW_DAYS.length && r.next <= day)
+    .sort((a, b) => a[1].next.localeCompare(b[1].next) || a[0] - b[0])
+    .map(([n, r]) => ({ n: Number(n), ...r, late: daysBetween(r.next, day) }));
+}
+
+/** একটি লেসনের রিভিশন শেষ — পরের তারিখ ঠিক করা */
+export function srsDone(n) {
+  const r = state.srs?.[n];
+  const t = todayStr();
+  if (!r || r.log.includes(t)) return false;
+  r.log.push(t);
+  r.stage++;
+  const D = CONFIG.REVIEW_DAYS;
+  r.next = r.stage < D.length ? addDays(t, D[r.stage] - D[r.stage - 1]) : '9999-12-31';
+  markDayActive();
+  return true;
+}
+
+/** আজ কিছু শেখা/রিভিশন হলে streak বাড়ে */
+export function markDayActive() {
+  const t = todayStr();
+  const d = state.daily || (state.daily = { streak: 0, last: '' });
+  if (d.last === t) { save(); return; }
+  d.streak = d.last === addDays(t, -1) ? d.streak + 1 : 1;
+  d.last = t;
+  save();
+}
+
+/** সামনের k দিনে কোন লেসন রিভিশনে আসবে (সূচি দেখানোর জন্য) */
+export function upcomingReviews(k = 7) {
+  const t = todayStr();
+  const out = [];
+  for (let i = 1; i <= k; i++) {
+    const day = addDays(t, i);
+    out.push({ day, lessons: Object.entries(state.srs || {}).filter(([, r]) => r.next === day).map(([n]) => Number(n)) });
+  }
+  return out;
+}

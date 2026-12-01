@@ -1,0 +1,167 @@
+/* ==========================================================
+   MunTrick — base.css
+   Design tokens (colours), reset, typography, buttons, small helpers
+   ========================================================== */
+
+:root {
+  --navy:#14213D;
+  --gold:#C9A227;
+  --gold2:#E8D48B;
+  --cream:#FBF8F1;
+  --ink:#1d2433;
+  --muted:#6b7385;
+  --line:#E6DFCC;
+  --rose:#9B3D4A;
+  --em:#1F6F5C;
+  --emL:#E7F3EE;
+  --c1:#E08A9C;
+  --c2:#8AB4EE;
+  --c3:#3BB2A0;
+  --c4:#C7B97A;
+  --c5:#A796B8;
+  --c6:#F2A65A;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--cream);
+  color:var(--ink);
+  font-family:Inter,"Hind Siliguri",sans-serif;
+}
+
+.bn,
+p,
+li {
+  font-family:"Hind Siliguri",Inter,sans-serif;
+}
+
+.serif {
+  font-family:Lora,"Hind Siliguri",serif;
+}
+
+.sp {
+  flex:1;
+}
+
+h1 {
+  font-family:Lora,"Hind Siliguri";
+  color:var(--navy);
+  font-size:28px;
+  margin:6px 0 16px;
+}
+
+h2 {
+  font-family:Lora,"Hind Siliguri";
+  color:var(--navy);
+  font-size:20px;
+  margin:28px 0 12px;
+  border-bottom:2px solid var(--gold);
+  padding-bottom:6px;
+}
+
+.lbl {
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:600;
+}
+
+.bnm {
+  font-size:22px;
+  font-weight:700;
+  color:var(--rose);
+  font-family:"Hind Siliguri";
+}
+
+.kw {
+  color:var(--rose);
+  font-weight:700;
+  font-family:Lora;
+}
+
+.tbn {
+  color:#555;
+  font-size:15px;
+  margin-top:2px;
+  font-family:"Hind Siliguri";
+}
+
+.ctrl {
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  margin-top:16px;
+  flex-wrap:wrap;
+}
+
+.btn {
+  border-radius:10px;
+  padding:10px 16px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  background:#fff;
+  border:1px solid var(--line);
+  color:var(--navy);
+  font-family:"Hind Siliguri",Inter;
+}
+
+.btn.p {
+  background:var(--navy);
+  color:#fff;
+  border-color:var(--navy);
+}
+
+.btn.g {
+  background:var(--em);
+  color:#fff;
+  border-color:var(--em);
+}
+
+.btn.r {
+  background:#fff1f1;
+  color:var(--rose);
+  border-color:#f0caca;
+}
+
+.btn:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.cnt {
+  text-align:center;
+  color:var(--muted);
+  margin:8px 0;
+  font-weight:600;
+  font-family:"Hind Siliguri";
+}
+
+.spk {
+  background:rgba(255,255,255,.15);
+  border:0;
+  color:#fff;
+  border-radius:50%;
+  width:40px;
+  height:40px;
+  font-size:18px;
+  cursor:pointer;
+  margin-top:12px;
+}
+
+/* ---------- Helpers added in the refactor ---------- */
+.center { text-align: center; }
+.left { text-align: left; }
+.it { font-style: italic; }
+.emoji-xl { font-size: 56px; }
+.btn.gold { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+.btn.lg { font-size: 18px; padding: 12px 30px; }
+.btn.sm { padding: 3px 8px; font-size: 12px; }
+a.btn { text-decoration: none; display: inline-block; }
+.ctrl.start, .tog.start { justify-content: flex-start; }
+code { background: #f1ede2; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
