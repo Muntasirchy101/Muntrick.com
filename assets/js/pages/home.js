@@ -115,7 +115,7 @@ function packCard(l, paid) {
     <div class="pk-top"><span class="pk-no">Lesson ${no}</span>${p.exam ? `<span class="pk-score">${bnNum(p.exam)}%</span>` : ''}</div>
     <div class="pk-title">${esc(l.title)}</div>
     <div class="pk-mid">${state_ === 'locked' ? LOCK : TROPHY(p.passed)}${btn && state_ !== 'locked' ? btn : `<span class="pk-hint">আগের লেসনে ${bnNum(Math.round(CONFIG.PASS_MARK * 100))}% পেলে খুলবে</span>`}</div>
-    <div class="bar"><i style="width:${steps / 5 * 100}%"></i></div>
+    <div class="bar"><i style="width:${steps / 6 * 100}%"></i></div>
   </div>`;
 }
 

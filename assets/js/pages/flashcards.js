@@ -101,7 +101,7 @@ function finished() {
   <div class="done"><div class="emoji-xl">🎉</div><h2>সব কার্ড দেখা শেষ!</h2>
     <div class="ctrl">
       <button class="btn" data-action="flash.restart">আবার দেখুন</button>
-      ${deck.lessonNo ? `<button class="btn p" data-action="nav.go" data-to="lesson-${deck.lessonNo}-match">পরের ধাপ: অর্থ মেলানো →</button>` : ''}
+      ${deck.lessonNo ? `<button class="btn p" data-action="nav.go" data-to="lesson-${deck.lessonNo}-story">পরের ধাপ: গল্প 📖 →</button>` : ''}
       ${deck.nextTo ? `<button class="btn p" data-action="nav.go" data-to="${deck.nextTo}">${esc(deck.nextLabel || 'পরের ধাপ →')}</button>` : ''}
     </div></div>`);
 }

@@ -15,6 +15,11 @@ import { hash } from '../core/utils.js';
 import { registerActions } from '../core/actions.js';
 import { go } from '../core/router.js';
 import { CONFIG } from '../config.js';
+import { submitScore } from '../core/leaderboard.js';
+import { tr } from '../core/lang.js';
+
+/** Boss per level (also used by games.js) */
+const BOSS = { 1: ['👾', 'শব্দ-শিকারি গাবলু'], 2: ['🐉', 'ভুল-বানানের ড্রাগন'], 3: ['👹', 'ভুলে-যাওয়ার দানব'], 4: ['🦑', 'পরীক্ষার অক্টোপাস'], 5: ['💀', 'শেষ বস: ব্ল্যাঙ্ক-মাইন্ড'] };
 
 const QUESTION_TYPES = ['w2bn', 'bn2w', 'sentence', 'kw2w'];
 let quiz = {};
@@ -99,6 +104,10 @@ export function startQuiz(o) {
     quiz.left = quiz.total;
     timerId = setInterval(tick, 1000);
   }
+  if (o.boss) {
+    quiz.hearts = quiz.maxHearts = Math.floor(questions.length * (1 - CONFIG.PASS_MARK)) + 1;
+    quiz.bossIc = (BOSS[lessonByNo(o.n)?.ch] || BOSS[1]);
+  }
   draw();
 }
 
@@ -129,8 +138,14 @@ function draw() {
   const q = quiz.questions[quiz.i];
   if (!q) return finished();
   const title = quiz.mode === 'exam' ? `Lesson ${quiz.n} · পরীক্ষা` : TITLES[quiz.mode];
+  const N = quiz.questions.length;
   render(`<button class="bk" data-action="quiz.leave">← ফিরে যান</button>
-  <h1 class="center">${title}</h1>
+  ${quiz.boss ? `<div class="boss-arena">
+      <div class="boss-ava sm" id="boss-ava">${quiz.bossIc[0]}</div>
+      <div class="boss-info"><b>${quiz.bossIc[1]}</b>
+        <div class="boss-hp"><i style="width:${(1 - quiz.score / N) * 100}%"></i></div>
+        <div class="boss-hearts">${'❤️'.repeat(quiz.hearts)}${'🖤'.repeat(quiz.maxHearts - quiz.hearts)}</div></div>
+    </div>` : `<h1 class="center">${title}</h1>`}
   ${quiz.mode === 'exam' ? `<div class="timer">⏱ <span class="t" id="timer-text">${fmtTime(quiz.left)}</span></div>
      <div class="tbar"><i id="timer-bar" style="width:${quiz.left / quiz.total * 100}%"></i></div>` : ''}
   <div class="cnt">প্রশ্ন ${quiz.i + 1} / ${quiz.questions.length} · সঠিক ${quiz.score}</div>
@@ -160,13 +175,21 @@ function answer(el, ev) {
     addPoints(pts, ev);
     if (quiz.mode === 'review' || w._carry) markRight(w.word);
     fb.innerHTML = `✅ সঠিক! <b class="serif">${esc(w.word)}</b> = ${esc(w.bn)}`;
+    if (quiz.boss) { const a = $('#boss-ava'); a?.classList.add('hit'); const hp = $('.boss-hp i'); if (hp) hp.style.width = (1 - quiz.score / quiz.questions.length) * 100 + '%'; }
   } else {
     el.classList.add('bad');
     quiz.wrongs.push(w);
     markWrong(w.word);
+    if (quiz.boss) { quiz.hearts--; const h = $('.boss-hearts'); if (h) h.innerHTML = '❤️'.repeat(quiz.hearts) + '🖤'.repeat(quiz.maxHearts - quiz.hearts); document.querySelector('.qcard')?.classList.add('hurt'); }
     fb.innerHTML = `❌ সঠিক উত্তর: <b class="serif">${esc(w.word)}</b> (${esc(w.bn)}) — 🔑 <span class="kw">${esc(w.trigger)}</span>`;
   }
 
+  if (quiz.boss && quiz.hearts <= 0) {
+    stopTimer();
+    for (let j = quiz.i + 1; j < quiz.questions.length; j++) quiz.wrongs.push(quiz.questions[j].w);
+    setTimeout(() => { toast('💔 ' + tr('সব ❤️ শেষ — বস জিতে গেল!', 'Out of hearts — the boss won!')); quiz.i = quiz.questions.length; draw(); }, 1500);
+    return;
+  }
   if (quiz.mode === 'exam') setTimeout(next, correct ? 700 : 1800);
   else fb.insertAdjacentHTML('beforeend', ' <button class="btn p" data-action="quiz.next">পরেরটি →</button>');
 }
@@ -209,7 +232,14 @@ function finished() {
     markDayActive();
     const p = lessonProgress(quiz.n);
     if (pct > p.exam) p.exam = pct;
-    if (pct >= CONFIG.PASS_MARK * 100) {
+    const won = pct >= CONFIG.PASS_MARK * 100;
+    let bossLine = '';
+    if (quiz.boss) {
+      const sc = Math.round(pct * 8 + (won ? Math.max(0, quiz.left) / quiz.total * 200 : 0));
+      const r = submitScore(quiz.n, 'boss', sc);
+      bossLine = `<div class="g-score"><span>👹 ${tr('বস ব্যাটল', 'Boss Battle')}</span><b>${sc}</b><small>${tr('পয়েন্ট', 'points')} · #${r.rank}${r.best ? ' 🏅' : ''}</small></div>`;
+    }
+    if (won) {
       const first = !p.passed;
       p.passed = true;
       srsStart(quiz.n);   // কাল থেকে এই লেসন দৈনিক রিভিশনে আসবে
@@ -217,16 +247,18 @@ function finished() {
       confetti();
       if (first) addPoints(CONFIG.POINTS.EXAM_PASS_BONUS);
       const nx = nextLesson(quiz.n);
-      extra = `<h2>🎉 অভিনন্দন! আপনি পাস করেছেন${first ? ` — বোনাস +${CONFIG.POINTS.EXAM_PASS_BONUS} ⭐` : ''}</h2>
+      extra = bossLine + `<h2>${quiz.boss ? quiz.bossIc[0] + ' ' + tr('বস পরাজিত!', 'Boss defeated!') : '🎉'} অভিনন্দন! আপনি পাস করেছেন${first ? ` — বোনাস +${CONFIG.POINTS.EXAM_PASS_BONUS} ⭐` : ''}</h2>
                ${nx ? `<p>🔓 Lesson ${nx.n} এখন খুলে গেছে!</p>` : ''}
                ${first ? `<p>🔁 কাল এই লেসনটা আবার রিভিশনে আসবে (তারপর ২, ৪, ৭, ১৫, ৩০ দিন পর) — <a href="#daily">আজকের রুটিন</a> দেখুন।</p>` : ''}`;
-      buttons = nx ? `<button class="btn p" data-action="nav.go" data-to="lesson-${nx.n}">Lesson ${nx.n} শুরু করুন →</button>` : '';
+      buttons = `<button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-board">🏆 ${tr('লিডারবোর্ড', 'Leaderboard')}</button>
+                 <button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-duel">⚔️ ${tr('বন্ধুকে চ্যালেঞ্জ', 'Challenge a friend')}</button>`
+        + (nx ? `<button class="btn p" data-action="nav.go" data-to="lesson-${nx.n}">Lesson ${nx.n} শুরু করুন →</button>` : '');
     } else {
       save();
-      extra = `<h2>আরেকটু চেষ্টা! পাস করতে ${Math.round(CONFIG.PASS_MARK * 100)}% লাগবে।</h2>
+      extra = bossLine + `<h2>${quiz.boss ? quiz.bossIc[0] + ' ' + tr('বস এবার জিতে গেল।', 'The boss won this time.') + ' ' : ''}আরেকটু চেষ্টা! পাস করতে ${Math.round(CONFIG.PASS_MARK * 100)}% লাগবে।</h2>
                <p>ভুল শব্দগুলো রিভিশনে যোগ হয়েছে। ফ্লাশকার্ডে একবার দেখে আবার পরীক্ষা দিন।</p>`;
       buttons = `<button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-flash">ফ্লাশকার্ড দেখুন</button>
-                 <button class="btn p" data-action="nav.go" data-to="lesson-${quiz.n}-exam">আবার পরীক্ষা দিন</button>`;
+                 <button class="btn p" data-action="nav.go" data-to="lesson-${quiz.n}-boss">👹 আবার লড়াই করুন</button>`;
     }
   }
 

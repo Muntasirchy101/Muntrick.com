@@ -3,7 +3,7 @@
    ----------------------------------------------------------
    URL-এর # অংশ দেখে কোন পেজ দেখাবে ঠিক করে:
      #home  #intro  #review  #review-cards  #review-quiz
-     #lesson-12  #lesson-12-flash  -match  -sentence  -story  -exam
+     #lesson-12  #lesson-12-flash  -story  -fill  -spell  -storm  -boss  -duel  -board
      #account  #buy  #admin  #feedback  #owner-<key>  #student-mode
    নতুন পেজ যোগ করতে: addRoute(/^regex$/, handler)
    ========================================================== */

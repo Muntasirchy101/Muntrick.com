@@ -10,7 +10,7 @@ import { CONFIG } from '../config.js';
 /** Put HTML into the main area and scroll to top. */
 export function render(html) {
   $('#app').innerHTML = html;
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 /** Highlight the current menu item. */

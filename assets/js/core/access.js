@@ -61,19 +61,19 @@ export function isLessonOpen(n) {
   return !prev || lessonProgress(prev.n).passed;
 }
 
-/** [flash, match, sentence, story] done? */
+/** [flash, story, fill, spell, storm] done? (step 5 = Boss Battle → p.passed) */
 export function stepsDone(n) {
-  if (unrestricted()) return [true, true, true, true];
+  if (unrestricted()) return [true, true, true, true, true];
   const p = lessonProgress(n);
-  return [p.flash, p.match > 0, p.sent > 0, p.story];
+  return [p.flash, p.story, p.fill > 0, p.spell > 0, p.storm > 0];
 }
 
-/** Step index 0..4 (flash, match, sentence, story, exam) open? */
+/** Step open? flash → story → fill → spell → storm → boss. Duel & board open after flash cards. */
 export function isStepOpen(n, step) {
-  return stepsDone(n).slice(0, step).every(Boolean);
+  return stepsDone(n).slice(0, Math.min(step, 5)).every(Boolean);
 }
 
-export const STEP_INDEX = { flash: 0, match: 1, sentence: 2, story: 3, exam: 4 };
+export const STEP_INDEX = { flash: 0, story: 1, fill: 2, spell: 3, storm: 4, boss: 5, exam: 5, duel: 1, board: 0 };
 
 /** Lesson numbers in order (for "next lesson" buttons). */
 export const lessonNumbers = () => content.lessons.map(l => l.n);

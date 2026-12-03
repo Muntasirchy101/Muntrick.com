@@ -12,7 +12,7 @@
      seenIntro:boolean,
      known:    { [word]: 1 },           // ফ্লাশকার্ডে "জানি"
      wrong:    { [word]: 1..3 },        // রিভিশন তালিকা (কতবার ভুল)
-     lessons:  { [n]: { flash, match, sent, story, exam, passed } }
+     lessons:  { [n]: { flash, story, fill, spell, storm, exam(=boss %), duel, passed } }
    }
    ========================================================== */
 import { CONFIG } from '../config.js';
@@ -79,7 +79,7 @@ export function replaceState(next) {
 
 /** Progress record of one lesson (created on first access). */
 export function lessonProgress(n) {
-  if (!state.lessons[n]) state.lessons[n] = { flash: false, match: 0, sent: 0, story: false, exam: 0, passed: false };
+  if (!state.lessons[n]) state.lessons[n] = { flash: false, story: false, fill: 0, spell: 0, storm: 0, exam: 0, duel: 0, passed: false };
   return state.lessons[n];
 }
 

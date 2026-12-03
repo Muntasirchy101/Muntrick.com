@@ -25,7 +25,7 @@ export async function adminPage() {
   <div id="admin-db"></div>
 
   <div class="form"><h2>১. নতুন অধ্যায়</h2>
-    <label>লেভেল নম্বর (১ বিগিনার, ২ ইন্টারমিডিয়েট, ৩ অ্যাডভান্সড)</label><input id="ch-no" type="number" value="${Math.max(0, ...chapters) + 1}">
+    <label>লেভেল নম্বর (১ বিগিনার, ২ ইন্টারমিডিয়েট, ৩ অ্যাডভান্সড, ৪ এক্সাম এসেনশিয়ালস, ৫ এক্সাম মাস্টার)</label><input id="ch-no" type="number" value="${Math.max(0, ...chapters) + 1}">
     <label>লেভেলের নাম</label><input id="ch-title" placeholder="যেমন: GRE ধাপ (৩)">
     <div class="ctrl start"><button class="btn p" data-action="admin.addChapter">অধ্যায় যোগ করুন</button></div></div>
 

@@ -24,7 +24,9 @@ export const TITLES = {
   'কুৎসার ঝড়': 'A Storm of Slander', 'আগুনের অপরাধী': 'The Arsonists', 'কামরানের সাক্ষ্য': "Kamran's Testimony",
   'নয়াপাড়ার সমাবেশ': 'The Nayapara Rally', 'মেয়েদের কণ্ঠ': "Women's Voices", 'জাফরের শেষ চাল': "Jafar's Last Move",
   'রায়ের দিন': 'Verdict Day', 'বন্যা আর বদান্যতা': 'Flood and Generosity', 'লাইসেন্স বাতিল': 'Licence Revoked',
-  'নতুন করে গড়া': 'Rebuilding', 'দাদুর লাইব্রেরি': "Grandpa's Library"
+  'নতুন করে গড়া': 'Rebuilding', 'দাদুর লাইব্রেরি': "Grandpa's Library",
+  'লাইব্রেরির ক্লাস': "The Library Class", 'নতুন ক্যাম্পাস': "The New Campus", 'পাহাড়ে বুলডোজার': "Bulldozers on the Hill", 'রায়হানের প্রস্তাব': "Raihan's Offer", 'গ্রামসভা': "The Village Assembly", 'সুমি আপার রিপোর্ট': "Sumi Apa's Report", 'ড. হকের জরিপ': "Dr. Haque's Survey", 'জাফরের সাক্ষ্য': "Jafar's Testimony", 'আদালতে শুনানি': "The Court Hearing", 'সবুজ পাহাড়': "The Green Hill",
+  'সাগরের ডাক': "The Call of the Sea", 'সোনাদিয়ার ঘাট': "Sonadia Jetty", 'প্রথম টহল': "The First Patrol", 'ডিমের বাসা': "The Nest of Eggs", 'জেলেদের দুঃখ': "The Fishermen's Sorrow", 'রাতের ট্রলার': "The Night Trawler", 'ঝড়ের সংকেত': "The Storm Signal", 'আশ্রয়কেন্দ্রে': "In the Cyclone Shelter", 'ঝড়ের পরে': "After the Storm", 'প্রথম ছানা': "The First Hatchlings", 'ভূতুড়ে জাল': "The Ghost Nets", 'জুঁইয়ের ম্যাপ': "Jui's Map", 'সেলিমের ফাঁদ': "Selim's Trap", 'দপ্তরে দপ্তরে': "Office to Office", 'রাহাতের ভুল': "Rahat's Mistake", 'মাঝরাতের অভিযান': "The Midnight Raid", 'সেলিমের পতন': "Selim's Fall", 'জেলেদের সমিতি': "The Fishermen's Cooperative", 'কচ্ছপের মেলা': "The Turtle Fair", 'সাগরে ফেরা': "Back to the Sea"
 };
 const T = s => TITLES[s?.trim()] || s;
 
@@ -44,7 +46,7 @@ export const DICT = {
   'ট্রিকে ট্রিকে ইংরেজি — মুখস্থ নয়, মাথায় গেঁথে যাবে।': 'English, trick by trick — no cramming, it simply sticks.',
   'শব্দটা শুনতে কেমন — চেনা শব্দে হুক': 'how the word sounds — hooked to a familiar word',
   'মজার একটা ছবি-বাক্য, ভুলবেন না': 'a fun picture-sentence you won’t forget',
-  '৫০ পর্বের একটানা কাহিনিতে প্রতিটি শব্দ': 'every word inside one 50-episode story',
+  '৮০ পর্বের একটানা কাহিনিতে প্রতিটি শব্দ': 'every word inside one 80-episode story',
   '১, ২, ৪, ৭… দিন পর পর নিজে থেকে ফিরে আসে': 'comes back by itself after 1, 2, 4, 7… days',
   '📖 গল্প': '📖 Story', '🔁 রিভিশন': '🔁 Revision', 'সাইন ইন': 'Sign in', 'সাইন আপ': 'Sign up',
   'আবার স্বাগতম!': 'Welcome back!', 'নতুন অ্যাকাউন্ট খুলুন': 'Create your account',
@@ -72,7 +74,7 @@ export const DICT = {
   'প্রথম লেসন পাস করলে খুলবে': 'Opens after you pass lesson 1', '✅ আজ রিভিশন নেই': '✅ No revision today',
   'সব লেসন শেষ 🏆': 'All lessons done 🏆', 'সহজ ও দরকারি শব্দ দিয়ে শুরু': 'Start with easy, useful words',
   'মাঝারি কঠিন শব্দ': 'Moderately difficult words', 'উচ্চতর শব্দ (GRE / IELTS / BCS)': 'Advanced words (GRE / IELTS / BCS)',
-  'বিগিনার (Beginner)': 'Beginner', 'ইন্টারমিডিয়েট (Intermediate)': 'Intermediate', 'অ্যাডভান্সড (Advanced)': 'Advanced',
+  'বিগিনার (Beginner)': 'Beginner', 'ইন্টারমিডিয়েট (Intermediate)': 'Intermediate', 'অ্যাডভান্সড (Advanced)': 'Advanced', 'এক্সাম এসেনশিয়ালস (Exam Essentials)': 'Exam Essentials', 'এক্সাম মাস্টার (Exam Master)': 'Exam Master', 'IELTS ব্যান্ড ৭+ / GRE / BCS লিখিত পরীক্ষার শব্দ': 'Words for IELTS Band 7+ / GRE / BCS written exams', 'IELTS / BCS / চাকরির পরীক্ষার বাছাই শব্দ': 'Top words for IELTS / BCS / job exams',
   'প্রথম লেসনের পরীক্ষায় পাস করলে এই পরীক্ষা খুলবে': 'Pass the first lesson’s exam to unlock this test',
   '🙏 এটি পরীক্ষামূলক সংস্করণ — সব লেসন খোলা। কয়েকটি লেসন ব্যবহার করে': '🙏 This is a trial version — all lessons are open. Try a few lessons and',
 
@@ -150,7 +152,7 @@ export const DICT = {
 };
 
 const WD = { 'রবি': 'Sun', 'সোম': 'Mon', 'মঙ্গল': 'Tue', 'বুধ': 'Wed', 'বৃহঃ': 'Thu', 'শুক্র': 'Fri', 'শনি': 'Sat' };
-const LV = { 'বিগিনার (Beginner)': 'Beginner', 'ইন্টারমিডিয়েট (Intermediate)': 'Intermediate', 'অ্যাডভান্সড (Advanced)': 'Advanced' };
+const LV = { 'বিগিনার (Beginner)': 'Beginner', 'ইন্টারমিডিয়েট (Intermediate)': 'Intermediate', 'অ্যাডভান্সড (Advanced)': 'Advanced', 'এক্সাম এসেনশিয়ালস (Exam Essentials)': 'Exam Essentials', 'এক্সাম মাস্টার (Exam Master)': 'Exam Master' };
 
 /* সংখ্যা/নাম থাকা লেখা — ক্রম গুরুত্বপূর্ণ (প্রথম মিলটা নেয়) */
 export const RULES = [
@@ -177,7 +179,7 @@ export const RULES = [
   [/^আগের লেসনে ([\d০-৯]+)% পেলে খুলবে$/, n => `Opens at ${n}% in the previous lesson`],
   [/^🔒 আগের লেসনের পরীক্ষায় ([\d০-৯]+)% পেলে খুলবে$/, n => `🔒 Opens when you score ${n}% in the previous lesson’s exam`],
   [/^🔁 ([\d০-৯]+)টি লেসন রিভিশন বাকি$/, n => `🔁 ${n} lesson(s) to revise`],
-  [/^(🌱|🌿|🌳) (.+?) · গল্পের পর্ব ([\d০-৯]+)$/, (i, l, n) => `${i} ${LV[l] || l} · Story episode ${n}`],
+  [/^(🌱|🌿|🌳|🎯|🏆) (.+?) · গল্পের পর্ব ([\d০-৯]+)$/, (i, l, n) => `${i} ${LV[l] || l} · Story episode ${n}`],
   [/^📚 নয়াপাড়ার নদী · পর্ব ([\d০-৯]+) \/ ([\d০-৯]+)$/, (a, b) => `📚 The River of Nayapara · Episode ${a} / ${b}`],
   [/^· পর্ব ([\d০-৯]+)$/, n => `· Episode ${n}`],
   [/^পর্ব ([\d০-৯]+) · (.+)$/, (n, t) => `Episode ${n} · ${T(t)}`],

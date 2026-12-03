@@ -9,6 +9,7 @@ import { state, save } from '../core/store.js';
 import { content } from '../core/data.js';
 import { CONFIG } from '../config.js';
 import { isEn } from '../core/lang.js';
+import { methodShowcase, methodMini } from '../core/method.js';
 
 export function introPage() {
   state.seenIntro = true;
@@ -21,7 +22,9 @@ export function introPage() {
     <div class="ctrl"><button class="btn gold" data-action="nav.go" data-to="home">শেখা শুরু করুন →</button></div>
   </div>
 
-  <h2>পদ্ধতিটা কী? (৫ ধাপে)</h2>
+  ${methodShowcase({ n: 1, i: 2 })}
+
+  <h2>পদ্ধতিটা কী? (বিস্তারিত)</h2>
   ${step('১', 'শব্দ, ছবি ও অর্থ চিনুন',
     'প্রথমে শব্দটি, তার রঙিন ছবি-কার্ড, বাংলা অর্থ আর ইংরেজি অর্থ দেখুন। 🇬🇧 British আর 🇺🇸 American — দুই উচ্চারণেই শব্দ শুনুন।',
     '<b>Assiduous</b> — পরিশ্রমী, যত্নশীল (showing hard work and care)')}

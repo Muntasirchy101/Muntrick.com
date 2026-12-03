@@ -22,9 +22,8 @@ import { welcomePage } from './pages/welcome.js';
 import { coursesPage } from './pages/courses.js';
 import { lessonPage } from './pages/lesson.js';
 import { startFlashcards } from './pages/flashcards.js';
-import { startMatch } from './pages/match.js';
 import { startQuiz, stopTimer, carryOverWords } from './pages/quiz.js';
-import { examPage } from './pages/exam.js';
+import { fillPage, spellPage, stormPage, bossPage, duelPage, boardPage, stopGameTimer } from './pages/games.js';
 import { storyPage } from './pages/story.js';
 import { reviewPage, reviewWords } from './pages/review.js';
 import { adminPage } from './pages/admin.js';
@@ -36,6 +35,7 @@ import { initProtect } from './core/protect.js';
 import { tr, isEn, setLang, getTheme, setTheme } from './core/lang.js';
 import { translateDom, watchDom } from './core/i18n.js';
 import { isEnrolled } from './core/enroll.js';
+import { initFx, initSmoothScroll } from './core/fx.js';
 import { checkoutPage } from './pages/checkout.js';
 import { registerActions } from './core/actions.js';
 
@@ -83,10 +83,13 @@ function lessonRoute(nStr, step) {
 
   switch (step) {
     case 'flash': return startFlashcards([...carryOverWords(n), ...l.words], { back: 'lesson-' + n, title: 'Flash Cards · Lesson ' + n, lessonNo: n });
-    case 'match': return startMatch(n);
-    case 'sentence': return startQuiz({ mode: 'sentence', n, list: shuffle([...l.words, ...carryOverWords(n)]) });
     case 'story': return storyPage(n);
-    case 'exam': return examPage(n);
+    case 'fill': return fillPage(n);
+    case 'spell': return spellPage(n);
+    case 'storm': return stormPage(n);
+    case 'boss': case 'exam': return bossPage(n);
+    case 'duel': return duelPage(n);
+    case 'board': return boardPage(n);
     default: return lessonPage(n);
   }
 }
@@ -107,7 +110,7 @@ function registerRoutes() {
   addRoute(/^daily-(\d+)(?:-(quiz))?$/, (n, step) => dailyReview(Number(n), step));
   addRoute(/^review-cards$/, () => startFlashcards(reviewWords(), { back: 'review', title: 'রিভিশন ফ্লাশকার্ড' }));
   addRoute(/^review-quiz$/, () => startQuiz({ mode: 'review', list: reviewWords() }));
-  addRoute(/^lesson-(\d+)(?:-(flash|match|sentence|story|exam))?$/, lessonRoute);
+  addRoute(/^lesson-(\d+)(?:-(flash|story|fill|spell|storm|boss|exam|duel|board|match|sentence))?$/, lessonRoute);
   addRoute(/^account$/, accountPage);
   addRoute(/^buy$/, buyPage);
   addRoute(/^payment-success$/, () => paymentResultPage(true));
@@ -123,7 +126,10 @@ function registerRoutes() {
   addRoute(/^student-mode$/, () => { leaveOwnerMode(); renderHeader(); toast('🎓 শিক্ষার্থী মোড'); go('courses'); });
   setFallback(() => go(auth.user || !CONFIG.REQUIRE_LOGIN ? 'courses' : 'welcome'));
   setBeforeEach(h => {
-    if (!h.endsWith('-exam')) stopTimer();
+    stopGameTimer();
+    if (!h.endsWith('-boss')) stopTimer();
+    const old = h.match(/^(lesson-\d+)-(match|sentence)$/);   // পুরোনো লিংক → লেসন পাতা
+    if (old) { go(old[1]); return false; }
     if (CONFIG.REQUIRE_LOGIN && !auth.user && !PUBLIC.test(h)) { go('welcome'); return false; }
     if (IN_COURSE.test(h) && !isEnrolled('vocab')) {
       toast(tr('🛒 আগে কোর্সটি কিনুন', '🛒 Please buy the course first'));
@@ -136,6 +142,8 @@ function registerRoutes() {
 /* ---------- Boot ---------- */
 async function boot() {
   watchDom();
+  initFx();
+  initSmoothScroll();
   initStore(mode);
   initActions();
   initProtect(isOwner());

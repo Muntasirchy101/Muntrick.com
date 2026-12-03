@@ -11,6 +11,7 @@ import { go } from '../core/router.js';
 import { learningStats } from './home.js';
 import { isEnrolled } from '../core/enroll.js';
 import { tr } from '../core/lang.js';
+import { methodShowcase, methodMini } from '../core/method.js';
 
 export const ICONS = {
   book: `<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="18" y="12" width="56" height="70" rx="8" fill="#5BA8E0"/><rect x="18" y="12" width="12" height="70" rx="6" fill="#3B82C4"/>
@@ -60,7 +61,8 @@ export function coursesPage() {
       <h1>${tr('আপনার কোর্সগুলো', 'Your courses')}</h1>
       <p class="sub">${tr('একটা কোর্স বেছে নিন। নতুন কোর্স এখানে যোগ হতে থাকবে।', 'Pick a course. New courses will appear here.')}</p>
     </div>
-    <div class="courses">${cards}</div>`);
+    <div class="courses">${cards}</div>
+    ${methodShowcase({ n: 1, i: 1 })}`);
 }
 
 registerActions({

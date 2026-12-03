@@ -160,7 +160,8 @@ function mergeProgress(local, remote) {
     const r = out.lessons[n] || {};
     out.lessons[n] = {
       flash: l.flash || r.flash, story: l.story || r.story, passed: l.passed || r.passed,
-      match: Math.max(l.match || 0, r.match || 0), sent: Math.max(l.sent || 0, r.sent || 0),
+      fill: Math.max(l.fill || 0, r.fill || 0), spell: Math.max(l.spell || 0, r.spell || 0),
+      storm: Math.max(l.storm || 0, r.storm || 0), duel: Math.max(l.duel || 0, r.duel || 0),
       exam: Math.max(l.exam || 0, r.exam || 0)
     };
   });

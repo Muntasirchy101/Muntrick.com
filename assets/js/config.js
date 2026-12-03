@@ -20,6 +20,9 @@ export const CONFIG = {
   DATA_URL: 'data/data.json',
 
   /* ---------- শেখার নিয়ম (Learning rules) ---------- */
+  // ✨ নতুন গল্প — আসল সাইটে AI গল্পের সার্ভার (supabase/functions/story)। খালি = অফলাইন গল্প।
+  STORY_API: '',
+  STORIES_VERSION: 1,   // data/stories/ নতুন করে বানালে ১ বাড়ান
   PASS_MARK: 0.6,                 // পরীক্ষায় পাস নম্বর (৬০%) — এটা পেলে পরের লেসন খোলে
   REQUIRE_LOGIN: true,            // true: সাইন ইন/সাইন আপ ছাড়া কোর্সে ঢোকা যাবে না
   /* ডেমো অ্যাকাউন্ট — সাইন ইন পাতায় দেখায়, এক ক্লিকে ঢোকা যায়।

@@ -1,0 +1,647 @@
+/* ==========================================================
+   MunTrick — glass.css  (theme.css-এর পরে লোড হয়)
+   ----------------------------------------------------------
+   ম্যাট গ্লাস (frosted) ডিজাইন:
+   • পেছনে নরম রঙিন আলো (orbs) ধীরে ভাসে
+   • সব বক্স: ঝাপসা কাচ + হালকা দানা (grain), কোনো বর্ডার লাইন নেই
+   • ছায়া থাকে; হোভারে বক্স একটু ওঠে, ছায়া গভীর হয়,
+     আর মাউসের নিচে নরম আলো (spotlight) ঘোরে
+   ========================================================== */
+
+@property --sa { syntax: '<number>'; inherits: false; initial-value: 0; }
+
+:root,
+html[data-theme="light"] {
+  --glass: rgba(255, 255, 255, .48);
+  --glass2: rgba(255, 255, 255, .34);
+  --glass-in: rgba(255, 255, 255, .55);
+  --glint: rgba(255, 255, 255, .75);
+  --spot-c: 255, 255, 255;
+  --g-blur: 22px;
+  --gshadow: 0 1px 2px rgba(22, 33, 58, .04), 0 12px 32px -10px rgba(22, 33, 58, .16);
+  --gshadow-h: 0 4px 10px rgba(22, 33, 58, .06), 0 30px 64px -14px rgba(22, 33, 58, .30);
+  --orb1: rgba(222, 180, 96, .70);   /* gold */
+  --orb2: rgba(238, 140, 182, .60);   /* rose */
+  --orb3: rgba(140, 128, 236, .52);   /* violet */
+  --orb4: rgba(96, 192, 170, .45);   /* teal */
+  --grain-o: .05;
+}
+
+html[data-theme="dark"] {
+  --glass: rgba(28, 36, 56, .50);
+  --glass2: rgba(28, 36, 56, .34);
+  --glass-in: rgba(255, 255, 255, .06);
+  --glint: rgba(255, 255, 255, .10);
+  --spot-c: 214, 190, 255;
+  --gshadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 34px -10px rgba(0, 0, 0, .55);
+  --gshadow-h: 0 4px 12px rgba(0, 0, 0, .35), 0 34px 70px -14px rgba(0, 0, 0, .75);
+  --orb1: rgba(236, 140, 210, .40);   /* pink */
+  --orb2: rgba(250, 200, 150, .26);   /* peach */
+  --orb3: rgba(120, 90, 230, .42);    /* violet */
+  --orb4: rgba(212, 176, 98, .22);    /* gold */
+  --grain-o: .07;
+}
+
+/* ---------- পেছনের আলো + দানা ---------- */
+html { background: var(--bg); }
+body { background: transparent !important; position: relative; min-height: 100vh; }
+body::before {
+  content: ""; position: fixed; inset: -15vmax; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(38vmax 38vmax at 82% 12%, var(--orb1), transparent 62%),
+    radial-gradient(34vmax 34vmax at 8% 88%, var(--orb2), transparent 62%),
+    radial-gradient(30vmax 30vmax at 18% 22%, var(--orb3), transparent 64%),
+    radial-gradient(32vmax 32vmax at 92% 84%, var(--orb4), transparent 64%),
+    var(--base-bg, transparent);
+  animation: orbs 38s ease-in-out infinite alternate;
+  will-change: transform; transform: translateZ(0);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--grain-o);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes orbs {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-3vmax, 2vmax, 0) scale(1.06); }
+  100% { transform: translate3d(2vmax, -2vmax, 0) scale(.98); }
+}
+
+/* ---------- কাচের বক্স (সব জায়গায় একই নিয়ম) ---------- */
+.course, .co-card, .co-done, .dc, .lvl-head, .pack, .notice, .wl-card,
+.tile, .ltile, .story, .form, .done, .stat, .rv-row, .daily-card,
+.story-recall, .story-prev, .story-next, .opt, .mi {
+  --tint: var(--glass);
+  background:
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(var(--spot-c), calc(var(--sa) * .22)), transparent 65%),
+    linear-gradient(var(--tint), var(--tint)) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--g-blur)) saturate(1.5);
+  border: 0 !important;
+  box-shadow: inset 0 1px 0 var(--glint), var(--gshadow) !important;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, --sa .35s ease, filter .3s;
+  will-change: transform;
+}
+
+/* হোভার: ওঠে, ছায়া গভীর, ভেতরে আলো */
+@media (hover: hover) {
+  .course:hover, .dc:hover, .pack:not(.locked):hover, .tile:not(.lock):hover, .ltile:not(.locked):hover,
+  .co-card:hover, .rv-row:hover, .opt:hover, .mi:hover, .daily-card:hover, .stat.click:hover, .lvl-head:hover {
+    --sa: 1;
+    transform: translateY(-5px);
+    box-shadow: inset 0 1px 0 var(--glint), var(--gshadow-h) !important;
+  }
+  .story:hover, .form:hover, .wl-card:hover, .notice:hover, .co-done:hover { --sa: .6; }
+}
+.pack:active, .tile:active, .course:active, .opt:active, .mi:active { transform: translateY(-1px) scale(.99); }
+
+/* ---------- রঙের ছোঁয়া (বর্ডারের বদলে হালকা টিন্ট) ---------- */
+.dc.learned { --tint: color-mix(in srgb, var(--gold) 14%, var(--glass)); }
+.dc.today   { --tint: color-mix(in srgb, var(--em) 13%, var(--glass)); }
+.dc.check   { --tint: color-mix(in srgb, #6C7BD1 15%, var(--glass)); }
+.dc.wrong   { --tint: color-mix(in srgb, var(--rose) 13%, var(--glass)); }
+.lvl-head        { --tint: color-mix(in srgb, var(--em) 12%, var(--glass)); }
+.lvl-head.lvl2   { --tint: color-mix(in srgb, var(--gold) 15%, var(--glass)); }
+.lvl-head.lvl3   { --tint: color-mix(in srgb, var(--rose) 13%, var(--glass)); }
+.notice     { --tint: color-mix(in srgb, var(--gold) 10%, var(--glass)); }
+.notice.ok  { --tint: color-mix(in srgb, var(--em) 12%, var(--glass)); }
+.story-prev { --tint: color-mix(in srgb, var(--gold) 10%, var(--glass2)); }
+.story-next { --tint: color-mix(in srgb, var(--em) 10%, var(--glass2)); }
+.story-recall { --tint: color-mix(in srgb, #7a5fb3 10%, var(--glass2)); }
+.daily-card { --tint: color-mix(in srgb, var(--gold) 18%, var(--glass)); }
+.rv-row.new { --tint: color-mix(in srgb, var(--em) 12%, var(--glass)); }
+.opt.ok, .mi.ok   { --tint: color-mix(in srgb, var(--em) 26%, var(--glass)); }
+.opt.bad, .mi.bad { --tint: color-mix(in srgb, var(--rose) 24%, var(--glass)); }
+.mi.sel           { --tint: color-mix(in srgb, var(--gold) 26%, var(--glass)); }
+
+/* লেসনের ধাপের টাইল (আগে গাঢ় রং ছিল) — হালকা রঙিন কাচ */
+.tile.p0 { --tint: color-mix(in srgb, #E8829B 24%, var(--glass)); }
+.tile.p1 { --tint: color-mix(in srgb, #5FB3B8 22%, var(--glass)); }
+.tile.p2 { --tint: color-mix(in srgb, #E9A94A 24%, var(--glass)); }
+.tile.p3 { --tint: color-mix(in srgb, #9A7FD0 22%, var(--glass)); }
+.tile.p4 { --tint: color-mix(in srgb, #4FAE7A 22%, var(--glass)); }
+.tile.p5 { --tint: color-mix(in srgb, #5B8FD6 22%, var(--glass)); }
+.tile { color: var(--ink); }
+.tile[style*="--tc"] { --tint: color-mix(in srgb, var(--tc) 32%, var(--glass)); }
+.tile.lock { filter: grayscale(.6); opacity: .62; }
+
+/* বর্তমান লেসন: বর্ডার নয়, সোনালি আভা */
+.pack.now {
+  --tint: color-mix(in srgb, var(--gold) 14%, var(--glass));
+  animation: nowGlow 3.2s ease-in-out infinite;
+}
+@keyframes nowGlow {
+  0%, 100% { filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--gold) 35%, transparent)); }
+  50%      { filter: drop-shadow(0 14px 28px color-mix(in srgb, var(--gold) 65%, transparent)); }
+}
+.pack.locked { --tint: var(--glass2); box-shadow: inset 0 1px 0 var(--glint), 0 6px 18px -10px rgba(22,33,58,.18) !important; }
+.course.soon { --tint: var(--glass2); }
+
+/* ভেতরের ছোট অংশগুলোও কাচের মতো, বর্ডার ছাড়া */
+.c-name, .c-ic, .co-feat li, .co-ic, .lvl-count, .wl-tabs, .wl-demo, .dc-btn, .pk-btn.rev,
+.wl-demobox, .story-recall details, .c-prog .bar, .pack .bar, .dc .bar {
+  background: var(--glass-in) !important; border: 0 !important;
+}
+.wl-demobox { box-shadow: inset 0 0 0 1px transparent; background: color-mix(in srgb, var(--gold) 14%, var(--glass-in)) !important; }
+.co-row { border-bottom: 0; background: linear-gradient(90deg, transparent, var(--glass-in), transparent) bottom / 100% 1px no-repeat; }
+.co-row.total { background: none; }
+.c-price { border-top: 0; }
+
+/* ইনপুট: বর্ডারহীন, ভেতরে নরম ছায়া */
+.wl-card input, .co-coupon input, .form input, .form select, .form textarea,
+html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea {
+  background: var(--glass-in) !important; border: 0 !important;
+  box-shadow: inset 0 1px 3px rgba(22, 33, 58, .10), inset 0 0 0 1px rgba(127, 127, 127, .10);
+  transition: box-shadow .25s, background .25s;
+}
+.wl-card input:focus, .co-coupon input:focus, .form input:focus, .form textarea:focus, .form select:focus {
+  outline: none; background: var(--glass) !important;
+  box-shadow: inset 0 1px 3px rgba(22, 33, 58, .08), 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+/* সাধারণ বোতাম: কাচ */
+.btn:not(.p):not(.g):not(.r) {
+  background: var(--glass) !important; border: 0 !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 var(--glint), 0 4px 14px -6px rgba(22, 33, 58, .22);
+}
+.btn, .c-btn, .co-pay, .pk-btn, .dc-btn { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, filter .25s; }
+.btn:hover, .c-btn:hover, .pk-btn:hover, .dc-btn:hover { transform: translateY(-2px); }
+
+/* সোনালি বোতামে আলোর ঝিলিক */
+.c-btn.buy, .co-pay { position: relative; overflow: hidden; isolation: isolate; }
+.c-btn.buy::after, .co-pay::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.45) 48%, transparent 66%);
+  transform: translateX(-120%); transition: transform .8s ease;
+}
+.c-btn.buy:hover::after, .co-pay:hover::after { transform: translateX(120%); }
+.c-btn.buy:hover, .co-pay:hover { box-shadow: 0 14px 34px -6px rgba(184, 145, 58, .55); }
+
+/* ফ্ল্যাশকার্ডের সামনের দিক: গাঢ় কাচ */
+.face.front {
+  background:
+    radial-gradient(120% 80% at 85% 0%, rgba(236,150,186,.35), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, rgba(150,140,232,.35), transparent 60%),
+    rgba(22, 33, 58, .82) !important;
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), var(--gshadow-h) !important;
+}
+.face { border: 0 !important; }
+
+/* স্বাগতম পাতার বড় বক্স: গাঢ় কাচ */
+.wl-hero {
+  background:
+    radial-gradient(70% 60% at 100% 0%, rgba(236,150,186,.30), transparent 60%),
+    radial-gradient(60% 60% at 0% 100%, rgba(217,188,116,.28), transparent 60%),
+    rgba(22, 33, 58, .86) !important;
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), var(--gshadow-h);
+}
+.wl-feat li { background: rgba(255,255,255,.07) !important; border: 0 !important; }
+
+/* হেডার: কাচ */
+header { background: color-mix(in srgb, var(--navy) 72%, transparent) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 0 !important; box-shadow: 0 8px 30px -12px rgba(0,0,0,.35); }
+
+/* ভিডিও ঘর: বর্ডারহীন */
+.vslot { border: 0 !important; box-shadow: var(--gshadow); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+.vslot:not(.empty):hover { transform: translateY(-4px); box-shadow: var(--gshadow-h); }
+.vslot.empty { background: var(--glass2) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: var(--muted); }
+
+/* ---------- বক্সের পেছনে রঙিন আলো — কাচের ঝাপসা ভাব স্পষ্ট হয় ---------- */
+.packs, .dash-cards, .courses, #app .grid { position: relative; z-index: 0; }
+.packs::before, .dash-cards::before, .courses::before, #app .grid::before {
+  content: ""; position: absolute; inset: -40px -30px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(22% 30% at 16% 30%, var(--orb2), transparent 100%),
+    radial-gradient(26% 34% at 84% 60%, var(--orb1), transparent 100%),
+    radial-gradient(20% 26% at 50% 78%, var(--orb3), transparent 100%),
+    radial-gradient(18% 24% at 68% 18%, var(--orb4), transparent 100%);
+  background-size: 100% 100%; background-repeat: no-repeat;
+  /* কিনারা নরমভাবে মিলিয়ে যায় — কোনো সোজা দাগ থাকে না */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
+  animation: blobs 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes blobs { to { transform: translate3d(14px, 16px, 0) scale(1.03); } }
+
+/* কাচে হালকা তির্যক চকচকে আভা + দানা */
+.course, .co-card, .dc, .lvl-head, .pack, .tile, .ltile, .wl-card, .story, .rv-row, .opt, .mi {
+  background:
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(var(--spot-c), calc(var(--sa) * .22)), transparent 65%),
+    linear-gradient(135deg, var(--sheen) 0%, transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"),
+    linear-gradient(var(--tint), var(--tint)) !important;
+}
+:root, html[data-theme="light"] { --sheen: rgba(255, 255, 255, .55); }
+html[data-theme="dark"] { --sheen: rgba(255, 255, 255, .07); }
+.pack.now { --tint: color-mix(in srgb, var(--gold) 16%, var(--glass)); }
+
+/* ---------- পপ-আপ: ছোট থেকে বড় (স্প্রিং) ----------
+   fx.js বক্সগুলো স্ক্রিনে আসার সময় .pop-in দেয়; --i দিয়ে একটার পর একটা।
+   প্রথমে দ্রুত বড় হয়, একটু বেশি বড় হয়ে ধীরে থিতু হয়। */
+.pop-wait { opacity: 0; transform: scale(.72) translateY(18px); }
+.pop-in {
+  animation: popIn .78s cubic-bezier(.22, 1.28, .36, 1) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 70ms);
+}
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(.72) translateY(18px); filter: blur(6px); }
+  45%  { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+.pack.now.pop-in { animation: popIn .78s cubic-bezier(.22, 1.28, .36, 1) backwards, nowGlow 3.2s ease-in-out 1s infinite; animation-delay: calc(min(var(--i, 0), 10) * 70ms), 1s; }
+
+/* হোভার: হালকা বড় হয় + ওঠে */
+@media (hover: hover) {
+  .pack:not(.locked):hover, .course:hover, .tile:not(.lock):hover, .dc:hover { transform: translateY(-6px) scale(1.025); }
+}
+
+/* কাচ না চললে (পুরোনো ব্রাউজার) — সাদা/গাঢ় বক্স */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass: var(--surface); --glass2: var(--surface2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, .packs::before, .dash-cards::before, .courses::before, #app .grid::before { animation: none; }
+  .pop-wait { opacity: 1; transform: none; }
+}
+
+/* ==========================================================
+   বেগুনি রেডিয়েন্ট থিম (Violet radiant matte glass)
+   ========================================================== */
+:root, html[data-theme="light"] {
+  --vio: #6C4BD8; --vio2: #8B5CF6; --pink: #E879B9;
+  --navy2: #4B33B0;                     /* প্রধান বোতাম: গভীর বেগুনি */
+  --glass: rgba(252, 249, 255, .46);
+  --glass2: rgba(252, 249, 255, .32);
+  --glass-in: rgba(255, 255, 255, .50);
+  --spot-c: 255, 255, 255;
+  --orb1: rgba(150, 110, 250, .62);   /* violet */
+  --orb2: rgba(240, 130, 200, .55);   /* pink */
+  --orb3: rgba(255, 190, 150, .50);   /* peach */
+  --orb4: rgba(110, 120, 245, .45);   /* indigo */
+  --gshadow: 0 1px 2px rgba(60, 30, 120, .05), 0 14px 34px -12px rgba(76, 40, 160, .26);
+  --gshadow-h: 0 4px 12px rgba(60, 30, 120, .08), 0 32px 66px -14px rgba(76, 40, 160, .42);
+}
+html[data-theme="light"], :root:not([data-theme="dark"]) {
+  background: #F1ECFF;
+  --base-bg:
+    radial-gradient(90% 70% at 0% 0%, #E4DAFF 0%, transparent 60%),
+    radial-gradient(80% 70% at 100% 10%, #F9DDF0 0%, transparent 55%),
+    radial-gradient(90% 80% at 80% 100%, #FFE6D8 0%, transparent 55%),
+    linear-gradient(160deg, #EFE9FF 0%, #F6EDFB 55%, #FBF1F4 100%);
+}
+html[data-theme="dark"] {
+  --vio: #A98BFF; --vio2: #C4A8FF; --pink: #F29BD0;
+  --navy2: #6D4AE0;
+  --glass: rgba(46, 30, 92, .36);
+  --glass2: rgba(46, 30, 92, .24);
+  --glass-in: rgba(255, 255, 255, .07);
+  --spot-c: 235, 200, 255;
+  --orb1: rgba(240, 150, 225, .55);   /* pink */
+  --orb2: rgba(255, 205, 165, .38);   /* peach */
+  --orb3: rgba(130, 80, 255, .55);    /* violet */
+  --orb4: rgba(200, 70, 140, .40);    /* magenta */
+  background: #160F3B;
+  --base-bg:
+    radial-gradient(80% 70% at 0% 0%, #241A5C 0%, transparent 60%),
+    radial-gradient(80% 70% at 100% 100%, #4A1236 0%, transparent 60%),
+    linear-gradient(150deg, #120E33 0%, #1D1147 50%, #2A0E35 100%);
+}
+html[data-theme="dark"] .pk-btn.go { background: linear-gradient(135deg, #8B5CF6, #6D4AE0); color: #fff; }
+
+/* হেডার: গভীর বেগুনি কাচ */
+header { background: color-mix(in srgb, #1A1240 74%, transparent) !important; }
+
+/* প্রধান বোতাম: বেগুনি গ্রেডিয়েন্ট */
+.pk-btn.go, .btn.p, .wl-go, .c-btn:not(.buy):not(.go):not(.off) {
+  background: linear-gradient(135deg, var(--vio2), var(--navy2)) !important; border: 0 !important; color: #fff !important;
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--vio) 60%, transparent);
+}
+.pk-btn.go:hover, .btn.p:hover, .wl-go:hover { box-shadow: 0 12px 28px -6px color-mix(in srgb, var(--vio) 80%, transparent); }
+
+/* চলমান লেসন: বেগুনি আভা */
+.pack.now { --tint: color-mix(in srgb, var(--vio2) 16%, var(--glass)); }
+@keyframes nowGlow {
+  0%, 100% { filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--vio) 35%, transparent)); }
+  50%      { filter: drop-shadow(0 14px 30px color-mix(in srgb, var(--vio) 65%, transparent)); }
+}
+.pack .bar i, .dc .bar i, .c-prog .bar i { background: linear-gradient(90deg, var(--vio2), var(--pink)) !important; }
+.lvl-head { --tint: color-mix(in srgb, var(--vio2) 12%, var(--glass)); }
+.wl-hero, .face.front {
+  background:
+    radial-gradient(70% 60% at 100% 0%, rgba(240,130,200,.40), transparent 60%),
+    radial-gradient(60% 60% at 0% 100%, rgba(255,190,150,.30), transparent 60%),
+    linear-gradient(150deg, rgba(36,24,92,.90), rgba(58,20,80,.88)) !important;
+}
+
+/* ==========================================================
+   মসৃণ স্ক্রল (Smooth scrolling)
+   ========================================================== */
+html { scroll-behavior: smooth; overscroll-behavior-y: none; }
+html.lenis-on { scroll-behavior: auto; }            /* JS নিজেই মসৃণ করে */
+html, html[data-theme] { background-attachment: scroll; min-height: 100%; }
+/* পেছনের রং একটা স্থির লেয়ারে — স্ক্রলে আবার আঁকতে হয় না */
+body::after { background-color: transparent; }
+/* কাচের ঝাপসা একটু কম — স্ক্রল হালকা হয় */
+:root { --g-blur: 16px; }
+/* স্ক্রিনের বাইরের লেভেলগুলো ব্রাউজার আঁকে না, স্ক্রল দ্রুত */
+
+
+/* ==========================================================
+   ফ্ল্যাশকার্ড ঠিক করা
+   • কাচের ঝাপসা (backdrop-filter) 3D উল্টানো নষ্ট করে — তাই কার্ডে নেই
+   • সামনের লেখা পেছনে দেখা যাবে না (দুই পাশ পুরো অস্বচ্ছ)
+   • ডার্ক থিমে সব লেখা পরিষ্কার, যথেষ্ট কনট্রাস্ট
+   ========================================================== */
+.fc, .fci, .face { filter: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; animation: none; }
+.fci { transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+.face { -webkit-backface-visibility: hidden; backface-visibility: hidden; will-change: auto; isolation: isolate; }
+.face.front { transform: rotateY(0deg) translateZ(1px); }
+.face.back  { transform: rotateY(180deg) translateZ(1px) !important; }
+
+/* পেছনের দিক — অস্বচ্ছ, হালকা রেডিয়েন্ট */
+.face.back {
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgba(232,121,185,.10), transparent 60%),
+    radial-gradient(80% 60% at 0% 100%, rgba(139,92,246,.10), transparent 60%),
+    #FCFAFF !important;
+  color: #1E1838;
+  box-shadow: 0 1px 2px rgba(60,30,120,.06), 0 24px 50px -16px rgba(76,40,160,.35) !important;
+  --b-ink: #1E1838; --b-ink2: #4A4566; --b-mute: #7C7896; --b-rose: #C0386A; --b-box: #F1ECFF; --b-em: #1E7A5E;
+}
+html[data-theme="dark"] .face.back {
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgba(232,121,185,.18), transparent 60%),
+    radial-gradient(80% 60% at 0% 100%, rgba(139,92,246,.22), transparent 60%),
+    #1C1640 !important;
+  color: #F1EEFF;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4), 0 28px 60px -16px rgba(0,0,0,.7) !important;
+  --b-ink: #F4F1FF; --b-ink2: #D3CCF0; --b-mute: #A79FCB; --b-rose: #FF8FB8; --b-box: rgba(255,255,255,.07); --b-em: #5FD3A6;
+}
+.face.back .w { color: var(--b-ink) !important; }
+.face.back .pos-sm, .face.back .lbl { color: var(--b-mute) !important; }
+.face.back .bnm, .face.back .kw { color: var(--b-rose) !important; }
+.face.back .serif, .face.back b.serif, .face.back .it { color: var(--b-ink) !important; }
+.face.back .tbn, .face.back .kbn { color: var(--b-ink2) !important; }
+.face.back .ml { background: var(--b-box) !important; border: 0; border-radius: 14px; padding: 14px 16px; }
+.face.back .ml u { color: var(--b-em) !important; border-bottom-color: var(--b-em) !important; }
+.face.back .bpic, .face.back .bart, .face.back .bimg { opacity: 1; }
+
+/* ছোট বোতাম (🇬🇧 🇺🇸 শুনুন, ভিডিও দেখুন) — দুই থিমেই পরিষ্কার */
+.vbl {
+  background: rgba(108, 75, 216, .10) !important; color: #3B2A8C !important; border: 0 !important;
+  border-radius: 999px; padding: 4px 11px; font-weight: 600; font-size: 13px; line-height: 1.4;
+  box-shadow: inset 0 0 0 1px rgba(108, 75, 216, .22);
+  transition: background .2s, transform .2s;
+}
+.vbl:hover { background: rgba(108, 75, 216, .20) !important; transform: translateY(-1px); }
+html[data-theme="dark"] .vbl { background: rgba(255, 255, 255, .12) !important; color: #F4F1FF !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.20); }
+html[data-theme="dark"] .vbl:hover { background: rgba(255, 255, 255, .22) !important; }
+.vbl.vidbtn:not(.off) { background: linear-gradient(135deg, #8B5CF6, #6D4AE0) !important; color: #fff !important; box-shadow: 0 6px 14px -6px rgba(109,74,224,.7); }
+
+/* সামনের দিক: লেখা সবসময় সাদা, পরিষ্কার */
+.face.front, .face.front .w { color: #fff !important; }
+.face.front .pos, .face.front .kwh { color: #E9D8FF !important; }
+.face.front .hint { color: rgba(255,255,255,.72) !important; }
+.face.front .vb { background: rgba(255,255,255,.14); border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); color: #fff; }
+
+/* ডার্ক থিমে কম কনট্রাস্টের লেখা ঠিক করা */
+html[data-theme="dark"] .stat, html[data-theme="dark"] .stat b, html[data-theme="dark"] .stat span { filter: none !important; color: var(--ink) !important; }
+html[data-theme="dark"] .tbn, html[data-theme="dark"] .kbn { color: #D3CCF0 !important; }
+html[data-theme="dark"] .btn.gold { color: #1A1206 !important; }
+html[data-theme="dark"] .btn.r { background: rgba(255, 120, 150, .14) !important; color: #FFB8CB !important; border: 0 !important; }
+html[data-theme="dark"] .vslot .vtx, html[data-theme="dark"] .wv .wvw { color: #F4F1FF; }
+html[data-theme="dark"] .wv .wvw span { color: #C9C1EA; opacity: 1; }
+.btn.r { border: 0 !important; }
+
+/* লেভেল ৪ — এক্সাম এসেনশিয়ালস */
+.lvl4 { background: #ECE4FF; }
+html[data-theme="dark"] .lvl4 { background: var(--surface); }
+.lvl-head.lvl4 { --tint: color-mix(in srgb, #E879B9 14%, var(--glass)); }
+/* লেভেল ৫ — এক্সাম মাস্টার */
+.lvl5 { background: #FFE9D6; }
+html[data-theme="dark"] .lvl5 { background: var(--surface); }
+.lvl-head.lvl5 { --tint: color-mix(in srgb, #F2A65A 16%, var(--glass)); }
+
+/* ==========================================================
+   MunTrick পদ্ধতি — ৫ ধাপের ছবি-গাইড (core/method.js)
+   ========================================================== */
+.method { margin: 40px 0 10px; padding: 30px 26px 24px; border-radius: 26px; position: relative; z-index: 0;
+  background: linear-gradient(135deg, var(--sheen), transparent 50%), linear-gradient(var(--glass), var(--glass));
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(1.5); backdrop-filter: blur(var(--g-blur)) saturate(1.5);
+  box-shadow: inset 0 1px 0 var(--glint), var(--gshadow); }
+.method::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(30% 50% at 8% 10%, var(--orb2), transparent 100%), radial-gradient(30% 50% at 95% 90%, var(--orb1), transparent 100%); opacity: .55; }
+.m-head { text-align: center; max-width: 720px; margin: 0 auto 18px; }
+.m-kick { display: inline-block; font: 700 12px var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--vio);
+  background: color-mix(in srgb, var(--vio2) 14%, transparent); padding: 5px 12px; border-radius: 999px; }
+.m-head h2 { font-size: clamp(22px, 3vw, 30px); margin: 10px 0 6px; border: 0; letter-spacing: -.01em; }
+.m-head p { color: var(--ink2); margin: 0; }
+.m-word { text-align: center; margin: 4px 0 20px; font-size: 17px; color: var(--ink2); }
+.m-word b { font-size: 26px; color: var(--ink); letter-spacing: -.01em; }
+.m-word i { color: var(--muted); margin: 0 6px; }
+.m-word span { color: var(--rose); font-weight: 600; }
+.m-flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+.m-step { position: relative; border-radius: 20px; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 6px;
+  background: linear-gradient(160deg, var(--sheen), transparent 55%), linear-gradient(var(--st), var(--st));
+  box-shadow: inset 0 1px 0 var(--glint), 0 10px 26px -14px rgba(60, 30, 120, .35);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+.m-step:hover { transform: translateY(-6px) scale(1.02); box-shadow: inset 0 1px 0 var(--glint), 0 22px 44px -16px rgba(60, 30, 120, .5); }
+.m-step:not(:last-child)::after { content: "→"; position: absolute; right: -15px; top: 34px; z-index: 2; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font: 800 13px var(--font); color: #fff; background: linear-gradient(135deg, var(--vio2), var(--pink)); box-shadow: 0 4px 10px -2px rgba(108,75,216,.6); }
+.s1 { --st: color-mix(in srgb, #F2B544 20%, var(--glass)); } .s2 { --st: color-mix(in srgb, #E879B9 18%, var(--glass)); }
+.s3 { --st: color-mix(in srgb, #5FB3B8 20%, var(--glass)); } .s4 { --st: color-mix(in srgb, #8B5CF6 18%, var(--glass)); }
+.s5 { --st: color-mix(in srgb, #4FAE7A 18%, var(--glass)); }
+.m-n { position: absolute; top: 12px; right: 14px; font: 800 12px var(--font); color: var(--muted); }
+.m-ic { font-size: 30px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.12)); }
+.m-step h3 { margin: 2px 0 0; font: 800 16px var(--font); color: var(--ink); }
+.m-step > p { margin: 0; font-size: 13.5px; color: var(--ink2); line-height: 1.5; min-height: 40px; }
+.m-ex { margin-top: auto; background: var(--glass-in); border-radius: 14px; padding: 10px 12px; font-size: 14px; line-height: 1.55; color: var(--ink); }
+.m-ex .kw { color: var(--rose); font-weight: 800; font-family: var(--font); }
+.m-ex small { display: block; color: var(--ink2); margin-top: 4px; font-size: 12.5px; }
+.m-ex u { text-decoration: none; border-bottom: 2px solid var(--em); font-weight: 600; }
+.m-pic { display: grid; place-items: center; padding: 8px; }
+.m-pic img, .m-pic .m-img { width: 100%; max-width: 150px; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; }
+.m-emo { font-size: 46px; letter-spacing: 4px; padding: 10px 0; text-align: center; }
+.m-art svg { width: 100%; max-width: 150px; height: auto; }
+.m-ex .vslot.m-vid { aspect-ratio: 9/12; max-width: 150px; margin: 0 auto; }
+.m-vph { display: grid; place-items: center; gap: 4px; font-size: 32px; padding: 14px 0; color: var(--muted); }
+.m-vph span { font-size: 12px; }
+.m-story { font-family: "Hind Siliguri", var(--font); font-size: 13.5px; }
+.m-story b { color: var(--vio); background: color-mix(in srgb, var(--vio2) 14%, transparent); padding: 0 4px; border-radius: 5px; }
+.m-story small { margin: 0 0 4px; font-weight: 700; color: var(--muted); }
+.m-foot { text-align: center; margin: 18px auto 0; max-width: 760px; color: var(--ink2); font-size: 14.5px; }
+@media (max-width: 1000px) { .m-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .m-step:not(:last-child)::after { display: none; } .s5 { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .m-flow { grid-template-columns: minmax(0, 1fr); } .method { padding: 22px 14px 18px; } }
+
+/* লেসন পাতার ছোট সংস্করণ */
+.m-mini { margin: 14px 0 22px; padding: 14px 16px; border-radius: 18px;
+  background: linear-gradient(135deg, var(--sheen), transparent 50%), linear-gradient(color-mix(in srgb, var(--vio2) 8%, var(--glass)), color-mix(in srgb, var(--vio2) 8%, var(--glass)));
+  -webkit-backdrop-filter: blur(var(--g-blur)); backdrop-filter: blur(var(--g-blur)); box-shadow: inset 0 1px 0 var(--glint), var(--gshadow); }
+.m-mini-h { font: 800 15px var(--font); color: var(--ink); margin-bottom: 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.m-mini-h small { font-weight: 500; color: var(--muted); }
+.m-chain { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.m-c { position: relative; background: var(--glass-in); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.m-c > span { font-size: 22px; }
+.m-c b { font: 800 13.5px var(--font); color: var(--ink); }
+.m-c em { font-style: normal; color: var(--ink2); line-height: 1.45; }
+.m-c em .kw { color: var(--rose); font-weight: 800; }
+.m-c:not(:last-child)::after { content: "›"; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); font: 800 18px var(--font); color: var(--vio); z-index: 1; }
+@media (max-width: 900px) { .m-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); } .m-c::after { display: none; } }
+
+/* ==========================================================
+   ✨ নতুন গল্প (story generator)
+   ========================================================== */
+.gen { margin: 30px 0 18px; padding: 24px 22px; border-radius: 24px; position: relative; z-index: 0;
+  background: linear-gradient(135deg, var(--sheen), transparent 50%), linear-gradient(color-mix(in srgb, var(--vio2) 10%, var(--glass)), color-mix(in srgb, var(--vio2) 10%, var(--glass)));
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(1.5); backdrop-filter: blur(var(--g-blur)) saturate(1.5);
+  box-shadow: inset 0 1px 0 var(--glint), var(--gshadow); }
+.gen-h { text-align: center; max-width: 680px; margin: 0 auto; }
+.gen-kick { display: inline-block; font: 700 12px var(--font); letter-spacing: .08em; color: var(--vio);
+  background: color-mix(in srgb, var(--vio2) 14%, transparent); padding: 5px 12px; border-radius: 999px; }
+.gen-h h2 { margin: 10px 0 6px; border: 0; font-size: clamp(20px, 2.6vw, 26px); }
+.gen-h p { margin: 0 0 16px; color: var(--ink2); font-size: 14.5px; }
+.gen-btn { font-size: 16px; padding: 13px 26px; border-radius: 999px; position: relative; overflow: hidden; }
+.gen-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.4) 48%, transparent 66%);
+  transform: translateX(-120%); animation: genShine 3.2s ease-in-out infinite; }
+@keyframes genShine { 60%, 100% { transform: translateX(120%); } }
+.gen-btn:disabled { opacity: .8; cursor: progress; }
+.gen-story { margin-top: 20px; padding: 20px 20px 10px; border-radius: 20px; background: var(--glass-in); animation: popIn .6s cubic-bezier(.22,1.28,.36,1) both; }
+.gen-story h3 { margin: 4px 0 10px; font-size: 20px; }
+.gen-story .story { background: none !important; box-shadow: none !important; padding: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gen-meta { font-size: 12.5px; color: var(--muted); }
+.gen-meta span { color: var(--vio); font-weight: 700; }
+.gen-words { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.gen-words span { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--ink2); }
+.gen-words b { color: var(--ink); }
+.gen-list { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gen-list > b { width: 100%; font-size: 13.5px; color: var(--ink2); }
+.gen-chip { border: 0; cursor: pointer; font: 600 13px "Hind Siliguri", var(--font); padding: 7px 14px; border-radius: 999px;
+  background: var(--glass-in); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vio2) 22%, transparent); transition: transform .2s, background .2s; }
+.gen-chip:hover { transform: translateY(-2px); }
+.gen-chip.on { background: linear-gradient(135deg, var(--vio2), var(--navy2)); color: #fff; box-shadow: none; }
+.gen-wait { min-height: 120px; }
+.gen-dots { display: flex; gap: 6px; justify-content: center; padding: 6px 0 10px; }
+.gen-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--vio2); animation: genDot 1s ease-in-out infinite; }
+.gen-dots i:nth-child(2) { animation-delay: .15s; } .gen-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes genDot { 50% { transform: translateY(-6px); opacity: .5; } }
+
+/* ================= Games: Fill-in · Spelling · Storm · Boss · Duel · Leaderboard ================= */
+.g-head { display:flex; gap:14px; align-items:flex-start; margin:6px 0 14px; }
+.g-head h1 { margin:0 0 4px; }
+.g-head p { margin:0; opacity:.85; }
+.g-ic { font-size:2.4rem; line-height:1; filter: drop-shadow(0 6px 14px rgba(124,58,237,.35)); }
+.g-bar { display:flex; justify-content:space-between; align-items:center; font-weight:700; margin:8px 2px; opacity:.9; }
+.g-q { font-size:1.6rem; font-weight:700; text-align:center; margin:10px 0 18px; }
+.g-q.serif { font-size:2.1rem; }
+.g-intro { max-width:620px; margin:20px auto; }
+.g-score { display:inline-flex; flex-direction:column; align-items:center; gap:2px; margin:10px auto; padding:12px 26px; border-radius:18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--vio) 22%, transparent), color-mix(in srgb, var(--pink) 18%, transparent)); }
+.g-score b { font-size:2.2rem; line-height:1.1; }
+.g-score small, .g-score span { opacity:.8; font-size:.85rem; }
+.g-best { font-weight:800; font-size:1.15rem; animation: gBest 1.2s ease infinite alternate; }
+@keyframes gBest { to { transform: scale(1.06); } }
+
+/* 📖 Fill-in */
+.fb-story p { line-height:2.3; }
+.fb-blank { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; min-width:96px; margin:0 3px; padding:2px 10px 3px;
+  border-radius:10px; border:2px dashed color-mix(in srgb, var(--vio) 55%, transparent); cursor:pointer; line-height:1.2; transition: all .2s; }
+.fb-blank i { font-style:normal; font-weight:800; font-size:.75rem; opacity:.6; }
+.fb-blank em { font-style:normal; font-size:.78rem; opacity:.75; }
+.fb-blank.cur { border-style:solid; border-color: var(--vio); box-shadow: 0 0 0 4px color-mix(in srgb, var(--vio) 20%, transparent); }
+.fb-blank.ok { border:0; background: color-mix(in srgb, #4FAE7A 25%, transparent); font-weight:800; padding:2px 10px; animation: popIn .35s; }
+.fb-bank { position:sticky; bottom:10px; z-index:5; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:12px; margin-top:16px; border-radius:18px;
+  background: var(--glass); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 14px 40px rgba(40,20,80,.18); }
+.fb-chip { border:0; cursor:pointer; padding:9px 16px; border-radius:999px; font-size:1.02rem; font-weight:700; color:#fff;
+  background: linear-gradient(135deg, var(--vio), var(--vio2)); box-shadow: 0 6px 16px rgba(124,58,237,.3); transition: transform .15s; }
+.fb-chip:hover { transform: translateY(-2px); }
+.shake { animation: gShake .4s; background: linear-gradient(135deg, #e5484d, #f07a7d) !important; }
+@keyframes gShake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+/* 🔤 Spelling */
+.sp-card { max-width:620px; margin:0 auto; }
+.sp-say { font-size:2.2rem; border:0; background: linear-gradient(135deg, var(--vio), var(--pink)); color:#fff; width:78px; height:78px; border-radius:50%;
+  cursor:pointer; box-shadow: 0 10px 26px rgba(124,58,237,.35); animation: gPulse 1.8s ease-in-out infinite; }
+@keyframes gPulse { 50% { transform: scale(1.07); } }
+.sp-boxes { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:16px 0; }
+.sp-boxes i { width:34px; height:42px; display:grid; place-items:center; font-style:normal; font-weight:800; font-size:1.25rem; border-radius:9px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); border-bottom:3px solid color-mix(in srgb, var(--vio) 45%, transparent); text-transform:lowercase; }
+.sp-boxes i.on { border-color: var(--vio); }
+.sp-boxes i.hint { color: var(--vio); opacity:.7; }
+.sp-boxes i.bad { background: color-mix(in srgb, #e5484d 22%, transparent); border-color:#e5484d; }
+.sp-boxes.ok i { background: color-mix(in srgb, #4FAE7A 28%, transparent); border-color:#4FAE7A; }
+.sp-in { width:100%; max-width:380px; font-size:1.4rem; text-align:center; padding:12px 16px; border-radius:14px; border:0; color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent); outline:none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--vio) 30%, transparent); }
+.sp-in:focus { box-shadow: inset 0 0 0 2px var(--vio), 0 0 0 5px color-mix(in srgb, var(--vio) 15%, transparent); }
+
+/* ⏱️ Storm */
+.st-top { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:10px 0; }
+.st-time { width:74px; height:74px; border-radius:50%; display:grid; place-items:center; font-size:1.9rem; font-weight:900; color:#fff;
+  background: conic-gradient(from 0deg, var(--vio), var(--pink), var(--vio)); box-shadow: 0 10px 26px rgba(124,58,237,.35); }
+.st-time.sm { width:42px; height:42px; font-size:1.1rem; }
+.st-time.low { animation: gPulse .5s infinite; background: conic-gradient(#e5484d, #f59e0b, #e5484d); }
+.st-meta { display:flex; flex-direction:column; align-items:flex-end; font-size:1.3rem; }
+.st-combo { font-weight:800; opacity:.7; }
+.st-combo.hot { opacity:1; color:#f97316; animation: gPulse .6s infinite; }
+.st-card .opt { transition: transform .1s; }
+
+/* 👹 Boss */
+.boss-ava { font-size:5rem; line-height:1; display:inline-block; animation: bossFloat 2.4s ease-in-out infinite; filter: drop-shadow(0 12px 22px rgba(124,58,237,.45)); }
+.boss-ava.sm { font-size:3.4rem; }
+.boss-ava.hit { animation: bossHit .45s; }
+@keyframes bossFloat { 50% { transform: translateY(-8px) rotate(-3deg); } }
+@keyframes bossHit { 0% { transform: scale(1); filter: brightness(2) drop-shadow(0 0 20px #fff); } 30% { transform: scale(.82) rotate(8deg); } 100% { transform: scale(1); } }
+.boss-arena { display:flex; align-items:center; gap:16px; padding:14px 18px; border-radius:20px; margin:8px 0 12px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--vio) 22%, var(--glass)), color-mix(in srgb, #e5484d 14%, var(--glass))); box-shadow: 0 14px 36px rgba(40,20,80,.16); }
+.boss-info { flex:1; }
+.boss-hp { height:14px; border-radius:99px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow:hidden; margin:6px 0; }
+.boss-hp i { display:block; height:100%; border-radius:99px; background: linear-gradient(90deg, #e5484d, #f97316); transition: width .45s cubic-bezier(.2,.9,.3,1.2); }
+.boss-hearts { font-size:1.05rem; letter-spacing:2px; }
+.qcard.hurt { animation: gShake .4s; box-shadow: 0 0 0 3px #e5484d55, 0 18px 40px rgba(229,72,77,.2); }
+
+/* ⚔️ Duel */
+.du-names { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:center; margin:16px 0; }
+.du-names span { font-weight:900; font-size:1.2rem; opacity:.7; }
+.du-names input, .lb-me input { padding:10px 14px; border-radius:12px; border:0; font-size:1rem; width:170px; color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--vio) 25%, transparent); }
+.du-score { display:flex; gap:10px; margin:10px 0; }
+.du-score span { flex:1; padding:10px 14px; border-radius:14px; background: color-mix(in srgb, var(--ink) 5%, transparent); opacity:.6; transition: all .2s; }
+.du-score span.on { opacity:1; box-shadow: 0 8px 22px rgba(40,20,80,.15); background: var(--glass); }
+.du-score b { float:right; }
+.du-p0 { --tint: color-mix(in srgb, #3b82f6 16%, var(--glass)); }
+.du-p1 { --tint: color-mix(in srgb, #e5484d 14%, var(--glass)); }
+.du-final { display:flex; gap:14px; justify-content:center; margin:16px 0; flex-wrap:wrap; }
+.du-final > div { display:flex; flex-direction:column; align-items:center; padding:16px 26px; border-radius:18px; background: var(--glass); min-width:150px; }
+.du-final b { font-size:2rem; }
+.du-final .win { box-shadow: 0 0 0 3px #f5b301, 0 14px 34px rgba(245,179,1,.3); transform: scale(1.05); }
+
+/* 🏆 Leaderboard */
+.lb-tabs, .lb-scope { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.lb-tab { border:0; cursor:pointer; padding:8px 14px; border-radius:999px; font-weight:700; color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent); transition: all .2s; }
+.lb-tab.on { color:#fff; background: linear-gradient(135deg, var(--vio), var(--vio2)); box-shadow: 0 6px 16px rgba(124,58,237,.3); }
+table.lb td:first-child { width:52px; text-align:center; font-weight:800; }
+table.lb td:last-child { text-align:right; }
+table.lb td small { opacity:.55; font-size:.75rem; margin-left:6px; }
+table.lb tr.bot { opacity:.6; font-style:italic; }
+table.lb tr.me { background: color-mix(in srgb, var(--vio) 16%, transparent); font-weight:700; }
+.lb-me { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:14px 0; }
+.lb-mini { cursor:pointer; padding:16px 20px; border-radius:22px; margin:18px 0; background: var(--glass); box-shadow: 0 14px 36px rgba(40,20,80,.12); transition: box-shadow .25s, transform .25s; }
+.lb-mini:hover { transform: translateY(-3px); box-shadow: 0 22px 50px rgba(40,20,80,.2); }
+.lb-mini h2 { margin:0 0 8px; }
+.lb-mini-row { display:flex; flex-wrap:wrap; gap:10px; }
+.lb-mini-row > div { display:flex; flex-direction:column; align-items:center; min-width:84px; padding:8px 12px; border-radius:14px; background: color-mix(in srgb, var(--vio) 10%, transparent); }
+.lb-mini-row b { font-size:1.2rem; }
+.lb-mini-row small { opacity:.65; font-size:.72rem; max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lb-mini-row p { margin:0; opacity:.8; }
+.lb-more { display:block; text-align:right; font-weight:700; color: var(--vio); margin-top:6px; }
+/* header: keep one line on laptop widths */
+@media (min-width: 900px) and (max-width: 1360px) {
+  header { gap: 10px; }
+  header nav a { padding: 6px 7px; }
+  .mode-badge { font-size: .72rem; padding: 4px 9px; }
+}

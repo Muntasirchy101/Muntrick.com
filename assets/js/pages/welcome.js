@@ -9,6 +9,7 @@ import { auth, signIn, signUp, resetPassword } from '../core/auth.js';
 import { registerActions } from '../core/actions.js';
 import { go } from '../core/router.js';
 import { CONFIG } from '../config.js';
+import { methodShowcase, methodMini } from '../core/method.js';
 
 let tab = 'signin';
 
@@ -23,7 +24,7 @@ export function welcomePage() {
       <ul class="wl-feat">
         <li><b>🔑 Keyword</b> শব্দটা শুনতে কেমন — চেনা শব্দে হুক</li>
         <li><b>🧠 Memory Link</b> মজার একটা ছবি-বাক্য, ভুলবেন না</li>
-        <li><b>📖 গল্প</b> ৫০ পর্বের একটানা কাহিনিতে প্রতিটি শব্দ</li>
+        <li><b>📖 গল্প</b> ৮০ পর্বের একটানা কাহিনিতে প্রতিটি শব্দ</li>
         <li><b>🔁 রিভিশন</b> ১, ২, ৪, ৭… দিন পর পর নিজে থেকে ফিরে আসে</li>
       </ul>
     </div>
@@ -52,7 +53,8 @@ export function welcomePage() {
         <button class="wl-link" data-action="wl.tab" data-tab="${up ? 'signin' : 'signup'}">${up ? 'সাইন ইন করুন' : 'ফ্রি অ্যাকাউন্ট খুলুন'}</button></p>
       ${auth.local ? '<p class="wl-demo">ডেমো: অ্যাকাউন্ট এই ব্রাউজারেই সেভ হচ্ছে। আসল সাইটে ডেটাবেস (Supabase) যুক্ত হলে যেকোনো ডিভাইস থেকে লগইন করা যাবে।</p>' : ''}
     </div>
-  </section>`);
+  </section>
+  ${methodShowcase({ n: 1, i: 0 })}`);
   setTimeout(() => $(up ? '#wl-name' : '#wl-email')?.focus(), 50);
 }
 

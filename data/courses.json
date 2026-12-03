@@ -7,24 +7,24 @@
   "color": "#F8E8D2",
   "title": "ইংরেজি ভোকাবুলারি",
   "en": "Vocabulary Mastery",
-  "desc": "Keyword + Memory Link + গল্পে শব্দ — বিগিনার থেকে অ্যাডভান্সড",
+  "desc": "Keyword + Memory Link + গল্পে শব্দ — বিগিনার থেকে IELTS / BCS পর্যন্ত",
   "price": 1500,
   "features": [
    [
-    "৫০টি লেসন · ৪৯৮টি শব্দ",
-    "50 lessons · 498 words"
+    "৮০টি লেসন · ৭৯৮টি শব্দ",
+    "80 lessons · 798 words"
    ],
    [
-    "৩ লেভেল: বিগিনার → অ্যাডভান্সড",
-    "3 levels: Beginner → Advanced"
+    "৫ লেভেল: বিগিনার → এক্সাম মাস্টার",
+    "5 levels: Beginner → Exam Master"
    ],
    [
     "Keyword + Memory Link + ছবি",
     "Keyword + Memory Link + pictures"
    ],
    [
-    "৫০ পর্বের একটানা গল্প",
-    "A 50-episode continuous story"
+    "৮০ পর্বের একটানা গল্প (৩ সিজন)",
+    "An 80-episode continuous story (3 seasons)"
    ],
    [
     "শব্দের ভিডিও ও দৈনিক রিভিশন",
@@ -36,7 +36,7 @@
    ]
   ],
   "title_en": "English Vocabulary",
-  "desc_en": "Learn words with Keyword + Memory Link + stories — Beginner to Advanced"
+  "desc_en": "Learn words with Keyword + Memory Link + stories — from Beginner to IELTS / BCS"
  },
  {
   "id": "phrasal",
