@@ -61,6 +61,7 @@ h1{font-size:22px}.sub{color:var(--mut);font-size:14px;margin:4px 0 14px;line-he
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;text-align:left}td{padding:8px 6px;border-bottom:1px solid var(--ln)}
 .psy{margin-top:12px;font-size:12.5px;color:#6b3fd1;background:#f4eeff;border-radius:12px;padding:9px 12px;line-height:1.55;text-align:left}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:70}.conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+html.emb,html.emb body{min-height:0!important;height:auto;overflow:hidden!important;background:transparent!important}html.emb .wrap{padding-bottom:8px}
 </style></head><body><div class="wrap" id="app"></div><div class="toast" id="toast"></div>
 <script>
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
@@ -192,4 +193,15 @@ function bet(){const W=[...new Map(WORDS.map(w=>[w.bn,[w.word,w.bn]])).values()]
    'বাজি ধরতে গিয়ে নিজেকে প্রশ্ন করতে হয় "আমি কি সত্যিই জানি?" — একে বলে metacognition। যারা নিজের জানা-অজানা ঠিকঠাক বোঝে, তারা অনেক দ্রুত শেখে।')}
  drawBet()}
 hub();
+
+/* সাইটের ভেতরে থাকলে: নিজের স্ক্রলবার নয় — iframe নিজের উচ্চতা কনটেন্ট অনুযায়ী বাড়ায়-কমায়,
+   তাই পুরো পাতা একটাই স্ক্রলে চলে। টোস্ট সবসময় স্ক্রিনের দেখা অংশে আসে। */
+(function(){const F=window.frameElement;if(!F)return;document.documentElement.classList.add('emb');
+ const wrap=document.querySelector('.wrap');const fit=()=>{F.style.height=Math.ceil(wrap.getBoundingClientRect().height)+4+'px'};
+ new ResizeObserver(fit).observe(wrap);fit();
+ const T=document.getElementById('toast');if(T)new MutationObserver(()=>{const r=F.getBoundingClientRect();T.style.top=(Math.max(0,-r.top)+parent.innerHeight*0.32)+'px'}).observe(T,{attributes:true,attributeFilter:['class']});
+ // কনফেটি দেখা অংশেই পড়ুক
+ const fixConf=()=>{const r=F.getBoundingClientRect();document.querySelectorAll('.conf').forEach(c=>{c.style.top=Math.max(0,-r.top)+'px';c.style.height=parent.innerHeight+'px';c.style.bottom='auto';c.style.overflow='hidden'})};
+ new MutationObserver(fixConf).observe(document.body,{childList:true});
+})();
 </script></body></html>

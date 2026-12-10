@@ -819,5 +819,5 @@ header nav .nv-ic { display: none; font-style: normal; }
 .arc-go { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--vio2), var(--navy2)); flex: none; }
 .arc-play { max-width: 620px; margin: 0 auto; }
 .arc-play .bk { margin-bottom: 8px !important; }
-.arc-frame { display: block; width: 100%; height: 640px; border: 0; border-radius: 22px; background: #EAF1FF; box-shadow: var(--gshadow); }
+.arc-frame { display: block; width: 100%; height: 640px; border: 0; background: transparent; overflow: hidden; }
 html[data-theme="dark"] .arc-gs i { background: rgba(255,255,255,.08); }

@@ -53,16 +53,14 @@ export function arcadeHub() {
   </div>`);
 }
 
-let sizer = null;
 export function arcadeGame(k) {
   const s = SETS()[k];
   if (!s) return arcadeHub();
   expose();
   render(`<div class="arc-play">
     <button class="bk" data-action="nav.go" data-to="games">← ${tr('গেম জোন', 'Game Zone')}</button>
-    <iframe id="arc-frame" class="arc-frame" title="${s.t}" src="assets/arcade/${s.file}.html?v=2"></iframe>
+    <iframe id="arc-frame" class="arc-frame" scrolling="no" title="${s.t}" src="assets/arcade/${s.file}.html?v=3"></iframe>
   </div>`);
-  fitFrame();
 }
 
 /* ==========================================================
@@ -92,19 +90,5 @@ export function lessonGame(n, slot) {
       onPass: lv => { const p = lessonProgress(n); if ((Number(p[slot]) || 0) < lv + 1 || p[slot] > 3) { p[slot] = lv + 1; save(); } markDayActive(); },
     },
   };
-  render(`<div class="arc-play"><iframe id="arc-frame" class="arc-frame" title="${tr(g.bn, g.en)}" src="assets/arcade/levelup.html?v=2&l=${n}"></iframe></div>`);
-  fitFrame();
-}
-
-function fitFrame() {
-  const fit = () => {
-    const f = document.getElementById('arc-frame');
-    if (!f) { removeEventListener('resize', fit); return; }
-    const tab = matchMedia('(max-width: 640px)').matches ? 92 : 16;
-    f.style.height = Math.max(480, innerHeight - f.getBoundingClientRect().top - tab) + 'px';
-  };
-  if (sizer) removeEventListener('resize', sizer);
-  sizer = fit;
-  addEventListener('resize', fit, { passive: true });
-  requestAnimationFrame(fit);
+  render(`<div class="arc-play"><iframe id="arc-frame" class="arc-frame" scrolling="no" title="${tr(g.bn, g.en)}" src="assets/arcade/levelup.html?v=3&l=${n}"></iframe></div>`);
 }
