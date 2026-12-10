@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>MunTrick — লেভেল-আপ গেম টেস্ট (ডেমো)</title>
+<style>
+:root{--bg:#EAF1FF;--ink:#14213D;--mut:#5d6a85;--glass:rgba(255,255,255,.66);--ln:rgba(60,100,200,.16);--acc:#2F62E0;--acc2:#4F8CFF;--ok:#1fa774;--bad:#e5484d;--beg:#1fa774;--mid:#2F62E0;--adv:#7c3aed}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{min-height:100vh;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:var(--ink);overflow-x:hidden;
+ background:radial-gradient(70% 50% at 0 0,#d6e4ff,transparent 60%),radial-gradient(60% 50% at 100% 20%,#d8f1ff,transparent 60%),radial-gradient(70% 60% at 80% 100%,#e2e0ff,transparent 60%),var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;line-height:1.25}.sub{color:var(--mut);font-size:14px;margin:4px 0 16px;line-height:1.5}
+.card{background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-radius:24px;padding:16px;box-shadow:0 1px 0 #fff inset,0 18px 40px -18px rgba(30,70,170,.35);border:1px solid #ffffffaa}
+.btn{height:48px;padding:0 18px;border-radius:14px;font-weight:700;font-size:15px;font-family:inherit;cursor:pointer;background:#fff;color:var(--ink);border:1.5px solid var(--ln)}
+.btn.p{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border:0;box-shadow:0 10px 22px -8px #2f62e0aa}
+.lvt{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;color:#fff}.lvt.l0{background:var(--beg)}.lvt.l1{background:var(--mid)}.lvt.l2{background:var(--adv)}.lvt.lock{background:#c9cfdc;color:#fff}
+/* hub */
+.games{display:grid;gap:12px}.g{display:flex;gap:14px;align-items:center;padding:14px;border-radius:20px;background:var(--glass);border:1px solid #fff;box-shadow:0 12px 30px -16px rgba(30,70,170,.35);cursor:pointer}
+.g .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;flex:none}.g b{font-size:17px;display:block}.g small{display:block;color:var(--mut);font-size:13px;margin:2px 0 8px;line-height:1.45}.g .lv{display:flex;gap:5px;flex-wrap:wrap}
+.how{margin-top:16px;font-size:13.5px;color:var(--mut);line-height:1.7;padding:12px 14px;border-radius:14px;background:#ffffff80}
+/* play header */
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ph .bk{border:0;background:none;font-weight:700;font-size:15px;font-family:inherit;color:var(--mut);cursor:pointer}.ph b{flex:1;font-size:17px}
+.ladder{display:flex;align-items:center;gap:6px;margin-bottom:12px}.ladder .st{flex:1;text-align:center;font-size:11.5px;font-weight:800;padding:6px 4px;border-radius:12px;background:#ffffff90;color:#9aa3b8;border:1.5px solid transparent}
+.ladder .st.done{color:#fff;background:var(--ok)}.ladder .st.now{border-color:var(--acc2);color:var(--ink);background:#fff;box-shadow:0 6px 16px -8px #2f62e0}.ladder i{color:#b5bdd0;font-style:normal}
+.rd{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:8px}.rd .pips{display:flex;gap:4px}.rd .pips i{width:18px;height:6px;border-radius:4px;background:var(--ln)}.rd .pips i.ok{background:var(--ok)}.rd .pips i.bad{background:var(--bad)}
+.prompt{text-align:center;font-size:19px;font-weight:700;padding:12px;border-radius:16px;background:#fff;border:1.5px solid var(--ln);margin-bottom:10px;line-height:1.45}.prompt small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.prompt.en{font-family:Georgia,serif;font-weight:500}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);opacity:0;padding:16px 22px;border-radius:20px;font-size:17px;font-weight:700;text-align:center;z-index:50;transition:.25s;pointer-events:none;max-width:86vw;box-shadow:0 20px 50px -10px #0004}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.toast.ok{background:#e3f7ee;color:#137a54}.toast.bad{background:#fdecec;color:#b42328}.toast small{display:block;font-size:14px;font-weight:600;margin-top:4px;color:var(--ink)}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+/* balloon */
+.sky{position:relative;height:400px;border-radius:20px;overflow:hidden;background:linear-gradient(#bfe0ff,#eaf5ff 70%,#d6f0d9);border:1.5px solid var(--ln)}
+.cloud{position:absolute;font-size:42px;opacity:.75}
+.bal{position:absolute;width:92px;height:112px;margin-left:-46px;cursor:pointer;transition:opacity .2s}
+.bal .bb{width:92px;height:100px;border-radius:50% 50% 48% 48%/55% 55% 45% 45%;background:radial-gradient(circle at 32% 28%,#fff9,transparent 30%),var(--c);display:grid;place-items:center;box-shadow:inset -8px -10px 18px #0002}
+.bal .bb span{font:700 14px Georgia,serif;color:#fff;text-shadow:0 1px 2px #0005;padding:0 6px;text-align:center;line-height:1.15}
+.bal:after{content:"";position:absolute;left:50%;top:100px;width:1.5px;height:40px;background:#7a8aa6}
+.bal.pop{animation:pop .3s forwards}@keyframes pop{to{transform:scale(1.6);opacity:0}}.bal.wr .bb{background:#9aa3b8}
+/* bridge */
+.river{position:relative;height:170px;border-radius:20px;overflow:hidden;background:linear-gradient(#cfe8ff 0 46%,#5aa9e6 46% 100%);border:1.5px solid var(--ln);margin-bottom:10px}
+.river .wave{position:absolute;left:0;right:0;top:56%;height:60px;background:repeating-linear-gradient(90deg,#ffffff40 0 18px,transparent 18px 40px);animation:wv 3s linear infinite}@keyframes wv{to{background-position:40px 0}}
+.shore{position:absolute;top:46%;width:13%;height:54%;background:linear-gradient(#7cc47f,#4e9a54)}.shore.l{left:0;border-radius:0 12px 0 0}.shore.r{right:0;border-radius:12px 0 0 0}
+.planks{position:absolute;left:13%;right:13%;top:calc(46% - 8px);display:flex;gap:4px}.plank{flex:1;height:16px;border-radius:4px;background:linear-gradient(#c89a62,#9a6b37);transition:.5s}.plank.ok{background:linear-gradient(#7ad39a,#1fa774)}.plank.bad{transform:translateY(60px) rotate(25deg);opacity:.3}
+.runner{position:absolute;top:calc(46% - 52px);font-size:40px;transition:left .6s;transform:scaleX(-1)}
+.flag{position:absolute;right:3%;top:calc(46% - 46px);font-size:34px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}.o{min-height:50px;padding:10px 12px;border-radius:14px;background:#fff;border:1.5px solid var(--ln);font-weight:700;font-size:15.5px;font-family:inherit;color:var(--ink);cursor:pointer}.o.en{font-family:Georgia,serif;font-size:16.5px}.o.ok{border-color:var(--ok);background:#e3f7ee}.o.bad{border-color:var(--bad);background:#fde8e8}
+.tbar{height:6px;border-radius:6px;background:var(--ln);overflow:hidden;margin-bottom:10px}.tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .1s linear}.tbar i.low{background:var(--bad)}
+/* bomb */
+.bomb{position:relative;height:190px;display:grid;place-items:center;margin-bottom:6px}
+.bomb .b{font-size:96px;line-height:1;filter:drop-shadow(0 12px 14px #0003)}.bomb .b.tick{animation:tk .5s infinite}@keyframes tk{50%{transform:scale(1.06)}}
+.bomb .cnt{position:absolute;top:8px;right:16px;font:800 30px ui-monospace,monospace;color:var(--bad);background:#fff;padding:2px 12px;border-radius:12px;border:2px solid #fde0e0}
+.bomb .wire{position:absolute;bottom:12px;left:10%;right:10%;height:6px;border-radius:6px;background:#f2c94c;overflow:hidden}.bomb .wire i{display:block;height:100%;background:#e5484d;transition:width .1s linear}
+.boom{animation:bm .6s forwards}@keyframes bm{0%{transform:scale(1)}40%{transform:scale(1.7)}100%{transform:scale(1.4);opacity:.85}}
+.pat{text-align:center;font:700 30px ui-monospace,monospace;letter-spacing:6px;margin:4px 0 10px;text-transform:lowercase}
+.inrow{display:flex;gap:8px}input.t{flex:1;min-width:0;height:52px;border-radius:14px;border:1.5px solid var(--ln);background:#fff;padding:0 14px;font:600 20px Georgia,serif;outline:none;color:var(--ink);user-select:text;-webkit-user-select:text}input.t:focus{border-color:var(--acc2)}
+/* rain */
+.rain{position:relative;height:380px;border-radius:20px;overflow:hidden;background:linear-gradient(#1d2b5c,#2f4a8f);border:1.5px solid var(--ln)}
+.drop{position:absolute;width:46px;height:46px;margin-left:-23px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,#fff,#9fd4ff 60%);display:grid;place-items:center;font:800 21px Georgia,serif;color:#16306b;cursor:pointer;box-shadow:0 6px 14px #0004;text-transform:uppercase}
+.drop.got{animation:pop .3s forwards;background:#7ad39a}.drop.no{animation:pop .3s forwards;background:#ff9b9b}
+.built{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px}.built span{width:30px;height:40px;border-bottom:3px solid var(--acc);display:grid;place-items:end center;font:700 22px Georgia,serif;text-transform:uppercase;padding-bottom:2px}.built span.f{color:var(--ok)}
+.lives{font-size:18px}
+/* level up */
+.lu{text-align:center;padding:10px 6px}.lu .big{font-size:72px;animation:bounce 1s infinite alternate}@keyframes bounce{to{transform:translateY(-8px)}}.lu h2{font-size:23px;margin:6px 0}.lu p{color:var(--mut);font-size:15px;line-height:1.6;margin-bottom:14px}
+.lu .row{display:flex;gap:10px}.lu .row .btn{flex:1}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:60}.conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style></head><body><div class="wrap" id="app"></div><div class="toast" id="toast"></div>
+<script>
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.random()*a.length|0];
+const fresh=()=>{const f=W.filter(x=>!S.used.has(x.word));return f.length?f:W};
+/* লেসন ১–৫ এর শব্দ: word, pos, bn, en, ex */
+const W=[['ample','adj','প্রচুর, যথেষ্ট','more than enough','There is ample time to finish the project.'],['halt','verb','থামা, থামানো','to stop','The bus came to a sudden halt.'],['erode','verb','ক্ষয় করা','to wear away gradually','River waves erode the village land.'],['chunk','noun','বড় টুকরো, অংশ','a thick piece; a large part','A big chunk of my salary goes to rent.'],['menace','noun','হুমকি, উপদ্রব','a threat or danger','Mosquitoes are a menace in the rainy season.'],['acute','adj','তীব্র; সূক্ষ্ম','severe; sharp','There is an acute shortage of water.'],['thwart','verb','ব্যর্থ করে দেওয়া','to stop a plan from succeeding','The guard thwarted the robbery.'],['clumsy','adj','আনাড়ি, এলোমেলো','awkward in movement','I am so clumsy that I broke two cups.'],['dubious','adj','সন্দেহজনক','doubtful; not to be trusted','He got rich in a dubious way.'],['entity','noun','সত্তা, স্বতন্ত্র প্রতিষ্ঠান','something existing separately','The branch is now a separate legal entity.'],['refrain','verb','বিরত থাকা','to stop oneself from doing','Please refrain from smoking here.'],['output','noun','উৎপাদন, ফলাফল','the amount produced','The factory\'s output doubled this year.'],['penance','noun','প্রায়শ্চিত্ত','self-punishment to show regret','He fasted as penance for lying.'],['insipid','adj','স্বাদহীন, নিষ্প্রাণ','lacking taste or interest','The hospital food was insipid.'],['emulate','verb','অনুকরণ করে সমকক্ষ হতে চাওয়া','to copy someone you admire','Young players try to emulate their heroes.'],['novelty','noun','নতুনত্ব','the quality of being new and unusual','The novelty of the phone wore off.'],['sinister','adj','অশুভ, ভয়ংকর','evil or threatening','There was something sinister about the house.'],['obscure','adj','অস্পষ্ট, অপরিচিত','not clear or not well known','The meaning of this poem is obscure.'],['aversion','noun','বিতৃষ্ণা, অনীহা','a strong dislike','My brother has an aversion to bitter gourd.'],['notorious','adj','কুখ্যাত','famous for something bad','This road is notorious for traffic jams.'],['optimistic','adj','আশাবাদী','hopeful about the future','She is optimistic about getting the job.'],['scornful','adj','তাচ্ছিল্যপূর্ণ','showing contempt','She gave him a scornful look.'],['abstruse','adj','দুর্বোধ্য','very hard to understand','The lecture was too abstruse for us.'],['quixotic','adj','অবাস্তব আদর্শবাদী','idealistic but unrealistic','His plan to end poverty alone was quixotic.'],['juxtapose','verb','পাশাপাশি রাখা (তুলনার জন্য)','to place side by side','The museum juxtaposes old and new photos.'],['magnanimous','adj','উদার, মহানুভব','generous, especially to a rival','The winner was magnanimous to his rival.'],['crestfallen','adj','হতাশ, মুষড়ে পড়া','sad and disappointed','He looked crestfallen after the interview.'],['collaborate','verb','একসাথে কাজ করা','to work together','The two schools collaborated on a fair.'],['astounding','adj','বিস্ময়কর','very surprising','The team made an astounding comeback.'],['stigmatize','verb','কলঙ্কিত করা','to mark as shameful','Society should not stigmatize illness.']].map(([word,pos,bnm,en,ex])=>({word,pos,bn:bnm,en,ex}));
+
+/* সাইটের ভেতরে (iframe) চললে: খোলা লেসনের শব্দ + সাইটের ⭐ পয়েন্ট; লেসন-মোডে শুধু ওই লেসনের শব্দ ও একটা গেম */
+const EXT=(()=>{try{return parent!==window&&parent.MT_ARCADE||null}catch(e){return null}})();
+const LES=EXT&&EXT.lesson||null;
+const award=n=>{try{EXT&&EXT.addPoints&&EXT.addPoints(n)}catch(e){}};
+const posShort=p=>(p||'').split('/')[0].replace('adjective','adj').replace(/ \(.*\)/,'');
+if(EXT&&EXT.words&&EXT.words.length>=(LES?4:8)){W.length=0;EXT.words.filter(w=>w.word&&w.bn&&!/\s/.test(w.word)).forEach(w=>W.push({word:w.word.toLowerCase(),pos:posShort(w.pos),bn:w.bn,en:w.en||w.bn,ex:w.ex||''}))}
+const byLen0=lv=>W.filter(w=>lv===0?w.word.length<=6:lv===1?w.word.length>=6&&w.word.length<=8:w.word.length>=8);
+const byLen=lv=>{const r=byLen0(lv);return r.length>=3?r:W};
+function distract(w,n,lv){const o=W.filter(x=>x.word!==w.word);if(lv===0)return shuf(o).slice(0,n);
+ const sc=x=>(x.pos===w.pos?2:0)+(x.word[0]===w.word[0]?1.5:0)+Math.abs(x.word.length-w.word.length<=2)+Math.random();return o.sort((a,b)=>sc(b)-sc(a)).slice(0,n)}
+const blank=(ex,word)=>{const st=word.slice(0,Math.max(4,word.length-3)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp('\\b('+st+"[\\w']*)",'i');return re.test(ex)?ex.replace(re,'<b style="color:var(--acc)">______</b>'):'______ — '+ex};
+
+const LV=[{n:'বিগিনার',i:'🥉'},{n:'ইন্টারমিডিয়েট',i:'🥈'},{n:'অ্যাডভান্সড',i:'🥇'}];
+const ROUNDS=4,NEED=3;
+const PKEY=LES?'mt.lvl.L'+LES.n:'mt.lvlgames';let prog={};try{prog=JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){}
+const saveProg=()=>{try{localStorage.setItem(PKEY,JSON.stringify(prog))}catch(e){}};
+
+/* ================= গেমগুলো ================= */
+const G={
+balloon:{n:'বেলুন ফাটাও',ic:'🎈',bg:'#ffe4ec',d:'অর্থ দেখে সঠিক শব্দের বেলুন উড়ে যাওয়ার আগেই ফাটাও',
+ lv:['৩টা বেলুন · ধীরে · বাংলা অর্থ','৪টা বেলুন · দ্রুত · কাছাকাছি শব্দ','৫টা বেলুন · খুব দ্রুত · শুধু ইংরেজি সংজ্ঞা'],
+ round(el,lv,done){const w=rnd(fresh());S.used.add(w.word);const n=[3,4,5][lv],sp=[42,62,88][lv];
+  const opts=shuf([w,...distract(w,n-1,lv)]),C=['#ff6b8b','#4f8cff','#ffb020','#1fa774','#a35bf7'];
+  el.innerHTML=`<div class="prompt ${lv===2?'en':''}">${lv===2?w.en:w.bn}<small>${lv===2?'English definition':'এই অর্থের শব্দ কোনটা?'}</small></div>
+   <div class="sky" id="sky"><div class="cloud" style="left:8%;top:10%">☁️</div><div class="cloud" style="left:68%;top:26%">☁️</div>
+   ${opts.map((o,k)=>`<div class="bal" data-k="${k}" style="left:${(k+.5)/n*100}%;--c:${C[k]}"><div class="bb"><span>${o.word}</span></div></div>`).join('')}</div>`;
+  const H=$('#sky').clientHeight,ys=opts.map(()=>-130-Math.random()*90);let last=performance.now(),id,over=false;
+  const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;$$('.bal').forEach((b,k)=>{ys[k]+=sp*dt;b.style.bottom=ys[k]+'px'});
+   const kc=opts.indexOf(w);if(ys[kc]>H+10&&!over){over=true;return done(false,`বেলুন উড়ে গেল! সঠিক: <b>${w.word}</b>`)}id=requestAnimationFrame(loop)};id=requestAnimationFrame(loop);
+  el.onclick=e=>{const b=e.target.closest('.bal');if(!b||over)return;over=true;const o=opts[+b.dataset.k];
+   if(o===w){b.classList.add('pop');done(true,`<b>${w.word}</b> = ${w.bn}`)}else{b.classList.add('wr','pop');done(false,`ওটা ছিল ${o.word} (${o.bn})। সঠিক: <b>${w.word}</b>`)}};
+  return()=>cancelAnimationFrame(id)}},
+bridge:{n:'ব্রিজ পার হও',ic:'🌉',bg:'#dff1ff',d:'প্রতিটা সঠিক উত্তরে একটা তক্তা বসে — ভুল হলে তক্তা ভেঙে নদীতে!',
+ lv:['শব্দ → বাংলা · ৩ অপশন · ১৫ সেকেন্ড','বাংলা → শব্দ · কাছাকাছি অপশন · ১২ সেকেন্ড','বাক্যে ফাঁকা (বাংলা ছাড়া) · ১০ সেকেন্ড'],
+ round(el,lv,done){const w=rnd(fresh());S.used.add(w.word);const secs=[15,12,10][lv];
+  const opts=shuf([w,...distract(w,lv?3:2,lv)]);const pos=S.hist.length;
+  el.innerHTML=`<div class="river"><div class="wave"></div><div class="shore l"></div><div class="shore r"></div><div class="flag">🚩</div>
+   <div class="planks">${[0,1,2,3].map(k=>`<div class="plank ${S.hist[k]===true?'ok':S.hist[k]===false?'bad':''}"></div>`).join('')}</div>
+   <div class="runner" id="run" style="left:${4+pos*19}%">🏃</div></div>
+   <div class="tbar"><i id="tb" style="width:100%"></i></div>
+   <div class="prompt ${lv===1?'':'en'}">${lv===0?w.word:lv===1||!w.ex?w.bn:blank(w.ex,w.word)}<small>${['এর বাংলা অর্থ কোনটা?','এই অর্থের শব্দ কোনটা?','ফাঁকা জায়গায় কোন শব্দ বসবে?'][lv]}</small></div>
+   <div class="opts ${lv?'two':''}">${opts.map((o,k)=>`<button class="o ${lv?'en':''}" data-k="${k}">${lv?o.word:o.bn}</button>`).join('')}</div>`;
+  const t0=Date.now();let over=false;const tid=setInterval(()=>{const l=Math.max(0,secs-(Date.now()-t0)/1000);const tb=$('#tb');if(tb){tb.style.width=l/secs*100+'%';tb.classList.toggle('low',l<3)}if(l<=0&&!over){over=true;crack();done(false,`⏰ সময় শেষ! সঠিক: <b>${w.word}</b> = ${w.bn}`)}},100);
+  const crack=()=>{$$('.plank')[pos]?.classList.add('bad');$('#run').textContent='🌊'};
+  el.onclick=e=>{const b=e.target.closest('.o');if(!b||over)return;over=true;const o=opts[+b.dataset.k];$$('.o').forEach((x,k)=>{if(opts[k]===w)x.classList.add('ok')});
+   if(o===w){$$('.plank')[pos].classList.add('ok');$('#run').style.left=(4+(pos+1)*19)+'%';done(true,`<b>${w.word}</b> = ${w.bn}`)}else{b.classList.add('bad');crack();done(false,`সঠিক: <b>${w.word}</b> = ${w.bn}`)}};
+  return()=>clearInterval(tid)}},
+bomb:{n:'বোমা নিষ্ক্রিয় করো',ic:'💣',bg:'#fff1d6',d:'সময় ফুরানোর আগে সঠিক শব্দ টাইপ করে তার কাটো!',
+ lv:['২টা অক্ষর হারানো · বাংলা অর্থসহ · ২০ সেকেন্ড','শুধু প্রথম অক্ষর + দৈর্ঘ্য · ১৫ সেকেন্ড','কোনো সূত্র নেই, শুধু বাংলা অর্থ · ১২ সেকেন্ড'],
+ round(el,lv,done){const w=rnd(fresh());S.used.add(w.word);const secs=[20,15,12][lv];
+  let pat;if(lv===0){const hide=shuf([...w.word].map((_,k)=>k).slice(1)).slice(0,2);pat=[...w.word].map((c,k)=>hide.includes(k)?'_':c).join('')}
+  else if(lv===1)pat=w.word[0]+'_'.repeat(w.word.length-1);else pat='';
+  el.innerHTML=`<div class="bomb"><div class="b tick" id="bm">💣</div><div class="cnt" id="cnt">${bn(secs)}</div><div class="wire"><i id="wr" style="width:100%"></i></div></div>
+   <div class="prompt">${w.bn}<small>${w.pos}</small></div>${pat?`<div class="pat">${pat}</div>`:''}
+   <div class="inrow"><input class="t" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="শব্দ টাইপ করো…"><button class="btn p" id="cut">✂️ কাটো</button></div>`;
+  const inp=$('#tin');setTimeout(()=>inp.focus(),50);
+  const t0=Date.now();let over=false;const boom=m=>{over=true;const b=$('#bm');b.textContent='💥';b.classList.remove('tick');b.classList.add('boom');done(false,m)};
+  const tid=setInterval(()=>{const l=Math.max(0,secs-(Date.now()-t0)/1000);$('#cnt').textContent=bn(Math.ceil(l));$('#wr').style.width=l/secs*100+'%';if(l<=0&&!over)boom(`💥 বুম! শব্দটা ছিল <b>${w.word}</b>`)},100);
+  const cut=()=>{if(over)return;const v=inp.value.trim().toLowerCase();if(!v)return;
+   if(v===w.word){over=true;const b=$('#bm');b.textContent='✅';b.classList.remove('tick');done(true,`✂️ নিষ্ক্রিয়! <b>${w.word}</b>`)}else boom(`💥 ভুল তার! সঠিক: <b>${w.word}</b>`)};
+  $('#cut').onclick=cut;inp.onkeydown=e=>{if(e.key==='Enter')cut()};
+  return()=>clearInterval(tid)}},
+rain:{n:'অক্ষর বৃষ্টি',ic:'🌧️',bg:'#e4e8ff',d:'আকাশ থেকে পড়া অক্ষর ধরে ধরে বানান সম্পূর্ণ করো — ভুল অক্ষরে জীবন যায়',
+ lv:['ছোট শব্দ · ধীরে · প্রথম অক্ষর দেওয়া · ৩ জীবন','মাঝারি শব্দ · দ্রুত · ২ জীবন','লম্বা শব্দ · খুব দ্রুত · ১ জীবন'],
+ round(el,lv,done){const pool=byLen(lv).filter(x=>!S.used.has(x.word));const w=rnd(pool.length?pool:byLen(lv));S.used.add(w.word);
+  const sp=[70,105,140][lv],every=[.9,.7,.55][lv],secs=30;let lives=[3,2,1][lv],got=lv===0?1:0,over=false;const drops=[];
+  el.innerHTML=`<div class="prompt">${w.bn}<small>${w.pos} · ${bn(w.word.length)} অক্ষর</small></div>
+   <div class="rd" style="margin:0 2px 6px"><span class="lives" id="lv">${'❤️'.repeat(lives)}</span><span id="tm">⏱ ${bn(secs)}</span></div>
+   <div class="built" id="bt">${[...w.word].map((c,k)=>`<span class="${k<got?'f':''}">${k<got?c:''}</span>`).join('')}</div><div class="rain" id="rn"></div>`;
+  const R=$('#rn'),H=R.clientHeight;let last=performance.now(),acc=0,id;const t0=Date.now();
+  const spawn=()=>{const need=w.word[got];const ch=Math.random()<.42?need:rnd([...'abcdefghiklmnoprstu'].filter(c=>c!==need));const d=document.createElement('div');d.className='drop';d.textContent=ch;d.style.left=(8+Math.random()*84)+'%';d.dataset.c=ch;R.appendChild(d);drops.push({d,y:-50})};
+  const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;acc+=dt;if(acc>every){acc=0;spawn()}
+   for(const o of drops){o.y+=sp*dt;o.d.style.top=o.y+'px';if(o.y>H)o.d.remove()}
+   const l=Math.max(0,secs-(Date.now()-t0)/1000);$('#tm').textContent='⏱ '+bn(Math.ceil(l));if(l<=0&&!over){over=true;return done(false,`⏰ সময় শেষ! শব্দটা ছিল <b>${w.word}</b>`)}
+   if(!over)id=requestAnimationFrame(loop)};id=requestAnimationFrame(loop);spawn();
+  R.onclick=e=>{const d=e.target.closest('.drop');if(!d||over||d.classList.contains('got'))return;
+   if(d.dataset.c===w.word[got]){d.classList.add('got');const s=$$('#bt span')[got];s.textContent=w.word[got];s.classList.add('f');got++;if(got===w.word.length){over=true;done(true,`<b>${w.word}</b> = ${w.bn}`)}}
+   else{d.classList.add('no');lives--;$('#lv').textContent='❤️'.repeat(lives)+'🖤'.repeat([3,2,1][lv]-lives);shakeEl($('#bt'));if(!lives){over=true;done(false,`জীবন শেষ! শব্দটা ছিল <b>${w.word}</b>`)}}};
+  return()=>cancelAnimationFrame(id)}}
+};
+const shakeEl=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+
+/* ================= ইঞ্জিন ================= */
+let S=null,stop=null;
+function lvlOf(g){return prog[g]??-1}  // সর্বোচ্চ কোন লেভেল পাস
+function hub(){stop?.();S=null;
+ const tag=(g,k)=>{const c=lvlOf(g);return `<span class="lvt ${k<=c?'l'+k:k===c+1?'l'+k:'lock'}">${k<=c?'✓ ':k===c+1?'▶ ':'🔒 '}${LV[k].n}</span>`};
+ $('#app').innerHTML=`<h1>লেভেল-আপ গেম টেস্ট</h1><div class="sub">প্রতিটা গেমে ৩টা লেভেল: <b>বিগিনার → ইন্টারমিডিয়েট → অ্যাডভান্সড</b>। ৪টা প্রশ্নের ৩টা ঠিক হলেই পরের লেভেল খোলে। ${EXT?`তোমার খোলা লেসনের ${bn(W.length)}টি শব্দ · সঠিক উত্তরে ⭐ পয়েন্ট`:'লেসন ১–৫ এর শব্দ'}।</div>
+  <div class="games">${Object.entries(G).map(([k,g])=>`<div class="g" data-g="${k}"><div class="ic" style="background:${g.bg}">${g.ic}</div><div><b>${g.n}</b><small>${g.d}</small><div class="lv">${[0,1,2].map(l=>tag(k,l)).join('')}</div></div></div>`).join('')}</div>
+  <div class="how">🏅 সব গেমের <b>অ্যাডভান্সড</b> পাস করলে "শব্দ-মাস্টার" ব্যাজ। লেভেল যত ওপরে, সময় তত কম, অপশন তত কাছাকাছি, সূত্র তত কম।</div>`;
+ $$('.g').forEach(x=>x.onclick=()=>start(x.dataset.g))}
+function start(g,lv){lv=lv??Math.min(lvlOf(g)+1,2);S={g,lv,r:0,ok:0,hist:[],used:new Set()};play()}
+function head(){const g=G[S.g],c=lvlOf(S.g);
+ return `<div class="ph"><button class="bk" onclick="${LES?'LES.back()':'hub()'}">← ${LES?'লেসন '+bn(LES.n):'সব গেম'}</button><b>${g.ic} ${g.n}</b><span class="lvt l${S.lv}">${LV[S.lv].i} ${LV[S.lv].n}</span></div>
+  <div class="ladder">${[0,1,2].map(k=>`<div class="st ${k===S.lv?'now':k<=c?'done':''}">${k<=c&&k!==S.lv?'✓':LV[k].i} ${LV[k].n}</div>`).join('<i>›</i>')}</div>
+  <div class="rd"><span>প্রশ্ন ${bn(Math.min(S.r+1,ROUNDS))}/${bn(ROUNDS)} · দরকার ${bn(NEED)}টা ঠিক</span><span class="pips">${[...Array(ROUNDS)].map((_,k)=>`<i class="${S.hist[k]===true?'ok':S.hist[k]===false?'bad':''}"></i>`).join('')}</span></div>
+  <div style="font-size:12.5px;color:var(--mut);margin:-2px 0 10px">${G[S.g].lv[S.lv]}</div>`}
+function play(){stop?.();if(S.r>=ROUNDS)return result();
+ $('#app').innerHTML=`<div class="card">${head()}<div id="stage"></div></div>`;let fired=false;
+ stop=G[S.g].round($('#stage'),S.lv,(ok,msg)=>{if(fired)return;fired=true;S.hist.push(ok);if(ok)S.ok++;S.r++;
+  if(ok)award([3,5,8][S.lv]);toast(ok,msg);const lost=S.r-S.ok>ROUNDS-NEED;setTimeout(()=>{stop?.();if(lost)return result();play()},ok?1100:1900)})}
+function toast(ok,msg){const t=$('#toast');t.className='toast '+(ok?'ok':'bad');t.innerHTML=(ok?'✅ সঠিক!':'❌ হয়নি')+`<small>${msg||''}</small>`;requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ok?950:1750)}
+function confetti(){const c=document.createElement('div');c.className='conf';c.innerHTML=[...Array(60)].map(()=>`<i style="left:${Math.random()*100}%;background:${rnd(['#4f8cff','#ffb020','#1fa774','#ff6b8b','#a35bf7'])};animation-delay:${Math.random()*.6}s"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}
+function result(){stop?.();const pass=S.ok>=NEED,g=G[S.g];let h;
+ if(pass){const first=lvlOf(S.g)<S.lv;if(first){prog[S.g]=S.lv;saveProg();award([20,30,50][S.lv])}try{LES&&LES.onPass&&LES.onPass(S.lv)}catch(e){}confetti();
+  if(S.lv<2)h=`<div class="big">${LV[S.lv+1].i}</div><h2>লেভেল আপ! ${LV[S.lv+1].n} খুলে গেছে</h2><p>${LV[S.lv].n} পাস — ${bn(S.ok)}/${bn(ROUNDS)} সঠিক। এবার আরও কঠিন: ${g.lv[S.lv+1]}।</p>
+   <div class="row">${LES?`<button class="btn" onclick="LES.next()">${LES.nextLabel} →</button>`:`<button class="btn" onclick="hub()">সব গেম</button>`}<button class="btn p" onclick="start('${S.g}',${S.lv+1})">${LV[S.lv+1].n} খেলো →</button></div>${LES?`<p style="margin-top:10px;font-size:13px">✅ এই ধাপ সম্পন্ন। চাইলে পরের লেভেলে আরও কঠিন করে খেলো।</p>`:''}`;
+  else{const all=Object.keys(G).every(k=>lvlOf(k)>=2);h=`<div class="big">🏆</div><h2>${g.n} — অ্যাডভান্সড পাস!</h2><p>${all?'🎖️ সব গেম জয়! তুমি এখন <b>শব্দ-মাস্টার</b>।':'এই গেমের সব লেভেল শেষ। এবার অন্য গেমগুলো জয় করো।'}</p><div class="row"><button class="btn" onclick="start('${S.g}',2)">আবার</button>${LES?`<button class="btn p" onclick="LES.next()">${LES.nextLabel} →</button>`:`<button class="btn p" onclick="hub()">সব গেম →</button>`}</div>`}}
+ else h=`<div class="big">💪</div><h2>${LV[S.lv].n} এবার হলো না</h2><p>${bn(S.ok)}/${bn(ROUNDS)} সঠিক — পরের লেভেলে যেতে ${bn(NEED)}টা লাগে।</p><div class="row">${LES?`<button class="btn" onclick="LES.back()">লেসনে ফিরুন</button>`:`<button class="btn" onclick="hub()">সব গেম</button>`}<button class="btn p" onclick="start('${S.g}',${S.lv})">আবার চেষ্টা</button></div>`;
+ $('#app').innerHTML=`<div class="card">${head()}<div class="lu">${h}</div></div>`}
+if(LES&&G[LES.game])start(LES.game);else hub();
+</script></body></html>

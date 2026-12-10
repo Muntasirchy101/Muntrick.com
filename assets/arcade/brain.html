@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>MunTrick — মাথা খাটানোর গেম (ডেমো)</title>
+<style>
+:root{--bg:#EAF1FF;--ink:#14213D;--mut:#5d6a85;--glass:rgba(255,255,255,.68);--ln:rgba(60,100,200,.16);--acc:#2F62E0;--acc2:#4F8CFF;--ok:#1fa774;--bad:#e5484d;--yel:#e8b21e;--g1:#f7d774;--g2:#9fd98a;--g3:#8fb7ff;--g4:#c8a2ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{min-height:100vh;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:var(--ink);overflow-x:hidden;
+ background:radial-gradient(70% 50% at 0 0,#d6e4ff,transparent 60%),radial-gradient(60% 50% at 100% 20%,#d8f1ff,transparent 60%),radial-gradient(70% 60% at 80% 100%,#e2e0ff,transparent 60%),var(--bg)}
+.wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px}
+.card{background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-radius:24px;padding:16px 14px;box-shadow:0 1px 0 #fff inset,0 18px 40px -18px rgba(30,70,170,.35);border:1px solid #ffffffaa}
+.btn{height:48px;padding:0 16px;border-radius:14px;font-weight:700;font-size:15px;font-family:inherit;cursor:pointer;background:#fff;color:var(--ink);border:1.5px solid var(--ln)}
+.btn.p{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border:0;box-shadow:0 10px 22px -8px #2f62e0aa}.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;margin-top:12px}.row .btn{flex:1}
+/* top bar: XP, level, streak */
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.lvl{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ffcf5a,#f29d00);display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px;box-shadow:0 8px 18px -8px #f29d00;flex:none}
+.xp{flex:1}.xp small{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mut)}.xp .tr{height:10px;border-radius:10px;background:#fff;overflow:hidden;margin-top:4px;border:1px solid var(--ln)}.xp .tr i{display:block;height:100%;background:linear-gradient(90deg,#ffcf5a,#f29d00);transition:width .8s cubic-bezier(.2,.9,.3,1.2)}
+.fire{font-weight:800;font-size:15px;padding:8px 10px;border-radius:14px;background:#fff;border:1px solid var(--ln)}
+h1{font-size:22px}.sub{color:var(--mut);font-size:14px;margin:4px 0 14px;line-height:1.5}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g{padding:14px 12px;border-radius:20px;background:var(--glass);border:1px solid #fff;box-shadow:0 12px 30px -16px rgba(30,70,170,.35);cursor:pointer;position:relative;transition:transform .15s}.g:active{transform:scale(.97)}
+.g .ic{font-size:36px}.g b{display:block;font-size:16px;margin-top:4px}.g small{display:block;color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:3px}.g .ps{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px;background:#efe6ff;color:#6b3fd1}
+.g .done{position:absolute;top:10px;right:10px;font-size:18px}
+.chest{margin-top:12px;display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:linear-gradient(135deg,#fff6dd,#ffe8b0);border:1px solid #ffd98a;cursor:pointer}.chest .c{font-size:40px}.chest.lock{filter:grayscale(.8);opacity:.7;cursor:default}.chest b{display:block}.chest small{color:#8a6a1f;font-size:13px}
+.chest .c.wig{animation:wig 1.2s infinite}@keyframes wig{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(12deg)}30%{transform:rotate(-8deg)}40%{transform:rotate(0)}}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ph .bk{border:0;background:none;font-weight:700;font-size:15px;font-family:inherit;color:var(--mut);cursor:pointer}.ph b{flex:1;font-size:17px}.ph .pts{font-weight:800;font-size:14px;padding:5px 10px;border-radius:12px;background:#fff;border:1px solid var(--ln)}
+.ins{font-size:13.5px;color:var(--mut);line-height:1.5;margin-bottom:10px}
+.toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-20px);opacity:0;padding:12px 18px;border-radius:16px;font-size:15.5px;font-weight:700;text-align:center;z-index:50;transition:.25s;pointer-events:none;max-width:90vw;background:#14213D;color:#fff;box-shadow:0 20px 50px -10px #0005}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.float{position:fixed;z-index:60;font-weight:800;color:#f29d00;font-size:22px;pointer-events:none;animation:fl 1s forwards}@keyframes fl{to{transform:translateY(-60px);opacity:0}}
+/* wordle */
+.hintb{text-align:center;font-size:14px;color:var(--mut);margin-bottom:8px;min-height:22px}
+.wg{display:grid;gap:6px;width:min(320px,100%);margin:0 auto 12px}.wr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wc{aspect-ratio:1;border-radius:10px;border:2px solid #d5dcea;background:#fff;display:grid;place-items:center;font:800 26px Georgia,serif;text-transform:uppercase}
+.wc.f{border-color:#9aa6c0;animation:pp .12s}@keyframes pp{50%{transform:scale(1.1)}}
+.wc.g,.wc.y,.wc.x{color:#fff;border-color:transparent;animation:flip .5s both}.wc.g{background:var(--ok)}.wc.y{background:var(--yel)}.wc.x{background:#8b94a8}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.kb{display:grid;gap:6px}.kr{display:flex;gap:5px;justify-content:center}.kr button{flex:1;max-width:38px;height:50px;border-radius:9px;border:0;background:#dde4f2;font:800 15px Georgia,serif;text-transform:uppercase;cursor:pointer;color:var(--ink)}.kr button.w{max-width:64px;font-weight:800;font-size:13px;font-family:inherit}
+.kr button.g{background:var(--ok);color:#fff}.kr button.y{background:var(--yel);color:#fff}.kr button.x{background:#8b94a8;color:#fff}
+/* connections */
+.grp{border-radius:14px;padding:10px;text-align:center;margin-bottom:6px;animation:pp .4s}.grp b{display:block;font-size:14.5px}.grp span{font:600 14px Georgia,serif}
+.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ct{height:64px;border-radius:12px;background:#fff;border:1.5px solid var(--ln);display:grid;place-items:center;font:700 12.5px Georgia,serif;cursor:pointer;text-align:center;padding:2px;word-break:break-word;transition:.12s}.ct.s{background:#3b4a6b;color:#fff;transform:scale(.96)}
+.mist{display:flex;gap:6px;justify-content:center;align-items:center;margin:10px 0;font-size:13px;color:var(--mut)}.mist i{width:12px;height:12px;border-radius:50%;background:#3b4a6b}.mist i.u{background:#d5dcea}
+/* detective */
+.case{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:8px}
+.clue{padding:12px 14px;border-radius:14px;background:#fff;border:1.5px solid var(--ln);margin-bottom:8px;font-size:15px;line-height:1.55;animation:slide .4s}.clue small{display:block;font-size:11.5px;font-weight:800;color:#7c3aed;letter-spacing:.4px;margin-bottom:2px}
+@keyframes slide{from{opacity:0;transform:translateY(10px)}}
+.clue.lk{background:repeating-linear-gradient(45deg,#f3f5fa 0 10px,#eceff6 10px 20px);color:#9aa3b8;text-align:center;font-weight:700}
+.worth{text-align:center;font-size:14px;font-weight:800;margin:6px 0 8px}.worth b{color:#f29d00;font-size:20px}
+.inrow{display:flex;gap:8px}input.t{flex:1;min-width:0;height:52px;border-radius:14px;border:1.5px solid var(--ln);background:#fff;padding:0 14px;font:600 19px Georgia,serif;outline:none;color:var(--ink);user-select:text;-webkit-user-select:text}input.t:focus{border-color:var(--acc2)}
+/* bet */
+.bw{text-align:center;font:700 34px Georgia,serif;padding:20px 10px;border-radius:18px;background:#fff;border:1.5px solid var(--ln);margin-bottom:10px}.bw small{display:block;font-weight:600;font-size:13px;font-family:inherit;color:var(--mut)}
+.bets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bets button{height:72px;border-radius:16px;border:0;font-weight:800;font-size:18px;font-family:inherit;color:#fff;cursor:pointer;line-height:1.2}.bets button small{display:block;font-size:11.5px;font-weight:600;opacity:.9}
+.b1{background:linear-gradient(135deg,#9fb6d9,#7f96bb)}.b2{background:linear-gradient(135deg,#ffb84d,#f29d00)}.b3{background:linear-gradient(135deg,#ff7b7b,#e5484d)}
+.opts{display:grid;gap:8px}.o{min-height:52px;padding:10px 12px;border-radius:14px;background:#fff;border:1.5px solid var(--ln);font-weight:700;font-size:15.5px;font-family:inherit;color:var(--ink);cursor:pointer}.o.ok{border-color:var(--ok);background:#e3f7ee}.o.bad{border-color:var(--bad);background:#fde8e8}
+.coins{text-align:center;font-size:30px;font-weight:800;margin:4px 0 10px}.coins.up{color:var(--ok)}.coins.dn{color:var(--bad)}
+/* end */
+.end{text-align:center}.end .big{font-size:64px}.end h2{font-size:22px;margin:4px 0}.end p{color:var(--mut);font-size:14.5px;line-height:1.6}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;text-align:left}td{padding:8px 6px;border-bottom:1px solid var(--ln)}
+.psy{margin-top:12px;font-size:12.5px;color:#6b3fd1;background:#f4eeff;border-radius:12px;padding:9px 12px;line-height:1.55;text-align:left}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:70}.conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style></head><body><div class="wrap" id="app"></div><div class="toast" id="toast"></div>
+<script>
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.random()*a.length|0];
+const shakeEl=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+function toast(m,ms=1600){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ms)}
+function floatXP(n,el){const r=(el||document.body).getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent='+'+bn(n)+' XP';f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top+10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+function confetti(){const c=document.createElement('div');c.className='conf';c.innerHTML=[...Array(70)].map(()=>`<i style="left:${Math.random()*100}%;background:${rnd(['#4f8cff','#ffb020','#1fa774','#ff6b8b','#a35bf7'])};animation-delay:${Math.random()*.6}s"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}
+
+
+/* সাইটের ভেতরে (iframe) চললে: খোলা লেসনের শব্দ + XP সাইটের ⭐ পয়েন্টেও যোগ হয় */
+const EXT=(()=>{try{return parent!==window&&parent.MT_ARCADE||null}catch(e){return null}})();
+const award=n=>{try{EXT&&EXT.addPoints&&EXT.addPoints(n)}catch(e){}};
+const posShort=p=>(p||'').split('/')[0].replace('adjective','adj').replace(/ \(.*\)/,'');
+const DEMO=[['ample','adj','প্রচুর, যথেষ্ট','more than enough','There is ample time to finish the project.'],['halt','verb','থামা, থামানো','to stop','The bus came to a sudden halt.'],['erode','verb','ক্ষয় করা','to wear away gradually','River waves erode the village land.'],['chunk','noun','বড় টুকরো, অংশ','a thick piece; a large part','A big chunk of my salary goes to rent.'],['acute','adj','তীব্র; সূক্ষ্ম','severe; sharp','There is an acute shortage of water.'],['dubious','adj','সন্দেহজনক','doubtful; not to be trusted','He got rich in a dubious way.'],['refrain','verb','বিরত থাকা','to stop oneself from doing','Please refrain from smoking here.'],['insipid','adj','স্বাদহীন, নিষ্প্রাণ','lacking taste or interest','The hospital food was insipid.'],['scornful','adj','তাচ্ছিল্যপূর্ণ','showing contempt','She gave him a scornful look.'],['penance','noun','প্রায়শ্চিত্ত','self-punishment to show regret','He fasted for a day as penance for lying.'],['abstruse','adj','দুর্বোধ্য','very hard to understand','The lecture was too abstruse for us.'],['quixotic','adj','অবাস্তব আদর্শবাদী','idealistic but unrealistic','His plan to end poverty alone was quixotic.'],['entity','noun','সত্তা','something existing separately','The branch is now a separate legal entity.'],['clumsy','adj','আনাড়ি','awkward in movement','I am so clumsy that I broke two cups.'],['notorious','adj','কুখ্যাত','famous for something bad','This road is notorious for traffic jams.'],['aversion','noun','বিতৃষ্ণা, অনীহা','a strong dislike','My brother has an aversion to bitter gourd.']].map(([word,pos,bnm,en,ex])=>({word,pos,bn:bnm,en,ex}));
+const WORDS=(EXT&&EXT.words&&EXT.words.length>=8)?EXT.words.filter(w=>w.word&&w.bn&&!/\s/.test(w.word)).map(w=>({word:w.word.toLowerCase(),pos:posShort(w.pos),bn:w.bn,en:w.en||'',ex:w.ex||''})):DEMO;
+
+/* ---- XP / লেভেল / স্ট্রিক (সেভ থাকে) ---- */
+let P={xp:0,done:{},chest:0,streak:3};try{Object.assign(P,JSON.parse(localStorage.getItem('mt.brain')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('mt.brain',JSON.stringify(P))}catch(e){}};
+const lvOf=xp=>Math.floor(Math.sqrt(xp/40))+1,lvXP=l=>40*(l-1)**2;
+function addXP(n,el){award(n);const before=lvOf(P.xp);P.xp+=n;save();floatXP(n,el);if(lvOf(P.xp)>before){setTimeout(()=>{confetti();toast(`⭐ লেভেল আপ! এখন লেভেল ${bn(lvOf(P.xp))}`,2200)},500)}}
+function bar(){const l=lvOf(P.xp),a=lvXP(l),b=lvXP(l+1);return `<div class="bar"><div class="lvl">${bn(l)}</div><div class="xp"><small><span>লেভেল ${bn(l)}</span><span>${bn(P.xp-a)}/${bn(b-a)} XP</span></small><div class="tr"><i style="width:${(P.xp-a)/(b-a)*100}%"></i></div></div><div class="fire">🔥 ${bn(P.streak)}</div></div>`}
+
+/* ---- গেম তালিকা ---- */
+const GAMES={
+wordle:{ic:'🟩',n:'শব্দল',d:'৬ চেষ্টায় লেসনের গোপন শব্দ বের করো — রঙ দেখে যুক্তি খাটাও',ps:'যুক্তি + বানান'},
+conn:{ic:'🧩',n:'চার দল',d:'১৬টা শব্দ — কোন ৪টা একই দলের? লুকানো সম্পর্ক খোঁজো',ps:'গভীর চিন্তা'},
+det:{ic:'🕵️',n:'শব্দ গোয়েন্দা',d:'সূত্র যত কম নেবে, পয়েন্ট তত বেশি — ঝুঁকি নেবে?',ps:'ঝুঁকি বনাম পুরস্কার'},
+bet:{ic:'🎲',n:'বাজি ধরো',d:'উত্তর দেখার আগে বাজি — নিজের মেমোরির ওপর কতটা ভরসা?',ps:'আত্ম-মূল্যায়ন'}
+};
+function hub(){const n=Object.keys(P.done).length,ready=n>=2&&P.chest<Math.floor(n/2);
+ $('#app').innerHTML=`${bar()}<h1>মাথা খাটানোর গেম 🧠</h1><div class="sub">শুধু মুখস্থ না — যুক্তি, সম্পর্ক আর ঝুঁকি দিয়ে শব্দ শেখো। ${EXT?`তোমার খোলা লেসনের ${bn(WORDS.length)}টি শব্দ · XP সাইটের ⭐ পয়েন্টেও যোগ হয়`:'লেসন ১–৫ এর শব্দ'}।</div>
+ <div class="games">${Object.entries(GAMES).map(([k,g])=>`<div class="g" data-g="${k}">${P.done[k]?'<span class="done">✅</span>':''}<div class="ic">${g.ic}</div><b>${g.n}</b><small>${g.d}</small><span class="ps">${g.ps}</span></div>`).join('')}</div>
+ <div class="chest ${ready?'':'lock'}" id="chest"><div class="c ${ready?'wig':''}">🎁</div><div><b>${ready?'রহস্য বাক্স খুলতে ট্যাপ করো!':'রহস্য বাক্স 🔒'}</b><small>${ready?'ভেতরে কী আছে কেউ জানে না…':n>=2?'আরও গেম জিতলে আবার ভরবে':`যেকোনো ২টা গেম শেষ করলে খুলবে (${bn(n)}/২)`}</small></div></div>`;
+ $$('.g').forEach(x=>x.onclick=()=>({wordle,conn,det,bet})[x.dataset.g]());
+ if(ready)$('#chest').onclick=openChest}
+function openChest(){P.chest++;save();const R=[['💎','ডাবল XP!','+৬০ XP',60],['📜','বিরল শব্দ আনলক: <b>serendipity</b> = আকস্মিক সৌভাগ্য','+২০ XP',20],['🔥','স্ট্রিক শিল্ড! কাল মিস করলেও স্ট্রিক বাঁচবে','+১০ XP',10],['🏅','নতুন ব্যাজ: "চিন্তাবিদ"','+৩০ XP',30]];const r=rnd(R);
+ $('#app').innerHTML=`${bar()}<div class="card end"><div class="big" style="animation:pp .6s 3">${r[0]}</div><h2>${r[1]}</h2><p>${r[2]}</p><div class="psy">🧠 সাইকোলজি: অনিশ্চিত পুরস্কার (variable reward) মস্তিষ্কে সবচেয়ে বেশি ডোপামিন দেয় — তাই বারবার খেলতে ইচ্ছে করে।</div><div class="row"><button class="btn p" onclick="hub()">দারুণ! ফিরে যাও</button></div></div>`;confetti();P.xp+=r[3];save()}
+function head(k,pts){const g=GAMES[k];return `${bar()}<div class="ph"><button class="bk" onclick="hub()">←</button><b>${g.ic} ${g.n}</b>${pts!=null?`<span class="pts" id="pts">${pts}</span>`:''}</div>`}
+function finish(k,ok,xp,html,psy){P.done[k]=1;if(ok){P.streak++}save();if(ok)confetti();addXP(xp);
+ setTimeout(()=>{$('#app').innerHTML=`${bar()}<div class="card end">${html}<div class="psy">🧠 ${psy}</div><div class="row"><button class="btn" onclick="({wordle,conn,det,bet})['${k}']()">আবার খেলো</button><button class="btn p" onclick="hub()">সব গেম →</button></div></div>`},900)}
+
+/* ================= ১) শব্দল (Wordle) ================= */
+function wordle(){let POOL=WORDS.filter(w=>w.word.length===5&&/^[a-z]+$/.test(w.word)).map(w=>[w.word,w.bn]);if(POOL.length<2)POOL=[['ample','প্রচুর, যথেষ্ট'],['erode','ক্ষয় করা'],['chunk','বড় টুকরো'],['acute','তীব্র; সূক্ষ্ম']];
+ const [W,BN]=rnd(POOL);let rows=[],cur='',over=false;const ks={};
+ const draw=()=>{$('#app').innerHTML=`${head('wordle')}<div class="card">
+  <div class="ins">৫ অক্ষরের একটা শব্দ লুকানো আছে — লেসন ১–৫ থেকে। 🟩 = সঠিক জায়গায় · 🟨 = আছে, কিন্তু অন্য জায়গায় · ⬜ = নেই</div>
+  <div class="hintb">${rows.length>=3?`💡 সূত্র: <b>${BN}</b>`:`৩টা ভুল চেষ্টার পর বাংলা সূত্র খুলবে`}</div>
+  <div class="wg">${[...Array(6)].map((_,r)=>`<div class="wr">${[...Array(5)].map((_,c)=>{const R=rows[r];if(R)return `<div class="wc ${R.s[c]}" style="animation-delay:${c*.12}s">${R.w[c]}</div>`;const ch=r===rows.length?cur[c]||'':'';return `<div class="wc ${ch?'f':''}">${ch}</div>`}).join('')}</div>`).join('')}</div>
+  <div class="kb">${['qwertyuiop','asdfghjkl','⏎zxcvbnm⌫'].map(r=>`<div class="kr">${[...r].map(c=>`<button data-k="${c}" class="${c==='⏎'||c==='⌫'?'w':''} ${ks[c]||''}">${c==='⏎'?'জমা':c}</button>`).join('')}</div>`).join('')}</div></div>`;
+  $$('.kr button').forEach(b=>b.onclick=()=>key(b.dataset.k))};
+ const score=g=>{const s=Array(5).fill('x'),t=[...W];[...g].forEach((c,i)=>{if(c===W[i]){s[i]='g';t[i]=null}});[...g].forEach((c,i)=>{if(s[i]!=='g'){const j=t.indexOf(c);if(j>=0){s[i]='y';t[j]=null}}});return s};
+ function key(k){if(over)return;if(k==='⌫')cur=cur.slice(0,-1);else if(k==='⏎'){if(cur.length<5){shakeEl($$('.wr')[rows.length]);return toast('৫টা অক্ষর লাগবে')}
+   const s=score(cur);rows.push({w:cur,s});[...cur].forEach((c,i)=>{const o=ks[c],n=s[i];if(o!=='g')ks[c]=n==='g'?'g':(o==='y'?'y':n)});const g=cur;cur='';draw();
+   if(g===W){over=true;const xp=[60,50,40,30,20,10][rows.length-1];setTimeout(()=>toast(['🤯 জিনিয়াস!','🔥 অসাধারণ!','👏 দারুণ!','✅ চমৎকার!','😅 অল্পের জন্য!','😮‍💨 শেষ মুহূর্তে!'][rows.length-1],1500),700);
+    finish('wordle',true,xp,`<div class="big">🟩</div><h2>${bn(rows.length)} চেষ্টায় পেরেছ!</h2><p><b style="font:700 22px Georgia">${W.toUpperCase()}</b> = ${BN}<br>+${bn(xp)} XP (কম চেষ্টায় বেশি XP)</p>`,'প্রতিটা চেষ্টায় রঙ দেখে সম্ভাবনা ছোট করে আনা — এটা "active recall + deduction"। শুধু চিনলে না, নিজে বের করলে শব্দ অনেক বেশি দিন মনে থাকে।');return}
+   if(rows.length===6){over=true;finish('wordle',false,5,`<div class="big">😵</div><h2>এবার হলো না</h2><p>শব্দটা ছিল <b style="font:700 22px Georgia">${W.toUpperCase()}</b> = ${BN}</p>`,'ভুলের পর সঠিক উত্তর দেখলে মস্তিষ্ক "prediction error" থেকে শেখে — হারানো শব্দটা এখন বেশি মনে থাকবে।')}
+   if(rows.length===2)setTimeout(()=>toast('আর ১টা ভুলে সূত্র খুলবে 👀'),900);return}
+  else if(cur.length<5)cur+=k;draw()}
+ draw();document.onkeydown=e=>{if(!$('.kb'))return;if(e.key==='Enter')key('⏎');else if(e.key==='Backspace')key('⌫');else if(/^[a-z]$/i.test(e.key))key(e.key.toLowerCase())}}
+
+/* ================= ২) চার দল (Connections) ================= */
+function conn(){const GR=[{n:'থামানো / আটকানো',c:'var(--g1)',w:['halt','thwart','refrain','manacle']},{n:'খারাপ খ্যাতি বা ভয়',c:'var(--g2)',w:['notorious','sinister','menace','dubious']},{n:'মনের ভাব (আবেগ)',c:'var(--g3)',w:['crestfallen','optimistic','scornful','magnanimous']},{n:'পরিমাণ বা অংশ',c:'var(--g4)',w:['ample','chunk','output','partial']}];
+ let tiles=shuf(GR.flatMap(g=>g.w)),sel=[],found=[],mist=4,tries=[];
+ const draw=()=>{$('#app').innerHTML=`${head('conn')}<div class="card"><div class="ins">একই সম্পর্কের <b>৪টা</b> শব্দ বেছে "জমা" দাও। ৪টা দল খুঁজে বের করো — ৪টা ভুলের সুযোগ আছে।</div>
+  ${found.map(k=>`<div class="grp" style="background:${GR[k].c}"><b>${GR[k].n}</b><span>${GR[k].w.join(' · ')}</span></div>`).join('')}
+  <div class="cg">${tiles.map(w=>`<div class="ct ${sel.includes(w)?'s':''}" data-w="${w}">${w}</div>`).join('')}</div>
+  <div class="mist">বাকি ভুল: ${[...Array(4)].map((_,k)=>`<i class="${k<mist?'':'u'}"></i>`).join('')}</div>
+  <div class="row"><button class="btn" id="sh">🔀 এলোমেলো</button><button class="btn" id="cl">মুছুন</button><button class="btn p" id="sb" ${sel.length<4?'disabled':''}>জমা</button></div></div>`;
+  $$('.ct').forEach(t=>t.onclick=()=>{const w=t.dataset.w;if(sel.includes(w))sel=sel.filter(x=>x!==w);else if(sel.length<4)sel.push(w);draw()});
+  $('#sh').onclick=()=>{tiles=shuf(tiles);draw()};$('#cl').onclick=()=>{sel=[];draw()};$('#sb').onclick=submit};
+ function submit(){const key=[...sel].sort().join();if(tries.includes(key))return toast('এটা আগেই চেষ্টা করেছ 🙂');tries.push(key);
+  const k=GR.findIndex(g=>g.w.every(w=>sel.includes(w)));
+  if(k>=0){found.push(k);tiles=tiles.filter(w=>!sel.includes(w));sel=[];addXP(15,$('.cg'));toast(['🎯 প্রথম দল!','💡 আরেকটা!','🔥 আর মাত্র একটা!','🏆'][found.length-1]);draw();
+   if(found.length===4)finish('conn',true,40+mist*10,`<div class="big">🧩</div><h2>৪টা দলই খুঁজে পেয়েছ!</h2><p>${bn(4-mist)}টা ভুল · +${bn(40+mist*10)} XP বোনাস</p>`,'শব্দগুলোকে দলে সাজালে মস্তিষ্কে একটা "মানচিত্র" (semantic network) তৈরি হয় — একটা মনে পড়লে বাকিগুলোও টেনে আনে।');return}
+  const best=Math.max(...GR.map(g=>g.w.filter(w=>sel.includes(w)).length));mist--;shakeEl($('.cg'));
+  toast(best===3?'😬 এক ধাপ দূরে! ৩টা ঠিক আছে':'❌ এই ৪টা এক দলের না');draw();
+  if(!mist){GR.forEach((g,k)=>{if(!found.includes(k))found.push(k)});tiles=[];sel=[];draw();finish('conn',false,10,`<div class="big">🤔</div><h2>এবার হলো না</h2><p>দলগুলো ওপরে দেখো — পরেরবার নিশ্চয়ই পারবে।</p>`,'"এক ধাপ দূরে" শুনলে মস্তিষ্ক হাল ছাড়ে না (near-miss effect) — এই কারণেই আবার চেষ্টা করতে ইচ্ছে করে।')}}
+ draw()}
+
+/* ================= ৩) শব্দ গোয়েন্দা ================= */
+function det(){const HAND=[
+ {w:'thwart',c:['ডাকাতরা পুরো রাত ধরে প্ল্যান করল। কিন্তু পাহারাদার শেষ মুহূর্তে সেই প্ল্যান ভেস্তে দিল। পাহারাদার যা করল — আমি সেই কাজ।','verb · ৬ অক্ষর','The guard\'s quick action ______ed the robbery.','প্রথম অক্ষর T, শেষ অক্ষর T']},
+ {w:'penance',c:['মিথ্যা বলার পর অনুতপ্ত হয়ে সে সারাদিন না খেয়ে থাকল — নিজেকেই শাস্তি দিল। এই কাজের নাম আমি।','noun · ৭ অক্ষর','He fasted for a day as ______ for lying.','প্রথম অক্ষর P, শেষ অক্ষর E']},
+ {w:'juxtapose',c:['জাদুঘরে পুরনো ঢাকা আর নতুন ঢাকার ছবি পাশাপাশি টাঙানো হলো, যাতে দর্শক তুলনা করতে পারে। এই কাজ আমি।','verb · ৯ অক্ষর','The museum ______s old and new photos of Dhaka.','প্রথম অক্ষর J, শেষ অক্ষর E']},
+ {w:'magnanimous',c:['ফাইনাল জিতে বিজয়ী অধিনায়ক হেরে যাওয়া দলের কাছে গিয়ে তাদের প্রশংসা করল। বিজয়ীর এই গুণ আমি।','adjective · ১১ অক্ষর','The winner was ______ and praised his rival.','প্রথম অক্ষর M, শেষ অক্ষর S']}];
+ const known=new Set(WORDS.map(w=>w.word));
+ const gen=w=>{const st=w.word.slice(0,Math.max(4,w.word.length-3)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp('\\b'+st+"[\\w']*",'i');const has=re.test(w.ex);
+  return {w:w.word,lb:['📘 ইংরেজি সংজ্ঞা','📐 গঠন','📝 বাক্যে আমি','🔤 শেষ সূত্র'],c:[w.en?`<i>${w.en}</i>`:`অর্থ: ${w.bn}`,`${w.pos||'word'} · ${bn(w.word.length)} অক্ষর`,has?w.ex.replace(re,'______'):`অর্থ: ${w.bn}`,`বাংলা: ${w.bn} · প্রথম অক্ষর ${w.word[0].toUpperCase()}, শেষ অক্ষর ${w.word.slice(-1).toUpperCase()}`]}};
+ const pool=HAND.filter(h=>!EXT||known.has(h.w));const extra=shuf(WORDS.filter(w=>w.ex&&w.en&&w.word.length>=5&&!HAND.some(h=>h.w===w.word))).slice(0,3).map(gen);
+ const C=shuf([...shuf(pool).slice(0,2),...extra]).slice(0,3);
+ const LB=['🧩 ঘটনা','📐 গঠন','📝 বাক্যে আমি','🔤 শেষ সূত্র'],VAL=[40,30,20,10];let ci=0,open=1,total=0,log=[];
+ const draw=()=>{const c=C[ci];$('#app').innerHTML=`${head('det',`💰 ${bn(total)}`)}<div class="card">
+  <div class="case"><span>কেস ${bn(ci+1)}/${bn(C.length)}</span><span>সূত্র ${bn(open)}/৪</span></div>
+  ${c.c.map((t,k)=>k<open?`<div class="clue"><small>${(c.lb||LB)[k]}</small>${t}</div>`:`<div class="clue lk">🔒 সূত্র ${bn(k+1)}</div>`).join('')}
+  <div class="worth">এখন ধরলে পাবে <b>${bn(VAL[open-1])}</b> পয়েন্ট</div>
+  <div class="inrow"><input class="t" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="শব্দটা কী?"><button class="btn p" id="go">ধরো!</button></div>
+  <div class="row"><button class="btn" id="more" ${open>=4?'disabled':''}>🔍 আরেকটা সূত্র (−১০)</button><button class="btn" id="skip">ছেড়ে দাও</button></div></div>`;
+  const inp=$('#tin');$('#go').onclick=guess;inp.onkeydown=e=>{if(e.key==='Enter')guess()};
+  $('#more').onclick=()=>{open++;draw();setTimeout(()=>$('#tin').focus(),30)};$('#skip').onclick=()=>next(false,0)};
+ function guess(){const v=$('#tin').value.trim().toLowerCase();if(!v)return;const c=C[ci];
+  if(v===c.w){const p=VAL[open-1];total+=p;addXP(Math.round(p/2),$('#tin'));toast(open===1?'🕵️ শার্লক হোমস লেভেল! প্রথম সূত্রেই!':`✅ ধরা পড়েছে! +${bn(p)}`);next(true,p)}
+  else{shakeEl($('#tin'));if(open<4){open++;toast('❌ ভুল সন্দেহভাজন! নতুন সূত্র খুলল');draw()}else{toast(`❌ শব্দটা ছিল ${c.w}`,2000);next(false,0)}}}
+ function next(ok,p){log.push([C[ci].w,ok,p]);ci++;if(ci<C.length){open=1;setTimeout(draw,900);return}
+  finish('det',total>=60,Math.round(total/2),`<div class="big">🕵️</div><h2>মোট ${bn(total)} পয়েন্ট</h2><table>${log.map(l=>`<tr><td><b style="font-family:Georgia">${l[0]}</b></td><td>${l[1]?'✅ +'+bn(l[2]):'❌'}</td></tr>`).join('')}</table>`,'প্রতিটা সূত্রে "আরেকটু দেখি, নাকি এখনই ধরি?" — এই ঝুঁকির সিদ্ধান্তে মনোযোগ সবচেয়ে বেশি থাকে, তাই শব্দটা গভীরভাবে মনে বসে।')}
+ draw()}
+
+/* ================= ৪) বাজি ধরো ================= */
+function bet(){const W=[...new Map(WORDS.map(w=>[w.bn,[w.word,w.bn]])).values()];
+ const Q=shuf(W).slice(0,6);let i=0,coins=100,stake=0,log=[];
+ const drawBet=()=>{const q=Q[i];$('#app').innerHTML=`${head('bet',`🪙 ${bn(coins)}`)}<div class="card"><div class="case"><span>প্রশ্ন ${bn(i+1)}/৬</span><span>লক্ষ্য: ১৫০ 🪙</span></div>
+  <div class="bw">${q[0]}<small>অপশন দেখার আগেই বাজি ধরো — অর্থটা কতটা নিশ্চিত জানো?</small></div>
+  <div class="bets"><button class="b1" data-s="10">১০<small>আন্দাজ</small></button><button class="b2" data-s="30">৩০<small>মোটামুটি জানি</small></button><button class="b3" data-s="${Math.min(60,coins)}">${bn(Math.min(60,coins))}<small>১০০% নিশ্চিত!</small></button></div></div>`;
+  $$('.bets button').forEach(b=>b.onclick=()=>{stake=Math.min(+b.dataset.s,coins);drawQ()})};
+ const drawQ=()=>{const q=Q[i];const opts=shuf([q,...shuf(W.filter(x=>x!==q)).slice(0,2)]);
+  $('#app').innerHTML=`${head('bet',`🪙 ${bn(coins)}`)}<div class="card"><div class="case"><span>প্রশ্ন ${bn(i+1)}/৬</span><span>বাজি: ${bn(stake)} 🪙</span></div>
+   <div class="bw">${q[0]}<small>সঠিক অর্থ কোনটা?</small></div><div class="opts">${opts.map((o,k)=>`<button class="o" data-k="${k}">${o[1]}</button>`).join('')}</div></div>`;
+  $$('.o').forEach(b=>b.onclick=()=>{const ok=opts[+b.dataset.k]===q;$$('.o').forEach((x,k)=>{x.disabled=true;if(opts[k]===q)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+   coins+=ok?stake:-stake;log.push([q[0],stake,ok]);toast(ok?(stake>=50?`🤑 সাহসী বাজি জিতেছ! +${bn(stake)}`:`✅ +${bn(stake)} 🪙`):(stake>=50?`😱 অতি-আত্মবিশ্বাস! −${bn(stake)}`:`❌ −${bn(stake)} 🪙`));
+   $('#pts').textContent='🪙 '+bn(coins);i++;setTimeout(()=>{if(i<6&&coins>0)drawBet();else end()},1300)})};
+ function end(){const hi=log.filter(l=>l[1]>=50),hiOk=hi.filter(l=>l[2]).length,lo=log.filter(l=>l[1]<50);
+  const cal=hi.length?Math.round(hiOk/hi.length*100):null;
+  finish('bet',coins>=150,Math.max(5,Math.round((coins-50)/3)),`<div class="big">${coins>=150?'🤑':coins>=100?'🙂':'😬'}</div><h2>শেষ ব্যালান্স: ${bn(coins)} 🪙</h2>
+   <p>${cal==null?'তুমি কোনো বড় বাজি ধরোনি — নিজের ওপর আরেকটু ভরসা রাখো!':`যেখানে "১০০% নিশ্চিত" বলেছিলে, তার <b>${bn(cal)}%</b> ঠিক হয়েছে। ${cal>=80?'তোমার আত্মবিশ্বাস নির্ভুল 🎯':'কিছু শব্দ জানো বলে মনে হয়, কিন্তু আসলে জানো না — সেগুলো রিভিশনে গেছে।'}`}</p>
+   <table>${log.map(l=>`<tr><td><b style="font-family:Georgia">${l[0]}</b></td><td>${bn(l[1])} 🪙</td><td>${l[2]?'✅':'❌'}</td></tr>`).join('')}</table>`,
+   'বাজি ধরতে গিয়ে নিজেকে প্রশ্ন করতে হয় "আমি কি সত্যিই জানি?" — একে বলে metacognition। যারা নিজের জানা-অজানা ঠিকঠাক বোঝে, তারা অনেক দ্রুত শেখে।')}
+ drawBet()}
+hub();
+</script></body></html>

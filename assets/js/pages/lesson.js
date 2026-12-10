@@ -5,14 +5,14 @@
    ========================================================== */
 import { preloadWords } from '../core/images.js';
 import { videoSlot } from '../core/video.js';
-import { methodMini } from '../core/method.js';
 import { esc, bnNum, toast } from '../core/utils.js';
 import { render } from '../core/ui.js';
 import { lessonProgress } from '../core/store.js';
 import { lessonByNo, nextLesson, content } from '../core/data.js';
 import { stepsDone, isStepOpen } from '../core/access.js';
 import { carryOverWords } from './quiz.js';
-import { boardMini, bossOf } from './games.js';
+import { bossOf } from './games.js';
+import { LESSON_GAMES } from './arcade.js';
 import { tr } from '../core/lang.js';
 import { registerActions } from '../core/actions.js';
 import { CONFIG } from '../config.js';
@@ -32,42 +32,37 @@ export function lessonPage(n) {
   // when the browser is idle, also fetch the NEXT lesson's pictures (so it opens instantly too)
   if (next) (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => preloadWords(next.words));
 
-  const tile = (i, color, route, title, icon, sub, big, bar) => {
-    const locked = !isStepOpen(n, i === 6 ? 1 : i);
-    const ok = i < 5 ? done[i] : i === 5 ? p.passed : (p.duel || 0) > 0;
-    return `<div class="tile ${locked ? 'lock' : ''}" style="--tc:var(${color})"
-        data-action="${locked ? 'lesson.locked' : 'nav.go'}" data-to="lesson-${n}-${route}">
-      ${ok ? '<div class="chk">✅</div>' : locked ? '<div class="chk">🔒</div>' : ''}
-      <div class="step">${i < 6 ? 'STEP ' + (i + 1) : tr('বোনাস', 'BONUS')}</div><h3>${title}</h3><div class="small">${sub}</div>
-      <div class="ic">${icon}</div><div class="big">${big}</div>
-      ${bar != null ? `<div class="bar"><i style="width:${bar}%"></i></div>` : ''}
-    </div>`;
+  // ---- মিনিমাল লেসন পেজ: শুধু দরকারি জিনিস ----
+  const STEPS = [
+    ['flash', '📇', 'Flash Cards', tr('সব শব্দ কার্ডে শিখুন', 'Learn every word on cards'), p.flash ? tr('সম্পন্ন', 'Done') : ''],
+    ['story', '📚', tr('গল্প', 'Story'), esc(l.stitle), p.story ? tr('পড়া হয়েছে', 'Read') : ''],
+    ...['fill', 'spell', 'storm'].map(k => { const g = LESSON_GAMES[k], v = Number(p[k]) || 0;
+      return [k, g.ic, tr(g.bn, g.en), tr(g.sbn, g.sen), v ? (v > 3 ? '🏅' : ['🥉', '🥈', '🥇'][v - 1] + ' ' + tr(['বিগিনার', 'ইন্টারমিডিয়েট', 'অ্যাডভান্সড'][v - 1], ['Beginner', 'Intermediate', 'Advanced'][v - 1])) : '']; }),
+    ['boss', bossOf(l)[0], tr('বস ব্যাটল', 'Boss Battle'), tr(`${bnNum(Math.round(CONFIG.PASS_MARK * 100))}% পেলে পরের লেসন খোলে`, `${Math.round(CONFIG.PASS_MARK * 100)}% unlocks the next lesson`), p.exam ? p.exam + '%' : ''],
+  ];
+  const okOf = i => i < 5 ? !!done[i] : !!p.passed;
+  const doneCount = STEPS.filter((_, i) => okOf(i)).length;
+  const nextI = STEPS.findIndex((_, i) => !okOf(i) && isStepOpen(n, i));
+  const row = ([route, icon, title, sub, right], i) => {
+    const locked = !isStepOpen(n, i), ok = okOf(i), cur = i === nextI;
+    return `<li class="lm-row ${ok ? 'ok' : ''} ${locked ? 'lock' : ''} ${cur ? 'cur' : ''}" data-action="${locked ? 'lesson.locked' : 'nav.go'}" data-to="lesson-${n}-${route}">
+      <span class="lm-n">${ok ? '✓' : locked ? '🔒' : bnNum(i + 1)}</span>
+      <span class="lm-t"><b>${icon} ${title}</b><small>${sub}</small></span>
+      <span class="lm-s">${right || (cur ? tr('শুরু →', 'Start →') : '')}</span></li>`;
   };
+  const hasVid = l.video || l.video_file;
 
-  render(`<button class="bk" data-action="nav.go" data-to="home">← সব লেসন</button>
-  <div class="lvl-chip lvl${l.ch}">${LEVEL_ICON[l.ch] || ''} ${esc(levelName(l.ch))} · গল্পের পর্ব ${bnNum(n)}</div>
-  <h1>Lesson ${n} <span class="sub">· ${esc(l.title)}</span></h1>
-  ${methodMini(l)}
-  <section class="lvideo">
-    <h2>🎬 এই লেসনের ভিডিও</h2>
-    ${videoSlot(l.video, 'Lesson ' + n + ' — ' + l.title, 'big', l.video_lock, l.video_poster, l.video_file)}
-  </section>
-  ${carry ? `<div class="notice">🔁 আগের লেসনগুলোর <b>${bnNum(carry)}টি শব্দ</b> (ঝালাই${carryWrong ? ` + ${bnNum(carryWrong)}টি ভুল শব্দ` : ''}) এই লেসনের ফ্লাশকার্ড, কুইজ আর পরীক্ষায় আবার আসবে — যেন বারবার দেখে মাথায় গেঁথে যায়।</div>` : ''}
-  <div class="grid">
-    ${tile(0, '--c1', 'flash', 'Flash Cards', '📇', 'শব্দগুলো শিখুন — সব কার্ড দেখুন', p.flash ? 'সম্পন্ন' : 'শুরু করুন', null)}
-    ${tile(1, '--c4', 'story', 'Story', '📚', esc(l.stitle), p.story ? 'পড়া হয়েছে' : 'গল্পে শিখি', null)}
-    ${tile(2, '--c2', 'fill', tr('গল্পের খালি ঘর', 'Story Fill-in'), '📖', tr('গল্পের ফাঁকা জায়গায় সঠিক শব্দ', 'Put the right word in each gap'), p.fill ? '🏅 ' + bnNum(p.fill) : tr('খেলুন', 'Play'), null)}
-    ${tile(3, '--c3', 'spell', tr('বানান যুদ্ধ', 'Spelling War'), '🔤', tr('শুনে ইংরেজি বানান লিখুন', 'Listen & type the spelling'), p.spell ? '🏅 ' + bnNum(p.spell) : tr('খেলুন', 'Play'), p.spell)}
-    ${tile(4, '--c5', 'storm', tr('৬০ সেকেন্ড ঝড়', '60-second Storm'), '⏱️', tr('৬০ সেকেন্ডে যত বেশি · কম্বো 🔥', 'As many as you can in 60s · combos 🔥'), p.storm ? '🏅 ' + bnNum(p.storm) : tr('খেলুন', 'Play'), null)}
-    ${tile(5, '--c6', 'boss', tr('বস ব্যাটল', 'Boss Battle'), bossOf(l)[0], tr(`ফাইনাল লড়াই · ${bnNum(Math.round(CONFIG.PASS_MARK * 100))}% পেলে পরের লেসন খোলে`, `Final fight · ${Math.round(CONFIG.PASS_MARK * 100)}% unlocks the next lesson`), p.exam ? p.exam + '%' : tr('লড়াই করুন', 'Fight'), p.exam)}
-    ${tile(6, '--c1', 'duel', tr('বন্ধুর সাথে ডুয়েল', 'Duel with a friend'), '⚔️', tr('একই ফোনে দুইজন — কে জেতে?', 'Two players, one phone — who wins?'), p.duel ? bnNum(p.duel) + ' ' + tr('বার খেলা', 'played') : tr('চ্যালেঞ্জ', 'Challenge'), null)}
-  </div>
-  ${boardMini(n)}
-  <section class="wvideos">
-    <h2>🎥 প্রতিটি শব্দের ভিডিও</h2>
-    <div class="wvgrid">${l.words.map(w => `<div class="wv"><div class="wvw">${esc(w.word)} <span>${esc(w.bn.split(/[,;]/)[0])}</span></div>${videoSlot(w.video, w.word, '', w.video_lock, w.video_poster, w.video_file)}</div>`).join('')}</div>
-  </section>
-  ${p.passed && next ? `<div class="ctrl"><button class="btn p" data-action="nav.go" data-to="lesson-${next.n}">পরের লেসন →</button></div>` : ''}`);
+  render(`<div class="lm">
+  <div class="lm-top"><button class="bk" data-action="nav.go" data-to="home">← ${tr('সব লেসন', 'All lessons')}</button><span class="lm-lvl">${LEVEL_ICON[l.ch] || ''} ${esc(levelName(l.ch))}</span></div>
+  <h1 class="lm-h">${esc(l.title)}<small>Lesson ${n} · ${tr(bnNum(N) + 'টি শব্দ', N + ' words')}</small></h1>
+  <div class="lm-prog"><div class="bar"><i style="width:${Math.round(doneCount / 6 * 100)}%"></i></div><span>${bnNum(doneCount)}/${bnNum(6)}</span></div>
+  ${hasVid ? `<div class="lm-vid">${videoSlot(l.video, 'Lesson ' + n + ' — ' + l.title, 'big', l.video_lock, l.video_poster, l.video_file)}</div>` : ''}
+  <ol class="lm-steps">${STEPS.map(row).join('')}</ol>
+  ${carry ? `<p class="lm-note">🔁 ${tr(`আগের ${bnNum(carry)}টি শব্দও এই লেসনে ঝালাই হবে`, `${carry} earlier words will be revised here too`)}</p>` : ''}
+  <div class="lm-extra">
+    <button class="lm-link" data-action="${isStepOpen(n, 1) ? 'nav.go' : 'lesson.locked'}" data-to="lesson-${n}-duel">⚔️ ${tr('বন্ধুর সাথে ডুয়েল', 'Duel a friend')}</button>
+    ${p.passed && next ? `<button class="btn p" data-action="nav.go" data-to="lesson-${next.n}">${tr('পরের লেসন', 'Next lesson')} →</button>` : ''}
+  </div></div>`);
 }
 
 registerActions({

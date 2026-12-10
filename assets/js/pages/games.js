@@ -298,17 +298,20 @@ export function bossPage(n) {
   stopGameTimer();
   const l = lessonByNo(n);
   const [ic, bn, en] = bossOf(l);
-  const count = l.words.length + carryOverWords(n).length;
+  const words = l.words.length + carryOverWords(n).length;
+  const count = words * 2;   // প্রতিটি শব্দ দুইবার: রাউন্ড ১ ও রাউন্ড ২
   const hearts = Math.floor(count * (1 - CONFIG.PASS_MARK)) + 1;
+  const S = CONFIG.EXAM_SECS;
   render(`${back(n)}
   <div class="qcard center g-intro boss-intro">
     <div class="boss-ava">${ic}</div><h1>${tr(bn, en)}</h1>
-    <p>${tr(`এই লেসনের ফাইনাল লড়াই! মোট <b>${bnNum(count)}টি প্রশ্ন</b> — প্রতিটি সঠিক উত্তর বসের গায়ে একটা আঘাত। ভুল করলে বস আপনার একটা ❤️ কেড়ে নেবে। আপনার আছে <b>${bnNum(hearts)}টি ❤️</b>।`,
-      `The lesson's final fight! <b>${count} questions</b> — every right answer hits the boss. A wrong answer costs you a ❤️. You have <b>${hearts} ❤️</b>.`)}</p>
-    <p>${tr(`বসকে <b>${bnNum(Math.round(CONFIG.PASS_MARK * 100))}%</b> আঘাত করলেই জয় — আর পরের লেসন খুলে যাবে 🔓`, `Land <b>${Math.round(CONFIG.PASS_MARK * 100)}%</b> of the hits to win — and unlock the next lesson 🔓`)}</p>
-    <div class="lbl">${tr('সময়', 'Time')}</div>
-    <div class="tog">${CONFIG.EXAM_MINUTE_OPTIONS.map(m =>
-      `<button class="btn ${state.examMin === m ? 'p' : ''}" data-action="boss.minutes" data-n="${n}" data-m="${m}">${bnNum(m)} ${tr('মিনিট', 'min')}</button>`).join('')}</div>
+    <p>${tr(`লেসনের ফাইনাল টেস্ট — <b>${bnNum(count)}টি প্রশ্ন</b>, দুই রাউন্ডে। ভুল করলে বা সময় শেষ হলে একটা ❤️ যাবে। আপনার আছে <b>${bnNum(hearts)}টি ❤️</b>।`,
+      `The lesson's final test — <b>${count} questions</b> in two rounds. A wrong answer or a timeout costs a ❤️. You have <b>${hearts} ❤️</b>.`)}</p>
+    <div class="ex-plan">
+      <div class="ex-r mid"><b>${tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}</b><span>${tr('অপশন থেকে বাছাই — কাছাকাছি ভুল অপশন, বাংলা সাহায্য নেই, সঠিক বাক্য চেনা', 'Pick from close options — no Bangla help, spot the correct sentence')}</span><i>⏱ ${bnNum(S.mid)} ${tr('সেকেন্ড/প্রশ্ন', 'sec / question')}</i></div>
+      <div class="ex-r adv"><b>${tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced')}</b><span>${tr('কোনো অপশন নেই — বাংলা বা ইংরেজি অর্থ দেখে শব্দটা নিজে টাইপ করুন', 'No options — type the word from its meaning')}</span><i>⏱ ${bnNum(S.adv)} ${tr('সেকেন্ড/প্রশ্ন', 'sec / question')}</i></div>
+    </div>
+    <p>${tr(`দুই রাউন্ড মিলিয়ে <b>${bnNum(Math.round(CONFIG.PASS_MARK * 100))}%</b> পেলেই পাস — পরের লেসন খুলে যাবে 🔓`, `Score <b>${Math.round(CONFIG.PASS_MARK * 100)}%</b> across both rounds to pass and unlock the next lesson 🔓`)}</p>
     <div class="ctrl"><button class="btn g lg" data-action="boss.go" data-n="${n}">⚔️ ${tr('লড়াই শুরু', 'Fight!')}</button></div>
   </div>`);
 }
@@ -491,7 +494,7 @@ registerActions({
   'boss.minutes': el => { state.examMin = Number(el.dataset.m); save(); bossPage(Number(el.dataset.n)); },
   'boss.go': el => {
     const n = Number(el.dataset.n);
-    startQuiz({ mode: 'exam', boss: true, n, minutes: state.examMin, list: shuffle([...lessonByNo(n).words, ...carryOverWords(n)]) });
+    startQuiz({ mode: 'exam', boss: true, n, list: shuffle([...lessonByNo(n).words, ...carryOverWords(n)]) });
   },
   'duel.go': el => duelStart(Number(el.dataset.n)),
   'duel.play': duelDraw,
