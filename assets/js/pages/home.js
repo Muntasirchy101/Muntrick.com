@@ -111,7 +111,9 @@ function packCard(l, paid) {
     paid: `<button class="pk-btn" data-action="nav.go" data-to="buy">💳 কিনুন</button>`,
     locked: `<div class="pk-lock">${LOCK}</div>`
   }[state_];
-  return `<div class="pack ${state_}" data-action="home.open" data-n="${l.n}" data-paid="${paid ? 1 : ''}" title="${esc(l.title)}">
+  const art = (l.words || []).find(w => w.img);
+  return `<div class="pack ${state_}${art ? ' has-art' : ''}" data-action="home.open" data-n="${l.n}" data-paid="${paid ? 1 : ''}" title="${esc(l.title)}">
+    ${art ? `<img class="pk-art" src="${esc(art.img)}-480.webp" alt="" width="88" height="88" loading="lazy" decoding="async">` : ''}
     <div class="pk-top"><span class="pk-no">Lesson ${no}</span>${p.exam ? `<span class="pk-score">${bnNum(p.exam)}%</span>` : ''}</div>
     <div class="pk-title">${esc(l.title)}</div>
     <div class="pk-mid">${state_ === 'locked' ? LOCK : TROPHY(p.passed)}${btn && state_ !== 'locked' ? btn : `<span class="pk-hint">আগের লেসনে ${bnNum(Math.round(CONFIG.PASS_MARK * 100))}% পেলে খুলবে</span>`}</div>

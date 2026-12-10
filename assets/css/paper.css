@@ -1,0 +1,370 @@
+/* ==========================================================
+   MunTrick — paper.css  (সবার শেষে লোড হয়)
+   ----------------------------------------------------------
+   ইলাস্ট্রেটেড বইয়ের থিম — ক্রিম কাগজ, ওয়াটারকালার দাগ,
+   ক্লাসিক সেরিফ, কালির মতো গাঢ় লেখা, ওয়াইন-লাল ও টিল রং।
+   (আগের glass/violet থিমের রং-ভেরিয়েবল এখানে বদলে দেওয়া হয়েছে,
+    তাই বাকি সব CSS নিজে থেকেই নতুন রং পায়।)
+   ========================================================== */
+
+:root,
+html[data-theme="light"] {
+  --ink: #2a2420; --ink2: #4a403a; --muted: #7a6a5c;
+  --bg: #FBF6EA; --surface: #FFFCF4; --surface2: #F4ECD9;
+  --line: #E2D5B8;
+  --navy: #2a2420; --navy2: #8e2c3a;           /* প্রধান বোতাম = ওয়াইন */
+  --gold: #a9803d; --gold2: #d4b87a; --goldbg: #F6EBCF;
+  --em: #1f5e63; --emL: #E1EDE9; --rose: #8e2c3a;
+  --wine: #8e2c3a; --teal: #1f5e63;
+  --vio: #8e2c3a; --vio2: #a8404f; --pink: #c98a8f;
+
+  --glass: rgba(255, 252, 244, .93);
+  --glass2: rgba(255, 252, 244, .78);
+  --glass-in: rgba(244, 236, 217, .85);
+  --glint: rgba(255, 255, 255, 0);
+  --sheen: rgba(255, 255, 255, .0);
+  --spot-c: 214, 176, 100;
+  --g-blur: 0px;
+  --gshadow: 0 1px 1px rgba(90, 60, 30, .10), 0 10px 22px -12px rgba(90, 60, 30, .34);
+  --gshadow-h: 0 2px 3px rgba(90, 60, 30, .12), 0 22px 40px -14px rgba(90, 60, 30, .42);
+  --shadow: var(--gshadow); --shadow2: var(--gshadow-h);
+  --orb1: rgba(232, 196, 120, .0); --orb2: rgba(0,0,0,0); --orb3: rgba(0,0,0,0); --orb4: rgba(0,0,0,0);
+
+  --t-green: #E4EEE4; --t-amber: #F6EBCF; --t-rose: #F4E1DF; --t-violet: #EFE5EA; --t-blue: #E1EAEE;
+  --hand: 20px 26px 18px 28px / 26px 18px 28px 20px;      /* হাতে কাটা কাগজের কোণ */
+  --hand2: 14px 18px 13px 19px / 18px 13px 19px 14px;
+  --serif: "Lora", "Noto Serif Bengali", "TeX Gyre Pagella", "Palatino Linotype", Georgia, serif;
+  --display: "Cormorant Garamond", "Lora", "Noto Serif Bengali", "TeX Gyre Pagella", Georgia, serif;
+  --font: var(--serif);
+  --base-bg: none;
+}
+
+html[data-theme="dark"] {
+  --ink: #f1e7d3; --ink2: #d8cab0; --muted: #ab9a80;
+  --bg: #1c1612; --surface: #261e18; --surface2: #30261e;
+  --line: #43362a;
+  --navy: #120e0b; --navy2: #b0414f;
+  --gold: #d8b36a; --gold2: #ead29a; --goldbg: #34291a;
+  --em: #5fb0a6; --emL: #1c2f2d; --rose: #e08c97;
+  --wine: #c25060; --teal: #5fb0a6;
+  --vio: #d57080; --vio2: #e08c97; --pink: #e3a3a9;
+  --glass: rgba(42, 33, 26, .94); --glass2: rgba(42, 33, 26, .8); --glass-in: rgba(255, 240, 215, .06);
+  --glint: rgba(255, 255, 255, 0); --sheen: rgba(255, 255, 255, 0);
+  --spot-c: 230, 190, 120;
+  --gshadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 26px -12px rgba(0, 0, 0, .6);
+  --gshadow-h: 0 2px 4px rgba(0, 0, 0, .4), 0 24px 44px -14px rgba(0, 0, 0, .75);
+  --shadow: var(--gshadow); --shadow2: var(--gshadow-h);
+  --t-green: #1f2a22; --t-amber: #2e2517; --t-rose: #2e1d1f; --t-violet: #2a2026; --t-blue: #1c2630;
+  --base-bg: none;
+}
+
+/* ---------- পেছনের কাগজ + ওয়াটারকালার দাগ ---------- */
+html, html[data-theme] { background: var(--bg) !important; }
+body { background: transparent !important; font-family: var(--serif); color: var(--ink); }
+body::before {
+  inset: 0 !important; transform: none !important; animation: none !important; will-change: auto;
+  background:
+    url("../img/paper/st_gold0.webp") no-repeat calc(100% + 120px) -90px / 520px,
+    url("../img/paper/st_rose1.webp") no-repeat -150px 38% / 480px,
+    url("../img/paper/st_sage0.webp") no-repeat calc(100% + 80px) 86% / 460px,
+    url("../img/paper/st_sky1.webp") no-repeat -120px calc(100% + 60px) / 440px,
+    var(--bg) !important;
+  opacity: .72;
+}
+html[data-theme="dark"] body::before { opacity: .16; filter: saturate(.7); }
+body::after {
+  opacity: .09 !important; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+}
+html[data-theme="dark"] body::after { mix-blend-mode: screen; opacity: .05 !important; }
+.packs::before, .dash-cards::before, .courses::before, #app .grid::before { display: none !important; }
+
+/* ---------- লেখা: ক্লাসিক সেরিফ ---------- */
+h1, h2, h3, .logo, .wl-hero h1 {
+  font-family: var(--display) !important; color: var(--ink) !important; letter-spacing: 0;
+}
+h1 { font-weight: 700; font-size: clamp(30px, 4vw, 42px) !important; line-height: 1.12; margin: 8px 0 18px; }
+h1 .sub { font-family: var(--serif) !important; font-style: italic; color: var(--muted); font-size: 19px !important; }
+h2 { font-weight: 700; font-size: clamp(22px, 2.6vw, 28px) !important; border: 0 !important; padding-bottom: 12px !important; position: relative; }
+h2::after {                       /* কালির মতো তুলির দাগ */
+  content: ""; position: absolute; left: 0; bottom: 2px; width: min(150px, 38%); height: 7px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 7' preserveAspectRatio='none'%3E%3Cpath d='M1 4 C18 1 40 6 70 3.5 S120 2 149 4.5' stroke='%23a9803d' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 5.8 C50 4.5 90 6.5 130 5' stroke='%23a9803d' stroke-opacity='.45' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+.center h2::after, h2.center::after { left: 50%; transform: translateX(-50%); }
+body, button, input, select, textarea { font-family: var(--serif); }
+.front .w, .face .w, .serif { font-family: var(--display) !important; font-weight: 700; letter-spacing: 0; }
+a { color: var(--wine); }
+.lbl, .lbl-k { letter-spacing: .1em; }
+
+/* ---------- হেডার: কাগজের ফিতে, নিচে দ্বিগুণ রেখা ---------- */
+header {
+  background: color-mix(in srgb, var(--bg) 94%, transparent) !important;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 55%, transparent) !important;
+  box-shadow: 0 5px 0 -4px var(--gold), 0 14px 24px -22px rgba(90,60,30,.5) !important;
+  color: var(--ink);
+}
+header .logo { color: var(--ink) !important; font-family: var(--display) !important; font-size: 26px; font-weight: 700; }
+header .logo span { color: var(--wine) !important; font-style: italic; }
+.logo-mark { border-radius: 9px; box-shadow: 0 2px 6px rgba(90,60,30,.3); }
+header nav a { color: var(--ink2) !important; font-family: var(--serif) !important; font-weight: 500; position: relative; background: none !important; }
+header nav a:hover { color: var(--wine) !important; background: color-mix(in srgb, var(--gold) 14%, transparent) !important; }
+header nav a.on { color: var(--wine) !important; font-weight: 700; background: none !important; }
+header nav a.on::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 4px; border-radius: 4px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 4' preserveAspectRatio='none'%3E%3Cpath d='M1 2.4 C15 .6 35 3.6 59 1.8' stroke='%238e2c3a' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+.acc { background: var(--surface2) !important; box-shadow: inset 0 0 0 1px var(--line); }
+.acc button { color: var(--ink2) !important; }
+.acc button.on { background: var(--surface) !important; color: var(--wine) !important; box-shadow: 0 1px 3px rgba(90,60,30,.25); }
+.pts { background: linear-gradient(135deg, #e9d29a, #d7b46a) !important; color: #3a2a10 !important; box-shadow: inset 0 0 0 1px rgba(120,84,30,.35), 0 2px 6px rgba(120,84,30,.25); }
+.tg { background: var(--surface) !important; border: 1px solid var(--line) !important; color: var(--ink) !important; box-shadow: 0 1px 2px rgba(90,60,30,.15); }
+.tg:hover { background: var(--surface2) !important; }
+.mode-badge { background: color-mix(in srgb, var(--wine) 90%, #000) !important; color: #fff6e4 !important; }
+
+/* ---------- কার্ড/বক্স: কাগজের পাতা, হাতে কাটা কোণ ---------- */
+.course, .co-card, .co-done, .dc, .lvl-head, .pack, .notice, .wl-card,
+.tile, .ltile, .story, .form, .done, .stat, .rv-row, .daily-card,
+.story-recall, .story-prev, .story-next, .opt, .mi, .gen, .lb-mini, .boss-arena {
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(var(--spot-c), calc(var(--sa) * .16)), transparent 65%),
+    linear-gradient(var(--tint), var(--tint)) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-radius: var(--hand) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), var(--gshadow) !important;
+}
+.pack, .tile, .opt, .mi, .stat, .rv-row, .dc, .ltile { border-radius: var(--hand2) !important; }
+.pack:nth-child(3n+2), .tile:nth-child(even), .dc:nth-child(even) { border-radius: 18px 14px 19px 13px / 13px 19px 14px 18px !important; }
+.course, .co-card, .wl-card, .lvl-head { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent), inset 0 0 0 5px var(--surface), inset 0 0 0 6px color-mix(in srgb, var(--gold) 38%, transparent), var(--gshadow) !important; }
+@media (hover: hover) {
+  .course:hover, .dc:hover, .pack:not(.locked):hover, .tile:not(.lock):hover, .ltile:not(.locked):hover,
+  .co-card:hover, .rv-row:hover, .opt:hover, .mi:hover, .daily-card:hover, .stat.click:hover, .lvl-head:hover {
+    transform: translateY(-4px) rotate(-.25deg) !important;
+  }
+  .pack:not(.locked):hover, .course:hover, .tile:not(.lock):hover, .dc:hover { transform: translateY(-5px) rotate(-.3deg) !important; }
+}
+.pack, .tile, .ltile, .dc, .course { --tint: var(--glass); }
+/* রঙের ছোঁয়া — ওয়াটারকালার ওয়াশ */
+.tile.p0 { --tint: color-mix(in srgb, #c9777f 26%, var(--glass)); }
+.tile.p1 { --tint: color-mix(in srgb, #5d9a9a 24%, var(--glass)); }
+.tile.p2 { --tint: color-mix(in srgb, #d8a94e 28%, var(--glass)); }
+.tile.p3 { --tint: color-mix(in srgb, #a58bb5 24%, var(--glass)); }
+.tile.p4 { --tint: color-mix(in srgb, #7fa882 26%, var(--glass)); }
+.tile.p5 { --tint: color-mix(in srgb, #7c9cc4 24%, var(--glass)); }
+.dc.learned { --tint: color-mix(in srgb, var(--gold) 20%, var(--glass)); }
+.dc.today { --tint: color-mix(in srgb, var(--em) 15%, var(--glass)); }
+.dc.check { --tint: color-mix(in srgb, #7c9cc4 20%, var(--glass)); }
+.dc.wrong { --tint: color-mix(in srgb, var(--wine) 12%, var(--glass)); }
+.lvl-head { --tint: color-mix(in srgb, #7fa882 22%, var(--glass)); }
+.lvl-head.lvl2 { --tint: color-mix(in srgb, #d8a94e 26%, var(--glass)); }
+.lvl-head.lvl3 { --tint: color-mix(in srgb, #c9777f 22%, var(--glass)); }
+.lvl-head.lvl4 { --tint: color-mix(in srgb, #a58bb5 22%, var(--glass)); }
+.lvl-head.lvl5 { --tint: color-mix(in srgb, #7c9cc4 22%, var(--glass)); }
+.lvl4, .lvl5 { background: transparent; }
+.notice { --tint: color-mix(in srgb, var(--gold) 14%, var(--glass)); border-left: 0 !important; }
+.notice.ok { --tint: color-mix(in srgb, var(--em) 14%, var(--glass)); }
+.daily-card { --tint: color-mix(in srgb, var(--gold) 22%, var(--glass)); }
+.pack.now { --tint: color-mix(in srgb, var(--gold) 24%, var(--glass)); animation: none !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 70%, transparent), var(--gshadow) !important; }
+.pack.locked { --tint: color-mix(in srgb, var(--surface2) 80%, var(--glass)); filter: saturate(.7); }
+.opt.ok, .mi.ok { --tint: color-mix(in srgb, var(--em) 28%, var(--glass)); }
+.opt.bad, .mi.bad { --tint: color-mix(in srgb, var(--wine) 24%, var(--glass)); }
+.mi.sel { --tint: color-mix(in srgb, var(--gold) 30%, var(--glass)); }
+.story-prev { --tint: color-mix(in srgb, var(--gold) 14%, var(--glass2)); }
+.story-next { --tint: color-mix(in srgb, var(--em) 12%, var(--glass2)); }
+.story-recall { --tint: color-mix(in srgb, #a58bb5 14%, var(--glass2)); }
+.gen { --tint: color-mix(in srgb, var(--gold) 14%, var(--glass)); }
+.story { line-height: 1.9; }
+.story p:first-of-type::first-letter { font-family: var(--display); font-weight: 700; font-size: 2.6em; float: left; line-height: .9; padding: 4px 8px 0 0; color: var(--wine); }
+
+/* ভেতরের ছোট অংশ */
+.c-name, .c-ic, .co-feat li, .co-ic, .lvl-count, .wl-tabs, .wl-demo, .dc-btn, .pk-btn.rev,
+.wl-demobox, .story-recall details, .c-prog .bar, .pack .bar, .dc .bar {
+  background: var(--glass-in) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.c-ic, .co-ic { background: color-mix(in srgb, var(--gold) 18%, var(--surface)) !important; }
+.wl-demobox { background: color-mix(in srgb, var(--gold) 20%, var(--surface)) !important; }
+.pack .bar i, .dc .bar i, .c-prog .bar i, .bar.big i, .bar.progress i { background: linear-gradient(90deg, var(--wine), var(--gold)) !important; }
+.pack .bar, .dc .bar, .bar.big, .bar.progress { background: color-mix(in srgb, var(--ink) 10%, transparent) !important; }
+.lvl-count { font-family: var(--display); }
+
+/* ---------- বোতাম: কালির ছাপের মতো ---------- */
+.pk-btn.go, .btn.p, .wl-go, .c-btn:not(.buy):not(.go):not(.off), .gen-chip.on, .lb-tab.on {
+  background: linear-gradient(180deg, #a3394a, #8a2a38) !important; color: #fff6e4 !important; border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.18), 0 6px 14px -6px rgba(110,30,45,.6) !important;
+  border-radius: 12px 15px 12px 14px / 14px 12px 15px 12px !important; font-family: var(--serif) !important; letter-spacing: .01em;
+}
+.c-btn.buy, .co-pay {
+  background: linear-gradient(180deg, #c19a52, #9d7634) !important; color: #fffaf0 !important; border: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -2px 0 rgba(0,0,0,.15), 0 8px 18px -8px rgba(120,84,30,.7) !important;
+  border-radius: 13px 16px 13px 15px / 15px 13px 16px 13px !important;
+}
+.c-btn.go, .btn.g { background: linear-gradient(180deg, #2b7479, #1f5e63) !important; color: #f4fbf8 !important; border: 0 !important; }
+.btn:not(.p):not(.g):not(.r) {
+  background: var(--surface) !important; color: var(--ink) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent), 0 3px 8px -4px rgba(90,60,30,.4) !important;
+  border-radius: 12px 14px 12px 13px / 13px 12px 14px 12px; font-family: var(--serif);
+}
+.btn.gold { background: linear-gradient(180deg, #e3c887, #cfa75a) !important; color: #3a2a10 !important; }
+.btn.r { background: color-mix(in srgb, var(--wine) 12%, var(--surface)) !important; color: var(--wine) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wine) 30%, transparent); }
+.btn:hover, .c-btn:hover, .pk-btn:hover, .dc-btn:hover { transform: translateY(-2px) !important; }
+.c-btn.off, .pk-btn.rev { color: var(--muted) !important; }
+.vbl { background: color-mix(in srgb, var(--wine) 8%, var(--surface)) !important; color: var(--wine) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wine) 26%, transparent) !important; }
+.vbl.vidbtn:not(.off) { background: linear-gradient(180deg, #a3394a, #8a2a38) !important; color: #fff6e4 !important; box-shadow: 0 5px 12px -6px rgba(110,30,45,.7) !important; }
+html[data-theme="dark"] .vbl { background: rgba(255, 240, 215, .08) !important; color: var(--ink) !important; }
+html[data-theme="dark"] .btn.r { color: #f4b6bf !important; }
+
+/* ইনপুট: লেখার লাইনের মতো */
+.wl-card input, .co-coupon input, .form input, .form select, .form textarea,
+html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea,
+input[type="text"], input[type="email"], input[type="password"], textarea {
+  background: color-mix(in srgb, var(--surface) 88%, transparent) !important; color: var(--ink) !important; border: 0 !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--gold) 45%, transparent) !important;
+  border-radius: 10px 12px 10px 11px !important; font-family: var(--serif);
+}
+.wl-card input:focus, .co-coupon input:focus, .form input:focus, .form textarea:focus, .form select:focus, input:focus, textarea:focus {
+  background: var(--surface) !important; outline: none;
+  box-shadow: inset 0 0 0 1px var(--wine), 0 0 0 3px color-mix(in srgb, var(--gold) 38%, transparent) !important;
+}
+.wl-tabs button.on { background: var(--surface) !important; color: var(--wine) !important; box-shadow: 0 1px 3px rgba(90,60,30,.25); }
+
+/* ---------- ফ্ল্যাশকার্ড: দুই পাশই বইয়ের পাতা — সামনে ছবি, পেছনে মানে ---------- */
+.wl-hero {
+  background:
+    url("../img/paper/st_gold1.webp") no-repeat 108% -12% / 56%,
+    url("../img/paper/st_rose0.webp") no-repeat -14% 112% / 50%,
+    radial-gradient(120% 90% at 50% 0%, #2e7076, #1d5358 55%, #153f44) !important;
+  background-blend-mode: soft-light, soft-light, normal;
+  color: #fff6e4;
+  border-radius: 22px 28px 20px 30px / 28px 20px 30px 22px !important;
+  box-shadow: inset 0 0 0 7px #1b4a4f, inset 0 0 0 8px rgba(224, 188, 112, .75), 0 24px 44px -18px rgba(40, 24, 10, .6) !important;
+}
+.face.front {
+  background:
+    url("../img/paper/st_gold1.webp") no-repeat 132% -26% / 44%,
+    url("../img/paper/st_rose0.webp") no-repeat -26% 126% / 38%,
+    #FFFCF4 !important;
+  color: #2a2420 !important;
+  border-radius: 22px 28px 20px 30px / 28px 20px 30px 22px !important;
+  box-shadow: inset 0 0 0 1px rgba(42, 36, 32, .18), inset 0 0 0 7px #FFFCF4, inset 0 0 0 8px rgba(169, 128, 61, .5), 0 24px 44px -18px rgba(70, 44, 20, .5) !important;
+}
+.face.front .w { color: #2a2420 !important; font-size: clamp(42px, 6vw, 60px); text-shadow: none; }
+.face.front .pos { color: var(--wine) !important; font-style: italic; font-size: 17px; }
+.face.front .kwh { color: var(--teal) !important; }
+.face.front .hint { color: #7a6a5c !important; }
+.face.front .carry { background: color-mix(in srgb, var(--gold) 22%, #fff); color: #4a3510; border-radius: 999px; }
+.face.front .vb { background: color-mix(in srgb, var(--wine) 7%, #fff) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wine) 32%, transparent) !important; color: var(--wine) !important; font-family: var(--serif); }
+html[data-theme="dark"] .face.front {
+  background: url("../img/paper/st_gold1.webp") no-repeat 112% -10% / 52%, #2a2119 !important;
+  background-blend-mode: soft-light, normal; color: #f1e7d3 !important;
+  box-shadow: inset 0 0 0 7px #2a2119, inset 0 0 0 8px rgba(216,179,106,.45), 0 24px 44px -18px rgba(0,0,0,.8) !important;
+}
+html[data-theme="dark"] .face.front .w { color: #f6ecd8 !important; }
+html[data-theme="dark"] .face.front .pos { color: #f0a0aa !important; }
+html[data-theme="dark"] .face.front .vb { background: rgba(255,240,215,.08) !important; color: #f1e7d3 !important; }
+/* ইলাস্ট্রেশন: কিনারা তুলির দাগে মিলিয়ে যায়, বাক্স বা ছায়া নেই */
+.fimg { width: min(300px, 66vw) !important; margin: 0 auto 6px !important; }
+.fimg img, .bimg { border-radius: 0 !important; box-shadow: none !important; object-fit: contain !important; background: none !important; }
+picture.wpic { background: none !important; border-radius: 0 !important; }
+.bimg { max-width: 340px !important; margin: 8px auto 0 !important; }
+.face.back {
+  background:
+    url("../img/paper/st_sky0.webp") no-repeat 132% -24% / 40%,
+    url("../img/paper/st_peach1.webp") no-repeat -24% 124% / 36%,
+    #FFFCF4 !important;
+  color: #2a2420;
+  border-radius: 22px 28px 20px 30px / 28px 20px 30px 22px !important;
+  box-shadow: inset 0 0 0 1px rgba(42, 36, 32, .18), inset 0 0 0 7px #FFFCF4, inset 0 0 0 8px rgba(169, 128, 61, .45), 0 24px 44px -18px rgba(70, 44, 20, .5) !important;
+  --b-ink: #2a2420; --b-ink2: #4a403a; --b-mute: #7a6a5c; --b-rose: #8e2c3a; --b-box: #F4ECD9; --b-em: #1f5e63;
+}
+html[data-theme="dark"] .face.back {
+  background:
+    url("../img/paper/st_sky0.webp") no-repeat 112% -8% / 44%,
+    #2a2119 !important;
+  background-blend-mode: soft-light, normal;
+  color: #f1e7d3;
+  --b-ink: #f1e7d3; --b-ink2: #d8cab0; --b-mute: #ab9a80; --b-rose: #e8929d; --b-box: rgba(255,240,215,.07); --b-em: #7cc4b9;
+  box-shadow: inset 0 0 0 7px #2a2119, inset 0 0 0 8px rgba(216, 179, 106, .45), 0 24px 44px -18px rgba(0,0,0,.8) !important;
+}
+.face.back .ml { border-radius: 12px 14px 12px 13px !important; box-shadow: inset 3px 0 0 var(--gold); }
+
+/* ---------- স্বাগতম ---------- */
+.wl-hero h1 { color: #fffaf0 !important; }
+.wl-hero h1 span { color: #f1d9a0; }
+.wl-hero p, .wl-hero li { color: #f4ead2; }
+.wl-feat li { background: rgba(255, 246, 228, .1) !important; box-shadow: inset 0 0 0 1px rgba(241, 217, 160, .25) !important; border-radius: 12px 14px 12px 13px !important; }
+.wl-feat li b { color: #f1d9a0 !important; }
+
+/* ---------- ভিডিও ঘর ---------- */
+.vslot { border-radius: var(--hand) !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent), var(--gshadow) !important; }
+.vslot.empty { background: color-mix(in srgb, var(--surface2) 80%, transparent) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- গেম ও লিডারবোর্ড (বেগুনি → ওয়াইন/সোনালি) ---------- */
+.g-ic, .boss-ava { filter: drop-shadow(0 6px 10px rgba(90, 40, 20, .35)); }
+.g-score { background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 28%, transparent), color-mix(in srgb, var(--wine) 14%, transparent)); border-radius: 16px 18px 15px 19px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent); }
+.fb-blank { border-color: color-mix(in srgb, var(--wine) 55%, transparent); font-family: var(--serif); }
+.fb-blank.cur { border-color: var(--wine); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 30%, transparent); }
+.fb-blank.ok { background: color-mix(in srgb, var(--em) 24%, transparent); }
+.fb-bank { background: color-mix(in srgb, var(--surface) 96%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent), 0 14px 30px -12px rgba(90,60,30,.5); border-radius: 18px 20px 17px 21px; }
+.fb-chip { background: linear-gradient(180deg, #a3394a, #8a2a38); box-shadow: 0 5px 12px -5px rgba(110,30,45,.6); font-family: var(--serif); }
+.sp-say { background: linear-gradient(145deg, #a3394a, #7e2432); box-shadow: 0 10px 22px -8px rgba(110,30,45,.6); }
+.sp-boxes i { background: color-mix(in srgb, var(--surface) 90%, transparent); border-bottom-color: color-mix(in srgb, var(--gold) 70%, transparent); font-family: var(--display); }
+.sp-boxes i.on { border-color: var(--wine); }
+.sp-boxes i.hint { color: var(--wine); }
+.sp-in, .du-names input, .lb-me input { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 55%, transparent) !important; }
+.st-time { background: conic-gradient(from 0deg, var(--wine), var(--gold), var(--wine)); box-shadow: 0 8px 18px -6px rgba(110,30,45,.5); font-family: var(--display); }
+.boss-arena { --tint: color-mix(in srgb, var(--wine) 12%, var(--glass)); }
+.boss-hp i { background: linear-gradient(90deg, var(--wine), #d28a4b); }
+.du-p0 { --tint: color-mix(in srgb, var(--em) 16%, var(--glass)); }
+.du-p1 { --tint: color-mix(in srgb, var(--wine) 14%, var(--glass)); }
+.lb-tab { background: color-mix(in srgb, var(--ink) 7%, transparent); font-family: var(--serif); }
+table.lb tr.me { background: color-mix(in srgb, var(--gold) 24%, transparent); }
+.lb-mini-row > div { background: color-mix(in srgb, var(--gold) 16%, transparent); border-radius: 12px 14px 12px 13px; }
+.lb-more, .gen-kick, .gen-meta span { color: var(--wine); }
+.gen-kick { background: color-mix(in srgb, var(--wine) 10%, transparent); }
+.gen-dots i { background: var(--wine); }
+.gen-chip { background: var(--glass-in); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); font-family: var(--serif); }
+
+/* কাগজের লেখা শিরোনাম-সাজ: সংখ্যা ও কীওয়ার্ড */
+.ltile .n, .ltile .t, .pack .pk-n, .lvl-head h2, .c-price b, .co-row.total b, .stat b { font-family: var(--display) !important; }
+.stat b { font-size: 1.5em; }
+code { background: color-mix(in srgb, var(--gold) 16%, var(--surface)); color: var(--ink); font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+/* স্ক্রলবার ও সিলেকশন */
+::selection { background: color-mix(in srgb, var(--gold) 45%, transparent); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--wine) !important; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  header .logo { font-size: 22px; }
+  .face.front, .face.back { box-shadow-spread: 0; }
+  body::before { opacity: .6; }
+}
+
+/* ---------- লেসন কার্ডে বইয়ের ছবি ---------- */
+.pack { position: relative; overflow: visible; }
+.pk-art { position: absolute; right: 4px; top: 2px; width: 92px; height: 92px; object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(90, 60, 30, .25)); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.pack:hover .pk-art { transform: rotate(-3deg) scale(1.06); }
+.pack.locked .pk-art { filter: grayscale(1) opacity(.45); }
+.pack.has-art .pk-title { padding-right: 78px; min-height: 3.4em; }
+.pack.has-art .pk-top { padding-right: 0; }
+.pack.has-art .pk-mid { margin-top: 2px; }
+
+/* মোবাইলে হেডার ছোট ও পরিষ্কার: ওপরে লোগো + পয়েন্ট + টগল, নিচে উচ্চারণ + স্ক্রলযোগ্য মেনু */
+@media (max-width: 700px) {
+  header { padding: 8px 14px !important; gap: 6px 8px !important; flex-wrap: wrap; }
+  header .logo { order: 1; }
+  header .sp { order: 2; }
+  header .pts { order: 3; padding: 4px 10px; }
+  header .tgl { order: 4; }
+  header .acc { order: 5; flex: none; }
+  header nav { order: 6; flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  header nav::-webkit-scrollbar { display: none; }
+  header nav a { white-space: nowrap; padding: 5px 9px; }
+  .mode-badge { display: none !important; }
+  .tg { min-width: 38px; height: 32px; }
+}
+
+/* টেবিল: কাগজের পাতা */
+table { background: color-mix(in srgb, var(--surface) 92%, transparent) !important; color: var(--ink) !important; border-collapse: separate; border-spacing: 0; border-radius: 14px 16px 13px 15px; overflow: hidden; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), var(--gshadow); }
+table td, table th { border-color: color-mix(in srgb, var(--ink) 10%, transparent) !important; background: none !important; }
+table th { font-family: var(--display); color: var(--wine); }

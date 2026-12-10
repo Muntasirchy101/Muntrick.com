@@ -23,7 +23,7 @@ import { coursesPage } from './pages/courses.js';
 import { lessonPage } from './pages/lesson.js';
 import { startFlashcards } from './pages/flashcards.js';
 import { startQuiz, stopTimer, carryOverWords } from './pages/quiz.js';
-import { fillPage, spellPage, stormPage, bossPage, duelPage, boardPage, stopGameTimer } from './pages/games.js';
+import { bossPage, duelPage, boardPage, stopGameTimer } from './pages/games.js';
 import { storyPage } from './pages/story.js';
 import { reviewPage, reviewWords } from './pages/review.js';
 import { adminPage } from './pages/admin.js';
@@ -37,19 +37,21 @@ import { translateDom, watchDom } from './core/i18n.js';
 import { isEnrolled } from './core/enroll.js';
 import { initFx, initSmoothScroll } from './core/fx.js';
 import { checkoutPage } from './pages/checkout.js';
+import { arcadeHub, arcadeGame, lessonGame } from './pages/arcade.js';
 import { registerActions } from './core/actions.js';
 
 /* ---------- Header (menu changes with mode / login) ---------- */
 function renderHeader() {
   const inside = Boolean(auth.user) || !CONFIG.REQUIRE_LOGIN;
   const nav = inside ? [
-    ['courses', tr('কোর্স', 'Courses')], ['home', tr('লেসন', 'Lessons')], ['daily', tr('📅 আজকের রুটিন', '📅 Today')],
-    ['review', tr('রিভিশন', 'Revision')], ['intro', tr('পদ্ধতি', 'Method')],
-    isPreview() && ['feedback', tr('💬 মতামত দিন', '💬 Feedback')],
-    isOwner() && ['admin', tr('এডমিন', 'Admin')],
-    auth.user ? ['account', '👤 ' + (userName().split(' ')[0] || tr('অ্যাকাউন্ট', 'Account'))] : ['welcome', tr('সাইন ইন', 'Sign in')]
-  ].filter(Boolean) : [['intro', tr('পদ্ধতি', 'Method')], ['welcome', tr('সাইন ইন / সাইন আপ', 'Sign in / Sign up')]];
-  $('#nav').innerHTML = nav.map(([r, t]) => `<a href="#${r}" data-route="${r}">${t}</a>`).join('');
+    ['courses', '🎓', tr('কোর্স', 'Courses')], ['home', '📚', tr('লেসন', 'Lessons')], ['daily', '📅', tr('আজকের রুটিন', 'Today')],
+    ['review', '🔁', tr('রিভিশন', 'Revision')], ['games', '🎮', tr('গেম', 'Games')], ['intro', '💡', tr('পদ্ধতি', 'Method')],
+    isPreview() && ['feedback', '💬', tr('মতামত দিন', 'Feedback')],
+    isOwner() && ['admin', '👑', tr('এডমিন', 'Admin')],
+    auth.user ? ['account', '👤', (userName().split(' ')[0] || tr('অ্যাকাউন্ট', 'Account'))] : ['welcome', '🔑', tr('সাইন ইন', 'Sign in')]
+  ].filter(Boolean) : [['intro', '💡', tr('পদ্ধতি', 'Method')], ['welcome', '🔑', tr('সাইন ইন / সাইন আপ', 'Sign in / Sign up')]];
+  // আইকন + লেখা: ডেস্কটপে পাশাপাশি, মোবাইলে নিচের ট্যাব-বারে ওপর-নিচে
+  $('#nav').innerHTML = nav.map(([r, ic, t]) => `<a href="#${r}" data-route="${r}"><i class="nv-ic" aria-hidden="true">${ic}</i><span class="nv-t">${t}</span></a>`).join('');
   const logo = document.querySelector('header .logo');
   if (logo) logo.setAttribute('href', inside ? '#courses' : '#welcome');
   const badge = $('#mode-badge');
@@ -65,7 +67,7 @@ function renderHeader() {
 /** লগইন ছাড়া যে পাতাগুলো খোলা যায় */
 const PUBLIC = /^(welcome|intro|owner-.+|student-mode|payment-success|payment-failed)?$/;
 /** কোর্সের ভেতরের পাতা — কোর্স কেনা না থাকলে চেকআউটে পাঠায় */
-const IN_COURSE = /^(home|lesson-.+|daily.*|review.*|checkup)$/;
+const IN_COURSE = /^(home|lesson-.+|daily.*|review.*|checkup|games.*)$/;
 
 registerActions({
   'ui.lang': () => { setLang(isEn() ? 'bn' : 'en'); renderHeader(); route(); },
@@ -84,9 +86,8 @@ function lessonRoute(nStr, step) {
   switch (step) {
     case 'flash': return startFlashcards([...carryOverWords(n), ...l.words], { back: 'lesson-' + n, title: 'Flash Cards · Lesson ' + n, lessonNo: n });
     case 'story': return storyPage(n);
-    case 'fill': return fillPage(n);
-    case 'spell': return spellPage(n);
-    case 'storm': return stormPage(n);
+    // ধাপ ৩–৫: নতুন লেভেল-আপ গেম (বেলুন, ব্রিজ, বোমা) — পুরনো fill/spell/storm গেম আর দেখানো হয় না
+    case 'fill': case 'spell': case 'storm': return lessonGame(n, step);
     case 'boss': case 'exam': return bossPage(n);
     case 'duel': return duelPage(n);
     case 'board': return boardPage(n);
@@ -106,6 +107,8 @@ function registerRoutes() {
     startQuiz({ mode: 'review', list: shuffle(list).slice(0, 20) });
   });
   addRoute(/^review$/, reviewPage);
+  addRoute(/^games$/, arcadeHub);
+  addRoute(/^games-(levelup|brain)$/, arcadeGame);
   addRoute(/^daily$/, dailyPage);
   addRoute(/^daily-(\d+)(?:-(quiz))?$/, (n, step) => dailyReview(Number(n), step));
   addRoute(/^review-cards$/, () => startFlashcards(reviewWords(), { back: 'review', title: 'রিভিশন ফ্লাশকার্ড' }));

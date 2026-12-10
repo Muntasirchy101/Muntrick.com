@@ -15,7 +15,8 @@ export function render(html) {
 
 /** Highlight the current menu item. */
 export function setActiveNav(route) {
-  $$('header nav a').forEach(a => a.classList.toggle('on', route.startsWith(a.dataset.route)));
+  const r0 = /^lesson-/.test(route) ? 'home' : route;
+  $$('header nav a').forEach(a => a.classList.toggle('on', r0.startsWith(a.dataset.route)));
 }
 
 /* ---------- Points ---------- */

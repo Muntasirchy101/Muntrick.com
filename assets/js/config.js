@@ -20,9 +20,11 @@ export const CONFIG = {
   DATA_URL: 'data/data.json',
 
   /* ---------- শেখার নিয়ম (Learning rules) ---------- */
-  // ✨ নতুন গল্প — আসল সাইটে AI গল্পের সার্ভার (supabase/functions/story)। খালি = অফলাইন গল্প।
+  // ✨ "নতুন গল্প" — আসল সাইটে AI গল্পের জন্য আপনার সার্ভারের ঠিকানা
+  // (Supabase Edge Function: supabase/functions/story/index.ts)। খালি রাখলে
+  // অফলাইন গল্প-যন্ত্র চলে। API key কখনো এখানে নয় — সার্ভারে রাখুন।
   STORY_API: '',
-  STORIES_VERSION: 1,   // data/stories/ নতুন করে বানালে ১ বাড়ান
+  STORIES_VERSION: 1,   // data/stories/ নতুন করে বানালে ১ বাড়ান (ব্রাউজার নতুন ফাইল নেবে)
   PASS_MARK: 0.6,                 // পরীক্ষায় পাস নম্বর (৬০%) — এটা পেলে পরের লেসন খোলে
   REQUIRE_LOGIN: true,            // true: সাইন ইন/সাইন আপ ছাড়া কোর্সে ঢোকা যাবে না
   /* ডেমো অ্যাকাউন্ট — সাইন ইন পাতায় দেখায়, এক ক্লিকে ঢোকা যায়।
@@ -36,6 +38,9 @@ export const CONFIG = {
   DEMO_ACCOUNT: { email: 'demo@muntrick.com', password: 'demo1234', name: 'Demo Learner' },
   EXAM_MINUTE_OPTIONS: [3, 5, 8, 10],
   DEFAULT_EXAM_MINUTES: 5,
+  // বস ব্যাটল (লেসনের ফাইনাল টেস্ট): প্রতি প্রশ্নের সময় (সেকেন্ড)
+  //   mid = রাউন্ড ১ · ইন্টারমিডিয়েট (অপশন থেকে বাছাই), adv = রাউন্ড ২ · অ্যাডভান্সড (নিজে টাইপ)
+  EXAM_SECS: { mid: 10, adv: 16 },
   CARRY_OVER_MAX: 5,              // আগের লেসনের সর্বোচ্চ কতটি ভুল শব্দ পরের লেসনে আসবে
   MATCH_CARRY_MAX: 3,             // ম্যাচিং গেমে কতটি ভুল শব্দ যোগ হবে
   RECALL_PER_LESSON: 4,           // প্রতিটি লেসনে আগের লেসনগুলো থেকে কতটি "ঝালাই" শব্দ আবার আসবে
