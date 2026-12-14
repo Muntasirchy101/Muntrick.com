@@ -162,11 +162,17 @@ export function srsDone(n) {
   if (!r || r.log.includes(t)) return false;
   r.log.push(t);
   r.stage++;
+  // আজ কোন কোন লেসনের রিভিশন হলো (দিনের রিভিশন-কোটা আর নতুন লেসনের তালা এখান থেকে)
+  if (!state.revDay || state.revDay.day !== t) state.revDay = { day: t, done: [] };
+  if (!state.revDay.done.includes(n)) state.revDay.done.push(Number(n));
   const D = CONFIG.REVIEW_DAYS;
   r.next = r.stage < D.length ? addDays(t, D[r.stage] - D[r.stage - 1]) : '9999-12-31';
   markDayActive();
   return true;
 }
+
+/** আজ যে লেসনগুলোর রিভিশন শেষ হয়েছে */
+export const reviewsDoneToday = () => (state.revDay && state.revDay.day === todayStr()) ? state.revDay.done : [];
 
 /** আজ কিছু শেখা/রিভিশন হলে streak বাড়ে */
 export function markDayActive() {
