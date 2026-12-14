@@ -22,7 +22,7 @@ let cur = null;         // { n, words, i, hideBn }
 async function loadExamples() {
   if (EX) return EX;
   try {
-    const r = await fetch('data/examples.json?v=1');
+    const r = await fetch('data/examples.json?v=2');
     EX = r.ok ? await r.json() : {};
   } catch { EX = {}; }
   return EX;
@@ -57,6 +57,11 @@ function slide(w, k) {
           ${w.phrase ? `<div class="exs-ph">${esc(w.phrase)} — ${esc(w.phrase_bn || '')}</div>` : ''}
         </div>
       </div>
+      <button class="exs-open" data-action="exs.open" aria-expanded="false">
+        <span>📖 ${list.length ? tr(`${bnNum(items.length)}টি বাস্তব উদাহরণ দেখো`, `See ${items.length} real examples`) : tr('উদাহরণ দেখো', 'See example')}</span>
+        <em class="exs-close-t">${tr('বন্ধ করো', 'Close')}</em><i class="exs-chev">▾</i>
+      </button>
+      <div class="exs-fold"><div class="exs-fold-in">
       <ol class="exs-list">${items.map((e, j) => `
         <li class="exs-it" data-action="exs.reveal">
           <span class="exs-no">${bnNum(j + 1)}</span>
@@ -64,6 +69,7 @@ function slide(w, k) {
           <button class="exs-say sm" data-action="exs.say" data-t="${esc(e[0])}" aria-label="শুনুন">🔊</button>
         </li>`).join('')}</ol>
       ${list.length ? '' : `<p class="exs-soon">✍️ ${tr('এই শব্দের ১০টা উদাহরণ শিগগিরই আসছে।', '10 examples for this word are coming soon.')}</p>`}
+      </div></div>
     </div>
   </section>`;
 }
@@ -80,7 +86,7 @@ export async function examplesPage(n) {
       <button class="exs-tg" data-action="exs.toggle" id="exs-tg">${cur.hideBn ? '👁 বাংলা দেখাও' : '🙈 বাংলা লুকাও'}</button>
     </div>
     <h1 class="exs-h">🌍 ${tr('বাস্তব জীবনে শব্দ', 'Words in real life')}</h1>
-    <p class="exs-sub">${tr(`প্রতিটা শব্দ ১০টা বাস্তব উদাহরণে — সোয়াইপ করে পরের শব্দে যাও`, 'Each word in 10 real-life examples — swipe for the next word')}</p>
+    <p class="exs-sub">${tr(`প্রতিটা শব্দে ১০টা বাস্তব উদাহরণ — 📖 বাটনে চাপ দিয়ে খোলো, সোয়াইপ করে পরের শব্দে যাও`, 'Each word in 10 real-life examples — swipe for the next word')}</p>
     <div class="exs-dots" id="exs-dots">${l.words.map((w, k) => `<button data-action="exs.go" data-k="${k}" class="${k ? '' : 'on'}" aria-label="${esc(w.word)}"></button>`).join('')}</div>
     <div class="exs-track" id="exs-track">${l.words.map(slide).join('')}</div>
     <nav class="exs-nav">
@@ -142,6 +148,12 @@ registerActions({
     document.querySelectorAll('.exs-it.show').forEach(x => x.classList.remove('show'));
     const tg = document.getElementById('exs-tg');
     if (tg) tg.textContent = cur.hideBn ? '👁 বাংলা দেখাও' : '🙈 বাংলা লুকাও';
+  },
+  'exs.open': el => {
+    const card = el.closest('.exs-card');
+    const open = !card.classList.contains('open');
+    card.classList.toggle('open', open);
+    el.setAttribute('aria-expanded', String(open));
   },
   'exs.reveal': el => { if (cur.hideBn) el.classList.toggle('show'); },
 });

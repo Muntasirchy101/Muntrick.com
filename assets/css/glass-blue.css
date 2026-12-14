@@ -883,3 +883,21 @@ html[data-theme="dark"] .arc-gs i { background: rgba(255,255,255,.08); }
   .exs-card { padding: 14px; }
   .exs-tx .en { font-size: 15.5px; }
 }
+
+/* ---- examples: ১০টা উদাহরণ টগল করে খোলে ---- */
+.exs-head { margin-bottom: 12px; }
+.exs-open { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; cursor: pointer;
+  padding: 14px 16px; border-radius: 16px; font: 700 15.5px var(--font); color: #fff;
+  background: linear-gradient(135deg, var(--vio2), var(--navy2)); box-shadow: 0 10px 22px -14px #1b3e8c99; transition: transform .15s; }
+.exs-open:active { transform: scale(.98); }
+.exs-chev { font-style: normal; font-size: 18px; transition: transform .3s; }
+.exs-card.open .exs-chev { transform: rotate(180deg); }
+.exs-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.exs-fold-in { overflow: hidden; min-height: 0; }
+.exs-card.open .exs-fold { grid-template-rows: 1fr; }
+.exs-card.open .exs-fold-in { padding-top: 10px; }
+.exs-slide { align-self: flex-start; }
+.exs-close-t { display: none; margin-left: auto; font-style: normal; font-size: 13px; opacity: .85; }
+.exs-card.open .exs-close-t { display: inline; }
+.lm-ex-li { list-style: none; }
+.lm-ex-li .lm-ex { width: 100%; margin: 0 !important; }

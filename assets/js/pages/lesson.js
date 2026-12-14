@@ -58,12 +58,13 @@ export function lessonPage(n) {
   <h1 class="lm-h">${esc(l.title)}<small>Lesson ${n} · ${tr(bnNum(N) + 'টি শব্দ', N + ' words')}</small></h1>
   <div class="lm-prog"><div class="bar"><i style="width:${Math.round(doneCount / 6 * 100)}%"></i></div><span>${bnNum(doneCount)}/${bnNum(6)}</span></div>
   ${hasVid ? `<div class="lm-vid">${videoSlot(l.video, 'Lesson ' + n + ' — ' + l.title, 'big', l.video_lock, l.video_poster, l.video_file)}</div>` : ''}
-  <button class="lm-ex" data-action="nav.go" data-to="lesson-${n}-examples">
+  <ol class="lm-steps">${STEPS.slice(0, 2).map((s, i) => row(s, i)).join('')}
+  <li class="lm-ex-li"><button class="lm-ex" data-action="nav.go" data-to="lesson-${n}-examples">
     <span class="lm-ex-ic">🌍</span>
     <span class="lm-ex-t"><b>${tr('বাস্তব জীবনে শব্দগুলো দেখো', 'See the words in real life')}</b><small id="lm-ex-c">${tr(`প্রতিটা শব্দ ১০টা উদাহরণে · সোয়াইপ করে পড়ো`, 'Each word in 10 examples · swipe to read')}</small></span>
     <span class="lm-ex-go">→</span>
-  </button>
-  <ol class="lm-steps">${STEPS.map(row).join('')}</ol>
+  </button></li>
+  ${STEPS.slice(2).map((s, i) => row(s, i + 2)).join('')}</ol>
   ${carry ? `<p class="lm-note">🔁 ${tr(`আগের ${bnNum(carry)}টি শব্দও এই লেসনে ঝালাই হবে`, `${carry} earlier words will be revised here too`)}</p>` : ''}
   <div class="lm-extra">
     <button class="lm-link" data-action="${isStepOpen(n, 1) ? 'nav.go' : 'lesson.locked'}" data-to="lesson-${n}-duel">⚔️ ${tr('বন্ধুর সাথে ডুয়েল', 'Duel a friend')}</button>
