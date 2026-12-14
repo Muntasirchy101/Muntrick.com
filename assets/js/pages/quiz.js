@@ -96,6 +96,8 @@ function makeQuestion(w, type, pool) {
    রাউন্ড ২ · অ্যাডভান্সড: কোনো অপশন নেই — নিজে টাইপ করতে হবে, প্রতি প্রশ্ন EXAM_SECS.adv সেকেন্ড
    ========================================================== */
 const MID_TYPES = ['w2bn_h', 'def2w', 'sent_h', 'usage'];
+// দৈনিক রিভিশন কুইজ: কঠিন — কাছাকাছি অর্থের অপশন, সঠিক বাক্য চেনা আর নিজে টাইপ করা মিশিয়ে
+const REV_TYPES = ['usage', 't_bn2w', 'def2w', 't_fill', 'sent_h', 't_en2w', 'w2bn_h'];
 const ADV_TYPES = ['t_bn2w', 't_fill', 't_en2w'];
 const norm = s => String(s || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
 
@@ -188,6 +190,7 @@ export function startQuiz(o) {
   const pool = o.n ? lessonByNo(o.n).words : o.list;
   let questions;
   if (o.mode === 'sentence') questions = o.list.map(w => makeQuestion(w, 'sentence', pool));
+  else if (o.mode === 'review' && o.srsLesson) questions = shuffle(o.list).map((w, i) => makeExamQuestion(w, REV_TYPES[i % REV_TYPES.length], o.list));
   else if (o.mode === 'review') questions = shuffle(o.list).slice(0, CONFIG.REVIEW_QUIZ_SIZE)
     .map(w => makeQuestion(w, QUESTION_TYPES[Math.floor(Math.random() * 4)], allWords()));
   else if (o.mode === 'exam') {
@@ -198,6 +201,7 @@ export function startQuiz(o) {
   else questions = o.list.map((w, i) => makeQuestion(w, QUESTION_TYPES[i % 4], pool));
 
   quiz = { ...o, questions: o.mode === 'exam' ? questions : shuffle(questions), i: 0, score: 0, answered: false, wrongs: [], timeBonus: 0 };
+  quiz.timed = o.mode === 'exam' || (o.mode === 'review' && !!o.srsLesson);   // প্রতি প্রশ্নে টাইমার
   if (o.mode === 'exam') { quiz.breakAt = o.list.length; quiz.breakShown = false; }
   if (o.boss) {
     quiz.hearts = quiz.maxHearts = Math.floor(questions.length * (1 - CONFIG.PASS_MARK)) + 1;
@@ -222,7 +226,7 @@ function draw() {
         <div class="boss-hp"><i style="width:${(1 - quiz.score / N) * 100}%"></i></div>
         <div class="boss-hearts">${'❤️'.repeat(quiz.hearts)}${'🖤'.repeat(quiz.maxHearts - quiz.hearts)}</div></div>
     </div>` : `<h1 class="center">${title}</h1>`}
-  ${quiz.mode === 'exam' ? `<div class="ex-round ${q.adv ? 'adv' : 'mid'}">${q.adv ? tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced') : tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}<span class="qt">⏱ <b id="qt-text">${q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid}</b>s</span></div>
+  ${quiz.timed ? `<div class="ex-round ${q.adv ? 'adv' : 'mid'}">${quiz.mode === 'review' ? (q.adv ? tr('রিভিশন · অ্যাডভান্সড (টাইপ)', 'Review · Advanced (type)') : tr('রিভিশন · কঠিন', 'Review · Hard')) : q.adv ? tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced') : tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}<span class="qt">⏱ <b id="qt-text">${q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid}</b>s</span></div>
      <div class="tbar qtbar"><i id="qt-bar" style="width:100%"></i></div>` : ''}
   <div class="cnt">প্রশ্ন ${quiz.i + 1} / ${quiz.questions.length} · সঠিক ${quiz.score}</div>
   <div class="qcard">
@@ -234,7 +238,7 @@ function draw() {
       `<button class="opt ${o.isWord ? '' : 'bn'}${q.sent ? ' sent' : ''}" data-action="quiz.answer" data-i="${i}">${esc(o.text)}</button>`).join('')}</div>`}
     <div class="fb" id="feedback"></div>
   </div>`);
-  if (quiz.mode === 'exam') {
+  if (quiz.timed) {
     startQTimer();
     const inp = $('#ex-in');
     if (inp) { inp.focus(); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); answerTyped(); } }); }
@@ -275,7 +279,7 @@ function answerTyped(el, ev) {
 function settle(correct, el, { ev, given, timeout } = {}) {
   if (quiz.answered) return;
   quiz.answered = true;
-  if (quiz.mode === 'exam') stopTimer();
+  if (quiz.timed) stopTimer();
   const q = quiz.questions[quiz.i];
   const w = q.w;
   if (q.options) $$('.opt').forEach((b, j) => { b.disabled = true; if (q.options[j].correct) b.classList.add('ok'); });
@@ -287,7 +291,7 @@ function settle(correct, el, { ev, given, timeout } = {}) {
   const fb = $('#feedback');
   if (correct) {
     quiz.score++;
-    if (quiz.mode === 'exam' && quiz.qTotal) quiz.timeBonus += quiz.qLeft / quiz.qTotal;
+    if (quiz.timed && quiz.qTotal) quiz.timeBonus += quiz.qLeft / quiz.qTotal;
     const base = { exam: CONFIG.POINTS.EXAM, review: CONFIG.POINTS.REVIEW, sentence: CONFIG.POINTS.SENTENCE }[quiz.mode];
     addPoints(q.adv ? base * 2 : base, ev);
     if (quiz.mode === 'review' || w._carry) markRight(w.word);
@@ -307,7 +311,7 @@ function settle(correct, el, { ev, given, timeout } = {}) {
     setTimeout(() => { toast('💔 ' + tr('সব ❤️ শেষ — বস জিতে গেল!', 'Out of hearts — the boss won!')); quiz.i = quiz.questions.length; draw(); }, 1600);
     return;
   }
-  if (quiz.mode === 'exam') setTimeout(next, correct ? 800 : 2200);
+  if (quiz.timed) setTimeout(next, correct ? 800 : 2200);
   else fb.insertAdjacentHTML('beforeend', ' <button class="btn p" data-action="quiz.next">পরেরটি →</button>');
 }
 

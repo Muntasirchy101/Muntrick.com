@@ -7,7 +7,7 @@
    ========================================================== */
 import { CONFIG } from './config.js';
 import { $, toast, hash } from './core/utils.js';
-import { initStore, state } from './core/store.js';
+import { initStore, state, lessonProgress } from './core/store.js';
 import { loadContent, lessonByNo } from './core/data.js';
 import { initActions } from './core/actions.js';
 import { initRouter, addRoute, setFallback, setBeforeEach, route, go } from './core/router.js';
@@ -29,7 +29,7 @@ import { reviewPage, reviewWords } from './pages/review.js';
 import { adminPage } from './pages/admin.js';
 import { accountPage, buyPage, paymentResultPage } from './pages/account.js';
 import { feedbackPage } from './pages/feedback.js';
-import { dailyPage, dailyReview } from './pages/daily.js';
+import { dailyPage, dailyReview, reviewGate } from './pages/daily.js';
 import { shuffle } from './core/utils.js';
 import { initProtect } from './core/protect.js';
 import { tr, isEn, setLang, getTheme, setTheme } from './core/lang.js';
@@ -81,6 +81,8 @@ function lessonRoute(nStr, step) {
   if (!l) return go('home');
   if (needsPurchase(l.ch)) return go('buy');
   if (!isLessonOpen(n)) { toast(`🔒 আগের লেসনের পরীক্ষায় ${Math.round(CONFIG.PASS_MARK * 100)}% পেলে খুলবে`); return go('home'); }
+  // দৈনিক রিভিশন বাধ্যতামূলক: আজকের রিভিশন বাকি থাকলে নতুন (পাস না করা) লেসনে ঢোকা যাবে না
+  if (!lessonProgress(n).passed && reviewGate().length) { toast(`📅 আগে আজকের ${String(reviewGate().length).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d])}টি রিভিশন শেষ করুন — তারপর নতুন লেসন খুলবে`); return go('daily'); }
   if (step && !isStepOpen(n, STEP_INDEX[step])) { toast('🔒 আগের ধাপ শেষ করুন'); return go('lesson-' + n); }
 
   switch (step) {

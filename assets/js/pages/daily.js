@@ -7,9 +7,9 @@
    ========================================================== */
 import { esc, bnNum } from '../core/utils.js';
 import { render } from '../core/ui.js';
-import { state, dueReviews, upcomingReviews, todayStr, lessonProgress } from '../core/store.js';
+import { state, dueReviews, upcomingReviews, todayStr, lessonProgress, reviewsDoneToday } from '../core/store.js';
 import { content, lessonByNo } from '../core/data.js';
-import { isLessonOpen, needsPurchase } from '../core/access.js';
+import { isLessonOpen, needsPurchase, isOwner, isPreview } from '../core/access.js';
 import { CONFIG } from '../config.js';
 import { startFlashcards } from './flashcards.js';
 import { startQuiz } from './quiz.js';
@@ -22,18 +22,25 @@ const DAY_NAMES = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', '�
 export function todaysNewLesson() {
   return content.lessons.find(l => !lessonProgress(l.n).passed && isLessonOpen(l.n) && !needsPurchase(l.ch)) || null;
 }
-export const todaysReviews = () => dueReviews().slice(0, CONFIG.MAX_REVIEWS_PER_DAY);
+/** আজকের বাধ্যতামূলক রিভিশন: দিনে সর্বোচ্চ MAX_REVIEWS_PER_DAY টি; আজ যতগুলো হয়ে গেছে ততগুলো কম */
+export function todaysReviews() {
+  const done = reviewsDoneToday();
+  const left = Math.max(0, CONFIG.MAX_REVIEWS_PER_DAY - done.length);
+  return dueReviews().filter(r => !done.includes(r.n)).slice(0, left);
+}
+/** নতুন লেসনের তালা: আজকের রিভিশন বাকি থাকলে নতুন (পাস না করা) লেসনে ঢোকা যাবে না। মালিকের জন্য তালা নেই। */
+export const reviewGate = () => (isOwner() || isPreview() ? [] : todaysReviews());
 
 /** হোমপেজের ছোট কার্ড */
 export function dailyCard() {
-  const due = dueReviews();
+  const due = todaysReviews();
   const nl = todaysNewLesson();
   const st = state.daily?.streak || 0;
   const doneToday = state.daily?.last === todayStr();
   return `<div class="daily-card" data-action="nav.go" data-to="daily">
     <div class="dc-ic">📅</div>
     <div class="dc-b"><b>আজকের রুটিন</b>
-      <span>${nl ? `নতুন: Lesson ${bnNum(nl.n)}` : 'সব লেসন শেষ 🏆'} · রিভিশন: ${due.length ? bnNum(Math.min(due.length, CONFIG.MAX_REVIEWS_PER_DAY)) + 'টি লেসন' : 'আজ নেই ✅'}</span></div>
+      <span>${nl ? `নতুন: Lesson ${bnNum(nl.n)}` : 'সব লেসন শেষ 🏆'} · রিভিশন: ${due.length && !isOwner() ? '🔒 ' + bnNum(due.length) + 'টি বাকি (আগে করুন)' : due.length ? bnNum(due.length) + 'টি লেসন' : 'আজ শেষ ✅'}</span></div>
     <div class="dc-st">${st ? `🔥 ${bnNum(st)} দিন` : ''}${doneToday ? ' ✅' : ''}</div>
   </div>`;
 }
@@ -41,7 +48,9 @@ export function dailyCard() {
 export function dailyPage() {
   const t = todayStr();
   const due = todaysReviews();
-  const more = dueReviews().length - due.length;
+  const doneT = reviewsDoneToday();
+  const more = Math.max(0, dueReviews().filter(r => !doneT.includes(r.n)).length - due.length);
+  const locked = reviewGate().length > 0;
   const nl = todaysNewLesson();
   const st = state.daily?.streak || 0;
   const D = CONFIG.REVIEW_DAYS;
@@ -67,16 +76,16 @@ export function dailyPage() {
   <div class="stats">
     <div class="stat" style="background:#FFE3C2"><b>🔥 ${bnNum(st)}</b><span>দিন টানা শেখা</span></div>
     <div class="stat" style="background:#DFF3E3"><b>${bnNum(passedCount)}</b><span>লেসন রিভিশন সূচিতে</span></div>
-    <div class="stat" style="background:#E3DDF0"><b>${bnNum(dueReviews().length)}</b><span>আজ রিভিশন বাকি</span></div>
+    <div class="stat" style="background:#E3DDF0"><b>${bnNum(due.length)}</b><span>আজ রিভিশন বাকি</span></div>
   </div>
 
-  <h2>① আজকের রিভিশন (আগে এটা করুন)</h2>
-  ${due.length ? `<div class="rv-list">${reviewRows}</div>${more > 0 ? `<p class="small">আরও ${bnNum(more)}টি লেসন কাল আসবে — একদিনে বেশি চাপ নয়।</p>` : ''}`
-    : `<div class="notice ok">✅ আজ কোনো রিভিশন বাকি নেই। ${passedCount ? '' : 'প্রথম লেসনের পরীক্ষায় পাস করলে কাল থেকে রিভিশন শুরু হবে।'}</div>`}
+  <h2>① আজকের রিভিশন (বাধ্যতামূলক)</h2>
+  ${due.length ? `<div class="notice">🔒 আজকের রিভিশনগুলো শেষ না করা পর্যন্ত নতুন লেসন খুলবে না। প্রতিটা রিভিশনে আগে ফ্লাশকার্ড, তারপর কঠিন টাইমড কুইজ — ${bnNum(Math.round(CONFIG.REVIEW_PASS * 100))}% পেলে সম্পন্ন।</div><div class="rv-list">${reviewRows}</div>${more > 0 ? `<p class="small">আরও ${bnNum(more)}টি লেসন কাল আসবে — একদিনে বেশি চাপ নয়।</p>` : ''}`
+    : `<div class="notice ok">✅ ${doneT.length ? `আজকের ${bnNum(doneT.length)}টি রিভিশন শেষ — নতুন লেসন খোলা!` : 'আজ কোনো রিভিশন বাকি নেই।'} ${passedCount ? '' : 'প্রথম লেসনের পরীক্ষায় পাস করলে কাল থেকে রিভিশন শুরু হবে।'}</div>`}
 
   <h2>② আজকের নতুন লেসন</h2>
   ${nl ? `<div class="rv-row new"><div><b>Lesson ${bnNum(nl.n)}</b> · ${esc(nl.title)}<div class="small">${esc(nl.words.slice(0, 5).map(w => w.word).join(', '))} …</div></div>
-      <button class="btn g" data-action="nav.go" data-to="lesson-${nl.n}">শুরু করুন →</button></div>`
+      ${locked ? `<button class="btn" disabled>🔒 আগে রিভিশন</button>` : `<button class="btn g" data-action="nav.go" data-to="lesson-${nl.n}">শুরু করুন →</button>`}</div>`
     : '<div class="notice ok">🏆 সব লেসন শেষ! এখন শুধু রিভিশন চালিয়ে যান।</div>'}
 
   <h2>🗓 সামনের ৭ দিনের রিভিশন সূচি</h2>
@@ -99,7 +108,7 @@ export function dailyPage() {
 export function dailyReview(n, step) {
   const l = lessonByNo(n);
   if (!l) return go('daily');
-  if (step === 'quiz') return startQuiz({ mode: 'review', list: l.words, srsLesson: n });
+  if (step === 'quiz') return startQuiz({ mode: 'review', list: l.words, srsLesson: n });   // কঠিন, টাইমড (quiz.js)
   startFlashcards(l.words.map(w => ({ ...w, _n: l.n, _ch: l.ch })), {
     back: 'daily', title: `রিভিশন · Lesson ${n} · ${l.title}`,
     nextTo: `daily-${n}-quiz`, nextLabel: 'এবার ছোট কুইজ →'
