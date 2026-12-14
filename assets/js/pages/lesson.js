@@ -18,7 +18,7 @@ import { tr } from '../core/lang.js';
 import { registerActions } from '../core/actions.js';
 import { CONFIG } from '../config.js';
 
-export const LEVEL_ICON = { 1: '🌱', 2: '🌿', 3: '🌳', 4: '🎯', 5: '🏆' };
+export const LEVEL_ICON = { 1: '🌱', 2: '🌿', 3: '🌳', 4: '🎯', 5: '🏆', 6: '💼' };
 export const levelName = ch => (content.chapters[ch] || '').split('—')[0].trim() || 'লেভেল ' + ch;
 
 export function lessonPage(n) {

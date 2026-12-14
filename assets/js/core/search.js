@@ -111,7 +111,7 @@ function drawList(q) {
   box.hidden = false;
   box.innerHTML = results.length ? results.map((w, i) => `
     <button class="ss-item${i === active ? ' on' : ''}" role="option" data-action="ss.pick" data-w="${esc(w.word)}" data-i="${i}">
-      <span class="ss-thumb">${picture(w)}</span>
+      <span class="ss-thumb">${w.img ? picture(w) : `<i class="ss-emo">${esc(w.pic || '📘')}</i>`}</span>
       <span class="ss-tx"><b>${hl(w.word, q)}</b> <i>${esc(w.pos || '')}</i><small>${hl(w.bn, q)}</small></span>
       <span class="ss-les">Lesson ${bnNum(w._n)} ${status(w)}</span>
     </button>`).join('')
@@ -139,7 +139,7 @@ export function openWordCard(word) {
       <button class="ssm-x" data-action="ss.close" aria-label="বন্ধ">✕</button>
       <div class="ssm-card" data-action="ss.flip">
         <div class="ssm-face ssm-front">
-          <div class="ssm-pic">${picture(w)}</div>
+          <div class="ssm-pic">${w.img ? picture(w) : `<i class="ssm-emo">${esc(w.pic || '📘')}</i>`}</div>
           <h2>${esc(w.word)}</h2>
           <p class="ssm-pos">${esc(w.pos || '')}</p>
           <button class="ssm-say" data-action="ss.say" data-stop data-w="${esc(w.word)}">🔊 উচ্চারণ শুনুন</button>

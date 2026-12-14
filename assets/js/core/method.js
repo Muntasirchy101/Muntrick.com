@@ -43,7 +43,7 @@ const STEPS = () => [
   { ic: '🧠', t: tr('Memory Link', 'Memory Link'), s: tr('Keyword আর অর্থ জুড়ে একটা মজার দৃশ্য', 'A funny scene joining the keyword and the meaning') },
   { ic: '🖼️', t: tr('ছবি', 'Picture'), s: tr('প্রতিটি শব্দের নিজের ছবি — চোখে গেঁথে যায়', 'Every word has its own picture — it sticks in your eyes') },
   { ic: '🎬', t: tr('গল্প-ভিডিও', 'Story video'), s: tr('প্রতিটি শব্দের ছোট গল্প বলা ভিডিও', 'A short storytelling video for every word') },
-  { ic: '📖', t: tr('একটানা গল্প', 'One big story'), s: tr('লেসনের ১০টি শব্দ এক গল্পে — ৮০ পর্বের কাহিনি', 'All 10 words of a lesson in one story — an 80-episode saga') }
+  { ic: '📖', t: tr('একটানা গল্প', 'One big story'), s: tr('লেসনের ১০টি শব্দ এক গল্পে — ১০০ পর্বের কাহিনি', 'All 10 words of a lesson in one story — a 100-episode saga') }
 ];
 
 /** বড় সংস্করণ: ৫টি ধাপ + একটা আসল শব্দ দিয়ে উদাহরণ */
