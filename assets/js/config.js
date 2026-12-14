@@ -24,7 +24,7 @@ export const CONFIG = {
   // (Supabase Edge Function: supabase/functions/story/index.ts)। খালি রাখলে
   // অফলাইন গল্প-যন্ত্র চলে। API key কখনো এখানে নয় — সার্ভারে রাখুন।
   STORY_API: '',
-  STORIES_VERSION: 2,   // data/stories/ নতুন করে বানালে ১ বাড়ান (ব্রাউজার নতুন ফাইল নেবে)
+  STORIES_VERSION: 3,   // data/stories/ নতুন করে বানালে ১ বাড়ান (ব্রাউজার নতুন ফাইল নেবে)
   PASS_MARK: 0.6,                 // পরীক্ষায় পাস নম্বর (৬০%) — এটা পেলে পরের লেসন খোলে
   REQUIRE_LOGIN: true,            // true: সাইন ইন/সাইন আপ ছাড়া কোর্সে ঢোকা যাবে না
   /* ডেমো অ্যাকাউন্ট — সাইন ইন পাতায় দেখায়, এক ক্লিকে ঢোকা যায়।

@@ -16,7 +16,20 @@ const KEY = 'muntrick.genstories';
 const MAX_KEEP = 10;
 
 /* ---------- জমা রাখা ---------- */
-function loadAll() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } }
+function loadAll() {
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
+  // একবারই: পুরনো যান্ত্রিক "অনুশীলন গল্প" আর পুরনো ভান্ডারের গল্প মুছে ফেলা (লেসন ১–১০-এ নতুন বাস্তব গল্প এসেছে)
+  try {
+    if (localStorage.getItem(KEY + '.clean') !== '2') {
+      for (const n of Object.keys(o)) o[n] = (o[n] || []).filter(s => s.src !== 'offline' && !(Number(n) <= 10 && s.src === 'pool'));
+      localStorage.setItem(KEY, JSON.stringify(o));
+      for (let n = 1; n <= 10; n++) localStorage.removeItem('muntrick.seen.' + n);
+      localStorage.setItem(KEY + '.clean', '2');
+    }
+  } catch { /* ignore */ }
+  return o;
+}
 function saveAll(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* ignore */ } }
 export function savedStories(n) { return loadAll()[n] || []; }
 function keep(n, story) {
