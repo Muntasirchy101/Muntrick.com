@@ -901,3 +901,6 @@ html[data-theme="dark"] .arc-gs i { background: rgba(255,255,255,.08); }
 .exs-card.open .exs-close-t { display: inline; }
 .lm-ex-li { list-style: none; }
 .lm-ex-li .lm-ex { width: 100%; margin: 0 !important; }
+/* ---- বাংলা ফন্ট: লেখা = Noto Sans Bengali, বাটন/মেনু = Hind Siliguri ---- */
+body { font-optical-sizing: auto; font-variation-settings: "wdth" 100; }
+button, .btn, nav, .tab, .chip, .lm-row b, .exs-open, .exs-tg, .bk { font-family: Inter, "Hind Siliguri", "Noto Sans Bengali", sans-serif; }
