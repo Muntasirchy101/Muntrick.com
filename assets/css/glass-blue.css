@@ -899,3 +899,5 @@ html[data-theme="dark"] .arc-gs i { background: rgba(255,255,255,.08); }
 .exs-slide { align-self: flex-start; }
 .exs-close-t { display: none; margin-left: auto; font-style: normal; font-size: 13px; opacity: .85; }
 .exs-card.open .exs-close-t { display: inline; }
+.lm-ex-li { list-style: none; }
+.lm-ex-li .lm-ex { width: 100%; margin: 0 !important; }
