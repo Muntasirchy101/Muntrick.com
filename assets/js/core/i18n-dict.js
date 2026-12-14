@@ -46,7 +46,7 @@ export const DICT = {
   'ট্রিকে ট্রিকে ইংরেজি — মুখস্থ নয়, মাথায় গেঁথে যাবে।': 'English, trick by trick — no cramming, it simply sticks.',
   'শব্দটা শুনতে কেমন — চেনা শব্দে হুক': 'how the word sounds — hooked to a familiar word',
   'মজার একটা ছবি-বাক্য, ভুলবেন না': 'a fun picture-sentence you won’t forget',
-  '৮০ পর্বের একটানা কাহিনিতে প্রতিটি শব্দ': 'every word inside one 80-episode story',
+  '১০০ পর্বের একটানা কাহিনিতে প্রতিটি শব্দ': 'every word inside one 100-episode story',
   '১, ২, ৪, ৭… দিন পর পর নিজে থেকে ফিরে আসে': 'comes back by itself after 1, 2, 4, 7… days',
   '📖 গল্প': '📖 Story', '🔁 রিভিশন': '🔁 Revision', 'সাইন ইন': 'Sign in', 'সাইন আপ': 'Sign up',
   'আবার স্বাগতম!': 'Welcome back!', 'নতুন অ্যাকাউন্ট খুলুন': 'Create your account',

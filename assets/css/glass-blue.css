@@ -982,3 +982,10 @@ button, .btn, nav, .tab, .chip, .lm-row b, .exs-open, .exs-tg, .bk { font-family
   .ss-list { top: 64px; }
   .ss-les { font-size: 11px; }
 }
+
+/* লেভেল ৬ — প্রফেশনাল */
+.lvl6 { background: #E6EAF5; }
+html[data-theme="dark"] .lvl6 { background: var(--surface); }
+.lvl-head.lvl6 { --tint: color-mix(in srgb, #7C8FB8 16%, var(--glass)); }
+.ss-emo { display: grid; place-items: center; height: 100%; font-style: normal; font-size: 15px; letter-spacing: -2px; }
+.ssm-emo { display: grid; place-items: center; height: 100%; font-style: normal; font-size: 64px; letter-spacing: -6px; background: linear-gradient(160deg, #e3ecff, #f3f7ff); }
