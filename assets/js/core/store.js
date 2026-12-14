@@ -40,7 +40,7 @@ export let state = emptyState();
    • ডেটার গঠন বদলাতে হলে চাবি না বদলে SCHEMA বাড়িয়ে migrate()-এ রূপান্তর লিখুন।
    • প্রতিবার সেভে একটা ব্যাকআপ কপিও থাকে (.bak) — মূল কপি নষ্ট হলে সেখান থেকে ফেরে।
    ---------------------------------------------------------- */
-const SCHEMA = 1;
+const SCHEMA = 2;
 const LEGACY = mode => ['wordsmith.progress.v6.' + mode];   // আগের সংস্করণের চাবি
 let storageKey = 'muntrick.progress';
 let remoteSaver = null;           // set by auth.js when the user is logged in
@@ -52,7 +52,15 @@ let legacyBase = [];
 /** ভবিষ্যতের গঠন-পরিবর্তন এখানে (পুরনো ডেটা মুছে না ফেলে রূপান্তর) */
 function migrate(s) {
   s = { ...emptyState(), ...s };
-  // উদাহরণ: if ((s.schema || 0) < 2) { … }
+  // ২: পুরনো রিভিশন সূচি [১,২,৪,৭,১৫,৩০] → নতুন স্মার্ট সূচি [১,৩,৭,১৪,৩০,৬০,১২০]
+  if ((s.schema || 0) < 2 && s.srs) {
+    const MAP = [0, 1, 1, 2, 3, 4, 4];   // পুরনো ধাপ → নতুন ধাপ (শেষ হয়ে যাওয়াগুলোও ৬০/১২০ দিনের ঝালাইয়ে আসবে)
+    for (const r of Object.values(s.srs)) {
+      if (!r || typeof r.stage !== 'number') continue;
+      r.stage = MAP[Math.min(r.stage, 6)];
+      if (r.next === '9999-12-31') r.next = addDays(todayStr(), 30);
+    }
+  }
   s.schema = SCHEMA;
   return s;
 }
@@ -147,29 +155,74 @@ export function srsStart(n) {
   save();
 }
 
-/** আজ (বা আগে) যে লেসনগুলোর রিভিশন বাকি — পুরোনো আগে */
+/** একটা লেসনের বর্তমান বিরতি (দিন) */
+const gapOf = r => CONFIG.REVIEW_DAYS[Math.max(0, r.stage - 1)] || 1;
+
+/** আজ (বা আগে) যে লেসনগুলোর রিভিশন বাকি — যেটা ভুলে যাওয়ার সবচেয়ে কাছে সেটা আগে
+ *  (দেরি ÷ বিরতি বেশি = ঝুঁকি বেশি; সমান হলে নিচের ধাপ আগে) */
 export function dueReviews(day = todayStr()) {
   return Object.entries(state.srs || {})
     .filter(([, r]) => r.stage < CONFIG.REVIEW_DAYS.length && r.next <= day)
-    .sort((a, b) => a[1].next.localeCompare(b[1].next) || a[0] - b[0])
-    .map(([n, r]) => ({ n: Number(n), ...r, late: daysBetween(r.next, day) }));
+    .map(([n, r]) => ({ n: Number(n), ...r, late: daysBetween(r.next, day) }))
+    .sort((a, b) => (b.late / gapOf(b)) - (a.late / gapOf(a)) || a.stage - b.stage || a.n - b.n);
 }
 
-/** একটি লেসনের রিভিশন শেষ — পরের তারিখ ঠিক করা */
-export function srsDone(n) {
+/** কোন দিনে কয়টি লেসন সূচিতে আছে */
+const loadOn = day => Object.values(state.srs || {}).filter(r => r.next === day).length;
+
+/**
+ * একটি লেসনের রিভিশনের ফল → পরের তারিখ (অ্যাডাপটিভ)
+ *  ≥৮৫%: পরের ধাপ, বিরতি ×১.৩   ·   ৬০–৮৪%: পরের ধাপ   ·   <৬০%: এক ধাপ পিছিয়ে, কাল আবার
+ *  তারিখটা কাছাকাছি কম-ভিড়ের দিনে সরানো হয়, যাতে কোনো দিনে চাপ না জমে।
+ */
+export function srsGrade(n, pct) {
   const r = state.srs?.[n];
   const t = todayStr();
-  if (!r || r.log.includes(t)) return false;
-  r.log.push(t);
-  r.stage++;
-  // আজ কোন কোন লেসনের রিভিশন হলো (দিনের রিভিশন-কোটা আর নতুন লেসনের তালা এখান থেকে)
-  if (!state.revDay || state.revDay.day !== t) state.revDay = { day: t, done: [] };
-  if (!state.revDay.done.includes(n)) state.revDay.done.push(Number(n));
+  if (!r) return null;
   const D = CONFIG.REVIEW_DAYS;
-  r.next = r.stage < D.length ? addDays(t, D[r.stage] - D[r.stage - 1]) : '9999-12-31';
+  const before = r.stage;
+  let grade, gap;
+  if (pct < CONFIG.REVIEW_PASS * 100) { grade = 'hard'; r.stage = Math.max(0, r.stage - 1); gap = 1; }
+  else {
+    r.stage++;
+    grade = pct >= CONFIG.REVIEW_EASY * 100 ? 'easy' : 'ok';
+    gap = r.stage < D.length ? D[r.stage] - D[r.stage - 1] : 0;
+    if (grade === 'easy') gap = Math.round(gap * 1.3);
+  }
+  if (r.stage >= D.length) r.next = '9999-12-31';
+  else {
+    let best = addDays(t, gap);
+    if (gap >= 3) {   // ±১০% এর মধ্যে সবচেয়ে ফাঁকা দিন
+      const fuzz = Math.max(1, Math.round(gap * 0.1));
+      for (let k = -fuzz; k <= fuzz; k++) {
+        const d = addDays(t, gap + k);
+        if (loadOn(d) < loadOn(best) && loadOn(best) >= CONFIG.REVIEW_DAY_CAP - 1) best = d;
+      }
+    }
+    r.next = best;
+  }
+  r.log.push(t);
+  (r.hist = r.hist || []).push(Math.round(pct));
+  if (!state.revDay || state.revDay.day !== t) state.revDay = { day: t, done: [], sessions: 0 };
+  if (!state.revDay.done.includes(Number(n))) state.revDay.done.push(Number(n));
   markDayActive();
-  return true;
+  return { n: Number(n), pct: Math.round(pct), grade, from: before, stage: r.stage, next: r.next };
 }
+
+/** পুরনো কোডের জন্য: পাস ধরে নিয়ে গ্রেড */
+export const srsDone = n => !!srsGrade(n, 70);
+
+/** আজ একটা ঝালাই সেশন শেষ হলো */
+export function srsSessionDone() {
+  const t = todayStr();
+  if (!state.revDay || state.revDay.day !== t) state.revDay = { day: t, done: [], sessions: 0 };
+  state.revDay.sessions = (state.revDay.sessions || 0) + 1;
+  save();
+}
+export const sessionsToday = () => (state.revDay && state.revDay.day === todayStr()) ? (state.revDay.sessions || 0) : 0;
+
+/** স্মৃতির শক্তি ০–১০০ (ধাপ অনুযায়ী) */
+export const memoryStrength = r => Math.round(Math.min(r.stage, CONFIG.REVIEW_DAYS.length) / CONFIG.REVIEW_DAYS.length * 100);
 
 /** আজ যে লেসনগুলোর রিভিশন শেষ হয়েছে */
 export const reviewsDoneToday = () => (state.revDay && state.revDay.day === todayStr()) ? state.revDay.done : [];

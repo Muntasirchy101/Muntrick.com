@@ -10,7 +10,7 @@
 import { similarWords } from '../core/similar.js';
 import { esc, shuffle, toast, blankify, memoryLinkHtml, $, $$ } from '../core/utils.js';
 import { render, addPoints, confetti, scoreRing } from '../core/ui.js';
-import { state, save, lessonProgress, markWrong, markRight, srsStart, srsDone, markDayActive } from '../core/store.js';
+import { state, save, lessonProgress, markWrong, markRight, srsStart, srsDone, srsGrade, srsSessionDone, markDayActive } from '../core/store.js';
 import { lessonByNo, nextLesson, allWords, findWord, content } from '../core/data.js';
 import { hash } from '../core/utils.js';
 import { registerActions } from '../core/actions.js';
@@ -190,6 +190,7 @@ export function startQuiz(o) {
   const pool = o.n ? lessonByNo(o.n).words : o.list;
   let questions;
   if (o.mode === 'sentence') questions = o.list.map(w => makeQuestion(w, 'sentence', pool));
+  else if (o.mode === 'review' && o.srsBatch) questions = o.list.map((w, i) => makeExamQuestion(w, REV_TYPES[i % REV_TYPES.length], lessonByNo(w._rn)?.words || o.list));
   else if (o.mode === 'review' && o.srsLesson) questions = shuffle(o.list).map((w, i) => makeExamQuestion(w, REV_TYPES[i % REV_TYPES.length], o.list));
   else if (o.mode === 'review') questions = shuffle(o.list).slice(0, CONFIG.REVIEW_QUIZ_SIZE)
     .map(w => makeQuestion(w, QUESTION_TYPES[Math.floor(Math.random() * 4)], allWords()));
@@ -201,7 +202,8 @@ export function startQuiz(o) {
   else questions = o.list.map((w, i) => makeQuestion(w, QUESTION_TYPES[i % 4], pool));
 
   quiz = { ...o, questions: o.mode === 'exam' ? questions : shuffle(questions), i: 0, score: 0, answered: false, wrongs: [], timeBonus: 0 };
-  quiz.timed = o.mode === 'exam' || (o.mode === 'review' && !!o.srsLesson);   // প্রতি প্রশ্নে টাইমার
+  quiz.timed = o.mode === 'exam' || (o.mode === 'review' && !!(o.srsLesson || o.srsBatch));
+  if (o.srsBatch) quiz.tally = {};   // প্রতি প্রশ্নে টাইমার
   if (o.mode === 'exam') { quiz.breakAt = o.list.length; quiz.breakShown = false; }
   if (o.boss) {
     quiz.hearts = quiz.maxHearts = Math.floor(questions.length * (1 - CONFIG.PASS_MARK)) + 1;
@@ -210,7 +212,7 @@ export function startQuiz(o) {
   draw();
 }
 
-const backRoute = () => quiz.srsLesson ? 'daily' : quiz.n ? 'lesson-' + quiz.n : 'review';
+const backRoute = () => quiz.srsLesson || quiz.srsBatch ? 'daily' : quiz.n ? 'lesson-' + quiz.n : 'review';
 const TITLES = { sentence: 'Use in a Sentence', exam: 'পরীক্ষা', review: 'রিভিশন কুইজ' };
 
 function draw() {
@@ -295,12 +297,14 @@ function settle(correct, el, { ev, given, timeout } = {}) {
     const base = { exam: CONFIG.POINTS.EXAM, review: CONFIG.POINTS.REVIEW, sentence: CONFIG.POINTS.SENTENCE }[quiz.mode];
     addPoints(q.adv ? base * 2 : base, ev);
     if (quiz.mode === 'review' || w._carry) markRight(w.word);
+    if (quiz.tally && w._rn) { const t = quiz.tally[w._rn] = quiz.tally[w._rn] || [0, 0]; t[0]++; t[1]++; }
     fb.innerHTML = `✅ সঠিক! <b class="serif">${esc(w.word)}</b> = ${esc(w.bn)}`;
     if (quiz.boss) { const a = $('#boss-ava'); a?.classList.add('hit'); const hp = $('.boss-hp i'); if (hp) hp.style.width = (1 - quiz.score / quiz.questions.length) * 100 + '%'; }
   } else {
     el?.classList.add('bad');
     quiz.wrongs.push(w);
     markWrong(w.word);
+    if (quiz.tally && w._rn) { const t = quiz.tally[w._rn] = quiz.tally[w._rn] || [0, 0]; t[1]++; }
     if (quiz.boss) { quiz.hearts--; const h = $('.boss-hearts'); if (h) h.innerHTML = '❤️'.repeat(Math.max(0, quiz.hearts)) + '🖤'.repeat(quiz.maxHearts - Math.max(0, quiz.hearts)); document.querySelector('.qcard')?.classList.add('hurt'); }
     fb.innerHTML = `${timeout ? '⏰ ' + tr('সময় শেষ!', 'Time up!') : '❌'} ${tr('সঠিক উত্তর', 'Answer')}: <b class="serif">${esc(q.fill || w.word)}</b> (${esc(w.bn)}) — 🔑 <span class="kw">${esc(w.trigger)}</span>`;
   }
@@ -334,6 +338,24 @@ function finished() {
     if (own > p.sent) { p.sent = own; save(); }
     buttons = `<button class="btn" data-action="quiz.retry">আবার খেলুন</button>
                <button class="btn p" data-action="nav.go" data-to="lesson-${quiz.n}-story">পরের ধাপ: গল্প →</button>`;
+  }
+
+  if (quiz.mode === 'review' && quiz.srsBatch) {
+    const G = { easy: ['🟢', 'সহজ — বিরতি লম্বা হলো'], ok: ['🟡', 'ঠিক আছে — পরের ধাপে'], hard: ['🔴', 'কঠিন — কাল আবার আসবে'] };
+    const rows = quiz.srsBatch.map(n => {
+      const [c, t] = quiz.tally[n] || [0, 0];
+      const r = srsGrade(n, t ? c / t * 100 : 0);
+      if (!r) return '';
+      const nx = r.next === '9999-12-31' ? '🏆 স্থায়ী স্মৃতিতে' : r.next.slice(8) + '/' + r.next.slice(5, 7);
+      return `<tr><td>Lesson ${n}</td><td>${c}/${t}</td><td>${G[r.grade][0]} ${G[r.grade][1]}</td><td>${nx}</td></tr>`;
+    }).join('');
+    srsSessionDone();
+    if (pct >= CONFIG.REVIEW_PASS * 100) confetti();
+    addPoints(CONFIG.POINTS.DAILY_REVIEW || 15);
+    extra = `<h2>✅ আজকের ঝালাই সেশন শেষ!</h2>
+      <table class="wl"><tr><th>লেসন</th><th>সঠিক</th><th>ফল</th><th>পরের ঝালাই</th></tr>${rows}</table>
+      <p class="small">যে লেসনে ভালো করেছ সেটা অনেক দিন পরে আসবে; যেটায় ভুল বেশি, সেটা কাল আবার আসবে।</p>`;
+    buttons = `<button class="btn p" data-action="nav.go" data-to="daily">আজকের রুটিনে ফিরুন →</button>`;
   }
 
   if (quiz.mode === 'review' && quiz.srsLesson) {
@@ -370,7 +392,7 @@ function finished() {
       const nx = nextLesson(quiz.n);
       extra = bossLine + `<h2>${quiz.boss ? quiz.bossIc[0] + ' ' + tr('বস পরাজিত!', 'Boss defeated!') : '🎉'} অভিনন্দন! আপনি পাস করেছেন${first ? ` — বোনাস +${CONFIG.POINTS.EXAM_PASS_BONUS} ⭐` : ''}</h2>
                ${nx ? `<p>🔓 Lesson ${nx.n} এখন খুলে গেছে!</p>` : ''}
-               ${first ? `<p>🔁 কাল এই লেসনটা আবার রিভিশনে আসবে (তারপর ২, ৪, ৭, ১৫, ৩০ দিন পর) — <a href="#daily">আজকের রুটিন</a> দেখুন।</p>` : ''}`;
+               ${first ? `<p>🔁 কাল এই লেসনটা আবার রিভিশনে আসবে (তারপর ৩, ৭, ১৪, ৩০, ৬০ ও ১২০ দিন পর) — <a href="#daily">আজকের রুটিন</a> দেখুন।</p>` : ''}`;
       buttons = `<button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-board">🏆 ${tr('লিডারবোর্ড', 'Leaderboard')}</button>
                  <button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-duel">⚔️ ${tr('বন্ধুকে চ্যালেঞ্জ', 'Challenge a friend')}</button>`
         + (nx ? `<button class="btn p" data-action="nav.go" data-to="lesson-${nx.n}">Lesson ${nx.n} শুরু করুন →</button>` : '');
@@ -383,7 +405,7 @@ function finished() {
     }
   }
 
-  if (quiz.mode === 'review' && !quiz.srsLesson) buttons = `<button class="btn p" data-action="nav.go" data-to="review">রিভিশন পাতায় ফিরুন</button>`;
+  if (quiz.mode === 'review' && !quiz.srsLesson && !quiz.srsBatch) buttons = `<button class="btn p" data-action="nav.go" data-to="review">রিভিশন পাতায় ফিরুন</button>`;
 
   const wrongList = [...new Map(quiz.wrongs.map(w => [w.word, w])).values()];
   render(`<div class="done">${scoreRing(pct, `${quiz.score} / ${N} সঠিক`)}${extra}
