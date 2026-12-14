@@ -5,6 +5,7 @@
    আগের লেসনের শব্দ গল্পে আবার এলে 🧠 ঝালাই রঙে দেখায়।
    শেষে "আগের শব্দ মনে আছে?" — আগের পর্বগুলোর কয়েকটি শব্দ।
    ========================================================== */
+import { earnOnce } from '../core/points.js';
 import { esc, bnNum } from '../core/utils.js';
 import { render, addPoints } from '../core/ui.js';
 import { save, lessonProgress } from '../core/store.js';
@@ -154,7 +155,7 @@ registerActions({
   },
   'story.done': (el, ev) => {
     const p = lessonProgress(current);
-    if (!p.story) { p.story = true; save(); addPoints(CONFIG.POINTS.STORY, ev); }
+    if (!p.story) { p.story = true; save(); } earnOnce(`L${current}.story`, CONFIG.POINTS.STORY, ev);
     go(`lesson-${current}-examples`);
   }
 });

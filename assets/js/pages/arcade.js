@@ -8,6 +8,8 @@
    সাথে মেশে না। শব্দ আসে window.MT_ARCADE থেকে: শুধু যে লেসনগুলো খোলা।
    সঠিক উত্তরের পয়েন্ট সাইটের ⭐ পয়েন্টে যোগ হয়।
    ========================================================== */
+import { CONFIG } from '../config.js';
+import { earnOnce, earnPractice } from '../core/points.js';
 import { render, addPoints } from '../core/ui.js';
 import { content, lessonByNo, allWords } from '../core/data.js';
 import { lessonProgress, save, markDayActive } from '../core/store.js';
@@ -38,7 +40,7 @@ function arcadeWords() {
 const poolWords = () => allWords().map(w => ({ word: w.word, pos: w.pos, bn: w.bn, en: w.en, ex: w.ex }));
 
 function expose() {
-  window.MT_ARCADE = { words: arcadeWords(), pool: poolWords(), addPoints: n => addPoints(n) };
+  window.MT_ARCADE = { words: arcadeWords(), pool: poolWords(), addPoints: () => earnPractice(CONFIG.POINTS.PRACTICE_CORRECT) };
   return window.MT_ARCADE.words.length;
 }
 
@@ -46,7 +48,7 @@ export function arcadeHub() {
   const n = expose();
   render(`<div class="arc-hub">
     <h1 class="arc-h">🎮 ${tr('গেম জোন', 'Game Zone')}</h1>
-    <p class="arc-sub">${tr(`তোমার খোলা লেসনের <b>${bnNum(n)}টি শব্দ</b> দিয়ে খেলো — প্রতিটা সঠিক উত্তরে ⭐ পয়েন্ট।`, `Play with the <b>${n} words</b> from your open lessons — every right answer earns ⭐ points.`)}</p>
+    <p class="arc-sub">${tr(`তোমার খোলা লেসনের <b>${bnNum(n)}টি শব্দ</b> দিয়ে খেলো — প্রতিটা সঠিক উত্তরে ⭐ ১ পয়েন্ট (দিনে সর্বোচ্চ ${bnNum(CONFIG.POINTS.PRACTICE_DAY_CAP)})।`, `Play with the <b>${n} words</b> from your open lessons — every right answer earns ⭐ 1 point (up to ${CONFIG.POINTS.PRACTICE_DAY_CAP} a day).`)}</p>
     <div class="arc-cards">${Object.entries(SETS()).map(([k, s]) => `
       <button class="arc-c" data-action="nav.go" data-to="games-${k}">
         <span class="arc-ic">${s.ic}</span>
@@ -85,13 +87,13 @@ export function lessonGame(n, slot) {
   window.MT_ARCADE = {
     words,
     pool: poolWords(),
-    addPoints: p => addPoints(p),
+    addPoints: () => 0,   // লেসনের গেমে প্রতি উত্তরে নয় — লেভেল পাস করলে পয়েন্ট
     lesson: {
       n, game: g.game,
       back: () => go('lesson-' + n),
       next: () => go(`lesson-${n}-${g.next}`),
       nextLabel: nx ? tr('পরের ধাপ: ', 'Next: ') + tr(nx.bn, nx.en) : '👹 ' + tr('বস ব্যাটল', 'Boss Battle'),
-      onPass: lv => { const p = lessonProgress(n); if ((Number(p[slot]) || 0) < lv + 1 || p[slot] > 3) { p[slot] = lv + 1; save(); } markDayActive(); },
+      onPass: lv => { const p = lessonProgress(n); if ((Number(p[slot]) || 0) < lv + 1 || p[slot] > 3) { p[slot] = lv + 1; save(); } markDayActive(); earnOnce(`L${n}.${slot}${lv}`, CONFIG.POINTS.GAME_LEVEL[lv] || 0); },
     },
   };
   render(`<div class="arc-play"><iframe id="arc-frame" class="arc-frame" scrolling="no" title="${tr(g.bn, g.en)}" src="assets/arcade/levelup.html?v=4&l=${n}"></iframe></div>`);

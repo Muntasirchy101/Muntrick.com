@@ -7,6 +7,7 @@
    প্রশ্নের ধরন: w2bn (শব্দ→বাংলা), bn2w (বাংলা→শব্দ),
                  sentence (খালি জায়গা), kw2w (Keyword→শব্দ)
    ========================================================== */
+import { earnOnce, earnBest, earnPractice, bossBonus, streakBonus } from '../core/points.js';
 import { similarWords } from '../core/similar.js';
 import { esc, shuffle, toast, blankify, memoryLinkHtml, $, $$ } from '../core/utils.js';
 import { render, addPoints, confetti, scoreRing } from '../core/ui.js';
@@ -294,8 +295,9 @@ function settle(correct, el, { ev, given, timeout } = {}) {
   if (correct) {
     quiz.score++;
     if (quiz.timed && quiz.qTotal) quiz.timeBonus += quiz.qLeft / quiz.qTotal;
-    const base = { exam: CONFIG.POINTS.EXAM, review: CONFIG.POINTS.REVIEW, sentence: CONFIG.POINTS.SENTENCE }[quiz.mode];
-    addPoints(q.adv ? base * 2 : base, ev);
+    // বস ব্যাটলে প্রতি উত্তরে পয়েন্ট নেই (পাস করলে একসাথে); ঝালাইয়ে +১; অন্য অনুশীলনে +১ (দৈনিক সীমা)
+    if (quiz.srsBatch || quiz.srsLesson) addPoints(CONFIG.POINTS.REVIEW_CORRECT, ev);
+    else if (quiz.mode !== 'exam') earnPractice(CONFIG.POINTS.PRACTICE_CORRECT, ev);
     if (quiz.mode === 'review' || w._carry) markRight(w.word);
     if (quiz.tally && w._rn) { const t = quiz.tally[w._rn] = quiz.tally[w._rn] || [0, 0]; t[0]++; t[1]++; }
     fb.innerHTML = `✅ সঠিক! <b class="serif">${esc(w.word)}</b> = ${esc(w.bn)}`;
@@ -351,7 +353,9 @@ function finished() {
     }).join('');
     srsSessionDone();
     if (pct >= CONFIG.REVIEW_PASS * 100) confetti();
-    addPoints(CONFIG.POINTS.DAILY_REVIEW || 15);
+    earnOnce('review.' + state.revDay.day + '.' + state.revDay.sessions, CONFIG.POINTS.DAILY_REVIEW);
+    const sb = streakBonus();
+    if (sb) toast(`🔥 ${state.daily.streak} দিন টানা! বোনাস +${sb} ⭐`);
     extra = `<h2>✅ আজকের ঝালাই সেশন শেষ!</h2>
       <table class="wl"><tr><th>লেসন</th><th>সঠিক</th><th>ফল</th><th>পরের ঝালাই</th></tr>${rows}</table>
       <p class="small">যে লেসনে ভালো করেছ সেটা অনেক দিন পরে আসবে; যেটায় ভুল বেশি, সেটা কাল আবার আসবে।</p>`;
@@ -362,7 +366,7 @@ function finished() {
     const n = quiz.srsLesson;
     if (pct >= CONFIG.REVIEW_PASS * 100) {
       const first = srsDone(n);
-      if (first) { confetti(); addPoints(CONFIG.POINTS.DAILY_REVIEW || 15); }
+      if (first) { confetti(); earnOnce('review1.' + n + '.' + state.srs[n].log.slice(-1)[0], CONFIG.POINTS.DAILY_REVIEW); }
       extra = `<h2>✅ Lesson ${n}-এর আজকের রিভিশন সম্পন্ন!</h2><p>পরের রিভিশনের তারিখ: <b>${state.srs[n].next === '9999-12-31' ? 'সব রিভিশন শেষ 🏆' : state.srs[n].next}</b></p>`;
       buttons = `<button class="btn p" data-action="nav.go" data-to="daily">আজকের রুটিনে ফিরুন →</button>`;
     } else {
@@ -388,9 +392,9 @@ function finished() {
       srsStart(quiz.n);   // কাল থেকে এই লেসন দৈনিক রিভিশনে আসবে
       save();
       confetti();
-      if (first) addPoints(CONFIG.POINTS.EXAM_PASS_BONUS);
+      const got = earnOnce(`L${quiz.n}.boss`, CONFIG.POINTS.BOSS_PASS) + earnBest(`L${quiz.n}.bossGrade`, bossBonus(pct));
       const nx = nextLesson(quiz.n);
-      extra = bossLine + `<h2>${quiz.boss ? quiz.bossIc[0] + ' ' + tr('বস পরাজিত!', 'Boss defeated!') : '🎉'} অভিনন্দন! আপনি পাস করেছেন${first ? ` — বোনাস +${CONFIG.POINTS.EXAM_PASS_BONUS} ⭐` : ''}</h2>
+      extra = bossLine + `<h2>${quiz.boss ? quiz.bossIc[0] + ' ' + tr('বস পরাজিত!', 'Boss defeated!') : '🎉'} অভিনন্দন! আপনি পাস করেছেন${got ? ` — +${got} ⭐` : ''}</h2>
                ${nx ? `<p>🔓 Lesson ${nx.n} এখন খুলে গেছে!</p>` : ''}
                ${first ? `<p>🔁 কাল এই লেসনটা আবার রিভিশনে আসবে (তারপর ৩, ৭, ১৪, ৩০, ৬০ ও ১২০ দিন পর) — <a href="#daily">আজকের রুটিন</a> দেখুন।</p>` : ''}`;
       buttons = `<button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-board">🏆 ${tr('লিডারবোর্ড', 'Leaderboard')}</button>

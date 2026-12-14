@@ -40,7 +40,7 @@ export let state = emptyState();
    • ডেটার গঠন বদলাতে হলে চাবি না বদলে SCHEMA বাড়িয়ে migrate()-এ রূপান্তর লিখুন।
    • প্রতিবার সেভে একটা ব্যাকআপ কপিও থাকে (.bak) — মূল কপি নষ্ট হলে সেখান থেকে ফেরে।
    ---------------------------------------------------------- */
-const SCHEMA = 2;
+const SCHEMA = 3;
 const LEGACY = mode => ['wordsmith.progress.v6.' + mode];   // আগের সংস্করণের চাবি
 let storageKey = 'muntrick.progress';
 let remoteSaver = null;           // set by auth.js when the user is logged in
@@ -48,6 +48,9 @@ const listeners = new Set();
 
 let baseKey = 'muntrick.progress';
 let legacyBase = [];
+
+let recalcHook = null;
+export const setRecalcHook = f => { recalcHook = f; };
 
 /** ভবিষ্যতের গঠন-পরিবর্তন এখানে (পুরনো ডেটা মুছে না ফেলে রূপান্তর) */
 function migrate(s) {
@@ -61,6 +64,8 @@ function migrate(s) {
       if (r.next === '9999-12-31') r.next = addDays(todayStr(), 30);
     }
   }
+  // ৩: পয়েন্টের নতুন নিয়ম — পুরনো অগ্রগতি থেকে নতুন করে হিসাব (recalcHook points.js থেকে বসে)
+  if ((s.schema || 0) < 3 && recalcHook) { recalcHook(s); s.pointsRecalc = true; }
   s.schema = SCHEMA;
   return s;
 }

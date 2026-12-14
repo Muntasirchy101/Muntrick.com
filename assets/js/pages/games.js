@@ -8,6 +8,7 @@
    #lesson-N-duel   ⚔️ বন্ধুর সাথে ডুয়েল (একই ফোনে পালা করে)
    #lesson-N-board  🏆 লিডারবোর্ড
    ========================================================== */
+import { earnPractice } from '../core/points.js';
 import { similarWords } from '../core/similar.js';
 import { esc, shuffle, bnNum, fmtTime, toast, $, $$ } from '../core/utils.js';
 import { render, addPoints, confetti, scoreRing } from '../core/ui.js';
@@ -96,7 +97,7 @@ function fillChip(el, ev) {
   if (!F || F.done.has(F.cur)) return;
   const b = F.blanks[F.cur];
   if (el.dataset.t.toLowerCase() === b.ans.toLowerCase()) {
-    if (!F.tried.has(F.cur)) { F.firstOk++; addPoints(2, ev); }
+    if (!F.tried.has(F.cur)) { F.firstOk++; earnPractice(1, ev); }
     F.done.add(F.cur);
     const s = $('#fb' + F.cur);
     s.className = 'fb-blank ok serif'; s.textContent = b.ans;
@@ -184,7 +185,7 @@ function spellCheck() {
   if (v === w.word.toLowerCase()) {
     const pts = Math.max(4, 10 - S.hint * 2);
     S.score += pts; S.ok++;
-    addPoints(Math.round(pts / 2));
+    earnPractice(1);
     fb.innerHTML = `✅ ${tr('একদম ঠিক!', 'Perfect!')} +${bnNum(pts)}`;
     $('#sp-boxes').classList.add('ok');
   } else {
@@ -274,7 +275,7 @@ function stormEnd() {
   const done = T; T = null;
   const total = done.ok + done.bad;
   const pct = total ? Math.round(done.ok / total * 100) : 0;
-  addPoints(done.ok * 2);
+  earnPractice(done.ok);
   const p = lessonProgress(done.n);
   if (done.score > (p.storm || 0)) { p.storm = done.score; save(); }
   if (done.score >= 150) confetti();
@@ -418,7 +419,7 @@ function duelEnd() {
   submitScore(D.n, 'duel', b, D.names[1]);
   const p = lessonProgress(D.n);
   p.duel = (p.duel || 0) + 1; save();
-  addPoints(10);
+  earnPractice(5);
   render(`<div class="done du-end">
     <div class="emoji-xl">${win < 0 ? '🤝' : '👑'}</div>
     <h1>${win < 0 ? tr('ড্র! দুজনেই সমান', 'It\'s a draw!') : tr(`${esc(D.names[win])} জিতেছে!`, `${esc(D.names[win])} wins!`)}</h1>

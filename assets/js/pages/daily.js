@@ -138,6 +138,23 @@ export function dailyPage() {
   <div class="sr-week">${up}</div>
   <p class="small">প্রতিদিন + ১টি নতুন লেসন। সূচি নিজে থেকেই সমান ভাগ হয়, যাতে কোনো দিন অতিরিক্ত চাপ না পড়ে।</p>
 
+  <details class="how" id="points-rules"><summary>⭐ পয়েন্ট কীভাবে পাবে?</summary>
+    <p>পয়েন্ট আসে <b>শেখার মাইলফলকে</b> — একই কাজ বারবার করে পয়েন্ট বাড়ানো যায় না, শুধু উন্নতি করলে বাড়ে। ভুল উত্তরে পয়েন্ট কাটা হয় না।</p>
+    <table class="wl"><tr><th>কাজ</th><th>পয়েন্ট</th></tr>
+      <tr><td>📇 লেসনের ফ্লাশকার্ড শেষ</td><td>+${bnNum(CONFIG.POINTS.FLASH_DONE)} (একবার)</td></tr>
+      <tr><td>📚 গল্প পড়া</td><td>+${bnNum(CONFIG.POINTS.STORY)} (একবার)</td></tr>
+      <tr><td>🌍 বাস্তব উদাহরণ দেখা</td><td>+${bnNum(CONFIG.POINTS.EXAMPLES)} (একবার)</td></tr>
+      <tr><td>🎈🌉💣 প্রতিটা গেম — বিগিনার / ইন্টার / অ্যাডভান্সড লেভেল পাস</td><td>+${CONFIG.POINTS.GAME_LEVEL.map(bnNum).join(' / +')}</td></tr>
+      <tr><td>👹 বস ব্যাটলে পাস</td><td>+${bnNum(CONFIG.POINTS.BOSS_PASS)}</td></tr>
+      <tr><td>🎯 বস ব্যাটলে ৭৫%+ / ৯০%+</td><td>বোনাস +${bnNum(10)} / +${bnNum(20)}</td></tr>
+      <tr><td>🧠 দৈনিক ঝালাই — প্রতিটা সঠিক উত্তর</td><td>+${bnNum(CONFIG.POINTS.REVIEW_CORRECT)}</td></tr>
+      <tr><td>✅ দৈনিক ঝালাই সেশন শেষ</td><td>+${bnNum(CONFIG.POINTS.DAILY_REVIEW)}</td></tr>
+      <tr><td>🔥 টানা ৩ / ৭ / ১৪ / ৩০ দিন</td><td>+১০ / +২৫ / +৪০ / +১০০</td></tr>
+      <tr><td>🎮 গেম জোন ও অনুশীলন — প্রতিটা সঠিক উত্তর</td><td>+১ (দিনে সর্বোচ্চ ${bnNum(CONFIG.POINTS.PRACTICE_DAY_CAP)})</td></tr>
+    </table>
+    <p class="small">একটা লেসন পুরোপুরি শেষ করলে মোটামুটি ১০০–১২০ পয়েন্ট।</p>
+  </details>
+
   <details class="how" open><summary>🔬 এই পদ্ধতি কেন কাজ করে?</summary>
     <p>নতুন শেখা জিনিস আমরা এক দিনেই প্রায় অর্ধেক ভুলে যাই (<b>ভুলে যাওয়ার রেখা</b>)। কিন্তু ভুলে যাওয়ার <b>ঠিক আগে</b> আবার মনে করলে স্মৃতি আরও শক্ত হয়, আর পরের বার অনেক দিন টিকে থাকে।</p>
     <table class="wl"><tr><th>ঝালাই</th><th>কখন</th><th>কেন</th></tr>
