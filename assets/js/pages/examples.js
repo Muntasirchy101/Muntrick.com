@@ -8,6 +8,7 @@
    উদাহরণগুলো data/examples.json-এ: { "word": [[en, bn], … ১০টা] }
    যে শব্দের উদাহরণ এখনো লেখা হয়নি, সেখানে লেসনের নিজের উদাহরণ দেখায়।
    ========================================================== */
+import { earnOnce } from '../core/points.js';
 import { esc, bnNum } from '../core/utils.js';
 import { render } from '../core/ui.js';
 import { lessonByNo } from '../core/data.js';
@@ -22,9 +23,8 @@ import { CONFIG } from '../config.js';
 /** শেষ শব্দ পর্যন্ত দেখা হলে উদাহরণ-ধাপ সম্পন্ন — এরপর গেম খোলে */
 function markSeen(ev) {
   const p = lessonProgress(cur.n);
-  if (p.examples) return;
-  p.examples = true; save();
-  addPoints(CONFIG.POINTS.EXAMPLES ?? 5, ev);
+  if (!p.examples) { p.examples = true; save(); }
+  earnOnce(`L${cur.n}.examples`, CONFIG.POINTS.EXAMPLES, ev);
 }
 
 let EX = null;          // examples.json (একবারই লোড হয়)

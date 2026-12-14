@@ -9,6 +9,7 @@ import { state, save, lessonProgress, markWrong } from '../core/store.js';
 import { lookupPronunciation } from '../core/voice.js';
 import { registerActions } from '../core/actions.js';
 import { CONFIG } from '../config.js';
+import { earnOnce } from '../core/points.js';
 import { artSvg } from '../core/art.js';
 import { picture, preloadWords } from '../core/images.js';
 import { videoButton } from '../core/video.js';
@@ -95,7 +96,7 @@ function draw() {
 function finished() {
   if (deck.lessonNo) {
     const p = lessonProgress(deck.lessonNo);
-    if (!p.flash) { p.flash = true; save(); addPoints(CONFIG.POINTS.FLASH_DONE); }
+    if (!p.flash) { p.flash = true; save(); } earnOnce(`L${deck.lessonNo}.flash`, CONFIG.POINTS.FLASH_DONE);
   }
   render(`<button class="bk" data-action="nav.go" data-to="${deck.back}">← ফিরে যান</button>
   <div class="done"><div class="emoji-xl">🎉</div><h2>সব কার্ড দেখা শেষ!</h2>
@@ -118,7 +119,7 @@ registerActions({
   },
   'flash.know': (el, ev) => {
     const w = deck.list[deck.i];
-    if (!state.known[w.word]) { state.known[w.word] = 1; save(); addPoints(CONFIG.POINTS.FLASH_KNOW, ev); }
+    if (!state.known[w.word]) { state.known[w.word] = 1; save(); }
     deck.i++; draw();
   }
 });

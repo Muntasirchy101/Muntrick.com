@@ -5,6 +5,7 @@
    ৪) সব পেজের রুট রেজিস্টার  ৫) প্রথম পেজ দেখানো
    নতুন পেজ যোগ করতে: pages/ ফোল্ডারে ফাইল বানিয়ে এখানে addRoute() দিন।
    ========================================================== */
+import './core/points.js';   // পয়েন্টের নিয়ম + পুরনো পয়েন্টের নতুন হিসাব (লোডের আগে)
 import { CONFIG } from './config.js';
 import { $, toast, hash } from './core/utils.js';
 import { initStore, state, lessonProgress } from './core/store.js';

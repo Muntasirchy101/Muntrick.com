@@ -10,7 +10,7 @@
    ========================================================== */
 import { esc, bnNum, toast } from '../core/utils.js';
 import { render } from '../core/ui.js';
-import { state, lessonProgress, dueReviews } from '../core/store.js';
+import { state, save, lessonProgress, dueReviews } from '../core/store.js';
 import { content, allWords, findWord, chapterNumbers, courses } from '../core/data.js';
 import { userName } from '../core/auth.js';
 import { LEVEL_ICON } from './lesson.js';
@@ -40,7 +40,14 @@ const TROPHY = (on) => `<svg class="trophy ${on ? 'on' : ''}" viewBox="0 0 48 48
   ${on ? '<path d="M24 9l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff" opacity=".85"/>' : ''}</svg>`;
 const LOCK = `<svg class="lockic" viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="21" width="26" height="20" rx="4"/><path d="M16 21v-5a8 8 0 0 1 16 0v5" fill="none" stroke-width="4"/><circle cx="24" cy="31" r="3" fill="#fff"/></svg>`;
 
+function recalcNote() {
+  if (!state.pointsRecalc) return;
+  delete state.pointsRecalc; save();
+  setTimeout(() => toast('⭐ পয়েন্ট এখন নতুন, ন্যায্য নিয়মে — শেষ করা লেসন আর ঝালাই অনুযায়ী নতুন করে হিসাব হয়েছে।'), 600);
+}
+
 export function homePage() {
+  recalcNote();
   const s = learningStats();
   const pct = s.total ? Math.round(s.learned / s.total * 100) : 0;
   const course = courses.find(c => c.id === 'vocab') || {};
@@ -53,7 +60,7 @@ export function homePage() {
   <div class="dash-head">
     <div><p class="hello">স্বাগতম${name ? ', <b>' + esc(name) + '</b>' : ''}</p>
     <h1>${esc(course.title || 'ইংরেজি ভোকাবুলারি')} <span class="sub-en">${esc(course.en || '')}</span></h1></div>
-    <div class="pts">⭐ ${bnNum(state.points)} পয়েন্ট</div>
+    <a class="pts" href="#daily" title="পয়েন্টের নিয়ম দেখুন">⭐ ${bnNum(state.points)} পয়েন্ট</a>
   </div>
 
   <div class="dash-cards">
