@@ -78,7 +78,21 @@ function confetti(){const c=document.createElement('div');c.className='conf';c.i
 const EXT=(()=>{try{return parent!==window&&parent.MT_ARCADE||null}catch(e){return null}})();
 const award=n=>{try{EXT&&EXT.addPoints&&EXT.addPoints(n)}catch(e){}};
 const posShort=p=>(p||'').split('/')[0].replace('adjective','adj').replace(/ \(.*\)/,'');
+
+/* কাছাকাছি অর্থের ভুল অপশন (core/similar.js-এর কপি) — প্রশ্ন কঠিন করে */
+const STOPW=new Set('a an the of to or and in on for with by be is are was something someone somebody very not that which who from as at its it into one way kind thing make made being having'.split(' '));
+const enTok=w=>new Set(((w.en||'').toLowerCase().match(/[a-z]+/g)||[]).filter(t=>t.length>2&&!STOPW.has(t)));
+const bnTok=w=>new Set((w.bn||'').split(/[\s,;।/()\-—]+/).filter(t=>t.length>1));
+const jac=(a,b)=>{if(!a.size||!b.size)return 0;let i=0;a.forEach(x=>{if(b.has(x))i++});return i/(a.size+b.size-i)};
+const pos0=p=>String(p||'').toLowerCase().split(/[\/ (]/)[0];
+const closeness=(w,x)=>4*jac(enTok(w),enTok(x))+4*jac(bnTok(w),bnTok(x))+(pos0(w.pos)&&pos0(w.pos)===pos0(x.pos)?1.5:0)+(x.word[0]===w.word[0]?.6:0)+(Math.abs(x.word.length-w.word.length)<=2?.3:0);
+const phr=w=>(w.bn||'').split(/[,;]/).map(t=>t.replace(/\(.*?\)/g,'').trim()).filter(Boolean);
+const sameMeaning=(w,x)=>{if(x.word===w.word||(x.bn&&x.bn===w.bn))return true;const P=new Set(phr(w));if(phr(x).some(t=>P.has(t)))return true;const tx=bnTok(x),tw=bnTok(w);if([...P].some(t=>!/\s/.test(t)&&tx.has(t))||phr(x).some(t=>!/\s/.test(t)&&tw.has(t)))return true;return jac(bnTok(w),bnTok(x))>=.5||jac(enTok(w),enTok(x))>=.5};
+function similarWords(w,n,pool,loose){const seen=new Set([w.word]),c=[];for(const x of pool){if(!x||!x.word||seen.has(x.word)||sameMeaning(w,x))continue;seen.add(x.word);c.push(x)}
+ return c.map(x=>[x,closeness(w,x)+Math.random()*(loose?2.5:.4)]).sort((a,b)=>b[1]-a[1]).slice(0,Math.max(n*3,12)).sort((a,b)=>b[1]-a[1]-(Math.random()-.5)*1.2).slice(0,n).map(t=>t[0])}
+const mapW=w=>({word:String(w.word).toLowerCase(),pos:posShort(w.pos),bn:w.bn,en:w.en||'',ex:w.ex||''});
 const DEMO=[['ample','adj','প্রচুর, যথেষ্ট','more than enough','There is ample time to finish the project.'],['halt','verb','থামা, থামানো','to stop','The bus came to a sudden halt.'],['erode','verb','ক্ষয় করা','to wear away gradually','River waves erode the village land.'],['chunk','noun','বড় টুকরো, অংশ','a thick piece; a large part','A big chunk of my salary goes to rent.'],['acute','adj','তীব্র; সূক্ষ্ম','severe; sharp','There is an acute shortage of water.'],['dubious','adj','সন্দেহজনক','doubtful; not to be trusted','He got rich in a dubious way.'],['refrain','verb','বিরত থাকা','to stop oneself from doing','Please refrain from smoking here.'],['insipid','adj','স্বাদহীন, নিষ্প্রাণ','lacking taste or interest','The hospital food was insipid.'],['scornful','adj','তাচ্ছিল্যপূর্ণ','showing contempt','She gave him a scornful look.'],['penance','noun','প্রায়শ্চিত্ত','self-punishment to show regret','He fasted for a day as penance for lying.'],['abstruse','adj','দুর্বোধ্য','very hard to understand','The lecture was too abstruse for us.'],['quixotic','adj','অবাস্তব আদর্শবাদী','idealistic but unrealistic','His plan to end poverty alone was quixotic.'],['entity','noun','সত্তা','something existing separately','The branch is now a separate legal entity.'],['clumsy','adj','আনাড়ি','awkward in movement','I am so clumsy that I broke two cups.'],['notorious','adj','কুখ্যাত','famous for something bad','This road is notorious for traffic jams.'],['aversion','noun','বিতৃষ্ণা, অনীহা','a strong dislike','My brother has an aversion to bitter gourd.']].map(([word,pos,bnm,en,ex])=>({word,pos,bn:bnm,en,ex}));
+const POOL=(EXT&&EXT.pool&&EXT.pool.length>20)?EXT.pool.filter(w=>w.word&&w.bn&&!/\s/.test(w.word)).map(mapW):null;
 const WORDS=(EXT&&EXT.words&&EXT.words.length>=8)?EXT.words.filter(w=>w.word&&w.bn&&!/\s/.test(w.word)).map(w=>({word:w.word.toLowerCase(),pos:posShort(w.pos),bn:w.bn,en:w.en||'',ex:w.ex||''})):DEMO;
 
 /* ---- XP / লেভেল / স্ট্রিক (সেভ থাকে) ---- */
@@ -179,7 +193,7 @@ function bet(){const W=[...new Map(WORDS.map(w=>[w.bn,[w.word,w.bn]])).values()]
   <div class="bw">${q[0]}<small>অপশন দেখার আগেই বাজি ধরো — অর্থটা কতটা নিশ্চিত জানো?</small></div>
   <div class="bets"><button class="b1" data-s="10">১০<small>আন্দাজ</small></button><button class="b2" data-s="30">৩০<small>মোটামুটি জানি</small></button><button class="b3" data-s="${Math.min(60,coins)}">${bn(Math.min(60,coins))}<small>১০০% নিশ্চিত!</small></button></div></div>`;
   $$('.bets button').forEach(b=>b.onclick=()=>{stake=Math.min(+b.dataset.s,coins);drawQ()})};
- const drawQ=()=>{const q=Q[i];const opts=shuf([q,...shuf(W.filter(x=>x!==q)).slice(0,2)]);
+ const drawQ=()=>{const q=Q[i];const qo=WORDS.find(w=>w.word===q[0])||{word:q[0],bn:q[1]};const opts=shuf([q,...similarWords(qo,3,[...(POOL||[]),...WORDS]).map(x=>[x.word,x.bn])]);
   $('#app').innerHTML=`${head('bet',`🪙 ${bn(coins)}`)}<div class="card"><div class="case"><span>প্রশ্ন ${bn(i+1)}/৬</span><span>বাজি: ${bn(stake)} 🪙</span></div>
    <div class="bw">${q[0]}<small>সঠিক অর্থ কোনটা?</small></div><div class="opts">${opts.map((o,k)=>`<button class="o" data-k="${k}">${o[1]}</button>`).join('')}</div></div>`;
   $$('.o').forEach(b=>b.onclick=()=>{const ok=opts[+b.dataset.k]===q;$$('.o').forEach((x,k)=>{x.disabled=true;if(opts[k]===q)x.classList.add('ok')});if(!ok)b.classList.add('bad');

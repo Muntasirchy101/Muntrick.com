@@ -9,7 +9,7 @@
    সঠিক উত্তরের পয়েন্ট সাইটের ⭐ পয়েন্টে যোগ হয়।
    ========================================================== */
 import { render, addPoints } from '../core/ui.js';
-import { content, lessonByNo } from '../core/data.js';
+import { content, lessonByNo, allWords } from '../core/data.js';
 import { lessonProgress, save, markDayActive } from '../core/store.js';
 import { go } from '../core/router.js';
 import { carryOverWords } from './quiz.js';
@@ -34,8 +34,11 @@ function arcadeWords() {
   return open.flatMap(l => l.words.map(w => ({ word: w.word, pos: w.pos, bn: w.bn, en: w.en, ex: w.ex, n: l.n })));
 }
 
+/** ভুল অপশন বাছার জন্য পুরো কোর্সের শব্দ */
+const poolWords = () => allWords().map(w => ({ word: w.word, pos: w.pos, bn: w.bn, en: w.en, ex: w.ex }));
+
 function expose() {
-  window.MT_ARCADE = { words: arcadeWords(), addPoints: n => addPoints(n) };
+  window.MT_ARCADE = { words: arcadeWords(), pool: poolWords(), addPoints: n => addPoints(n) };
   return window.MT_ARCADE.words.length;
 }
 
@@ -59,7 +62,7 @@ export function arcadeGame(k) {
   expose();
   render(`<div class="arc-play">
     <button class="bk" data-action="nav.go" data-to="games">← ${tr('গেম জোন', 'Game Zone')}</button>
-    <iframe id="arc-frame" class="arc-frame" scrolling="no" title="${s.t}" src="assets/arcade/${s.file}.html?v=3"></iframe>
+    <iframe id="arc-frame" class="arc-frame" scrolling="no" title="${s.t}" src="assets/arcade/${s.file}.html?v=4"></iframe>
   </div>`);
 }
 
@@ -81,6 +84,7 @@ export function lessonGame(n, slot) {
   const nx = LESSON_GAMES[g.next];
   window.MT_ARCADE = {
     words,
+    pool: poolWords(),
     addPoints: p => addPoints(p),
     lesson: {
       n, game: g.game,
@@ -90,5 +94,5 @@ export function lessonGame(n, slot) {
       onPass: lv => { const p = lessonProgress(n); if ((Number(p[slot]) || 0) < lv + 1 || p[slot] > 3) { p[slot] = lv + 1; save(); } markDayActive(); },
     },
   };
-  render(`<div class="arc-play"><iframe id="arc-frame" class="arc-frame" scrolling="no" title="${tr(g.bn, g.en)}" src="assets/arcade/levelup.html?v=3&l=${n}"></iframe></div>`);
+  render(`<div class="arc-play"><iframe id="arc-frame" class="arc-frame" scrolling="no" title="${tr(g.bn, g.en)}" src="assets/arcade/levelup.html?v=4&l=${n}"></iframe></div>`);
 }

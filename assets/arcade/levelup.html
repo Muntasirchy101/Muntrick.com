@@ -78,11 +78,26 @@ const EXT=(()=>{try{return parent!==window&&parent.MT_ARCADE||null}catch(e){retu
 const LES=EXT&&EXT.lesson||null;
 const award=n=>{try{EXT&&EXT.addPoints&&EXT.addPoints(n)}catch(e){}};
 const posShort=p=>(p||'').split('/')[0].replace('adjective','adj').replace(/ \(.*\)/,'');
+
+/* কাছাকাছি অর্থের ভুল অপশন (core/similar.js-এর কপি) — প্রশ্ন কঠিন করে */
+const STOPW=new Set('a an the of to or and in on for with by be is are was something someone somebody very not that which who from as at its it into one way kind thing make made being having'.split(' '));
+const enTok=w=>new Set(((w.en||'').toLowerCase().match(/[a-z]+/g)||[]).filter(t=>t.length>2&&!STOPW.has(t)));
+const bnTok=w=>new Set((w.bn||'').split(/[\s,;।/()\-—]+/).filter(t=>t.length>1));
+const jac=(a,b)=>{if(!a.size||!b.size)return 0;let i=0;a.forEach(x=>{if(b.has(x))i++});return i/(a.size+b.size-i)};
+const pos0=p=>String(p||'').toLowerCase().split(/[\/ (]/)[0];
+const closeness=(w,x)=>4*jac(enTok(w),enTok(x))+4*jac(bnTok(w),bnTok(x))+(pos0(w.pos)&&pos0(w.pos)===pos0(x.pos)?1.5:0)+(x.word[0]===w.word[0]?.6:0)+(Math.abs(x.word.length-w.word.length)<=2?.3:0);
+const phr=w=>(w.bn||'').split(/[,;]/).map(t=>t.replace(/\(.*?\)/g,'').trim()).filter(Boolean);
+const sameMeaning=(w,x)=>{if(x.word===w.word||(x.bn&&x.bn===w.bn))return true;const P=new Set(phr(w));if(phr(x).some(t=>P.has(t)))return true;const tx=bnTok(x),tw=bnTok(w);if([...P].some(t=>!/\s/.test(t)&&tx.has(t))||phr(x).some(t=>!/\s/.test(t)&&tw.has(t)))return true;return jac(bnTok(w),bnTok(x))>=.5||jac(enTok(w),enTok(x))>=.5};
+function similarWords(w,n,pool,loose){const seen=new Set([w.word]),c=[];for(const x of pool){if(!x||!x.word||seen.has(x.word)||sameMeaning(w,x))continue;seen.add(x.word);c.push(x)}
+ return c.map(x=>[x,closeness(w,x)+Math.random()*(loose?2.5:.4)]).sort((a,b)=>b[1]-a[1]).slice(0,Math.max(n*3,12)).sort((a,b)=>b[1]-a[1]-(Math.random()-.5)*1.2).slice(0,n).map(t=>t[0])}
+const mapW=w=>({word:String(w.word).toLowerCase(),pos:posShort(w.pos),bn:w.bn,en:w.en||'',ex:w.ex||''});
+const POOL0=()=>(EXT&&EXT.pool&&EXT.pool.length>20)?EXT.pool.filter(w=>w.word&&w.bn&&!/\s/.test(w.word)).map(mapW):null;
 if(EXT&&EXT.words&&EXT.words.length>=(LES?4:8)){W.length=0;EXT.words.filter(w=>w.word&&w.bn&&!/\s/.test(w.word)).forEach(w=>W.push({word:w.word.toLowerCase(),pos:posShort(w.pos),bn:w.bn,en:w.en||w.bn,ex:w.ex||''}))}
 const byLen0=lv=>W.filter(w=>lv===0?w.word.length<=6:lv===1?w.word.length>=6&&w.word.length<=8:w.word.length>=8);
 const byLen=lv=>{const r=byLen0(lv);return r.length>=3?r:W};
-function distract(w,n,lv){const o=W.filter(x=>x.word!==w.word);if(lv===0)return shuf(o).slice(0,n);
- const sc=x=>(x.pos===w.pos?2:0)+(x.word[0]===w.word[0]?1.5:0)+Math.abs(x.word.length-w.word.length<=2)+Math.random();return o.sort((a,b)=>sc(b)-sc(a)).slice(0,n)}
+let POOLC=null;
+/* ভুল অপশন: সব লেভেলেই কাছাকাছি অর্থের শব্দ (বিগিনারে একটু ঢিলা, ওপরের লেভেলে একদম কাছের) — পুরো কোর্সের শব্দ থেকে */
+function distract(w,n,lv){if(!POOLC)POOLC=[...(POOL0()||[]),...W];return similarWords(w,n,POOLC,lv===0)}
 const blank=(ex,word)=>{const st=word.slice(0,Math.max(4,word.length-3)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp('\\b('+st+"[\\w']*)",'i');return re.test(ex)?ex.replace(re,'<b style="color:var(--acc)">______</b>'):'______ — '+ex};
 
 const LV=[{n:'বিগিনার',i:'🥉'},{n:'ইন্টারমিডিয়েট',i:'🥈'},{n:'অ্যাডভান্সড',i:'🥇'}];
