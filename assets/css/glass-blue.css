@@ -989,3 +989,40 @@ html[data-theme="dark"] .lvl6 { background: var(--surface); }
 .lvl-head.lvl6 { --tint: color-mix(in srgb, #7C8FB8 16%, var(--glass)); }
 .ss-emo { display: grid; place-items: center; height: 100%; font-style: normal; font-size: 15px; letter-spacing: -2px; }
 .ssm-emo { display: grid; place-items: center; height: 100%; font-style: normal; font-size: 64px; letter-spacing: -6px; background: linear-gradient(160deg, #e3ecff, #f3f7ff); }
+
+/* ---- সার্চ বার: ইনপুটে সাইটের সাধারণ input স্টাইল যেন না বসে ---- */
+#ss-q, #ss-q:focus { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding-left: 0 !important; padding-right: 0 !important; height: auto !important; }
+
+/* ---- সার্চ বার: ডার্ক মোড ---- */
+html[data-theme="dark"] .ss-bar { background: linear-gradient(135deg, rgba(30,44,84,.72), rgba(18,26,52,.72)); border-color: rgba(120,160,255,.22);
+  box-shadow: 0 18px 40px -22px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06); }
+html[data-theme="dark"] .ss-bar:focus-within { border-color: #6f9bff; box-shadow: 0 0 0 5px rgba(111,155,255,.16), 0 18px 40px -20px rgba(0,0,0,.8); }
+html[data-theme="dark"] #ss-q { color: #eef3ff; }
+html[data-theme="dark"] #ss-q::placeholder { color: #8ea2c9; }
+html[data-theme="dark"] .ss-kbd { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); color: #9fb2d8; }
+html[data-theme="dark"] .ss-meta { color: #8ea2c9; }
+html[data-theme="dark"] .ss-chip { background: rgba(111,155,255,.12); border-color: rgba(111,155,255,.28); color: #c9d8ff; }
+html[data-theme="dark"] .ss-chip:hover { background: #4f7dff; border-color: #4f7dff; color: #fff; }
+html[data-theme="dark"] .ss-list { background: rgba(18,26,50,.96); border-color: rgba(120,160,255,.18); box-shadow: 0 30px 70px -20px rgba(0,0,0,.85); }
+html[data-theme="dark"] .ss-item.on, html[data-theme="dark"] .ss-item:hover { background: linear-gradient(90deg, rgba(111,155,255,.18), rgba(111,155,255,.04)); }
+html[data-theme="dark"] .ss-tx { color: #eef3ff; }
+html[data-theme="dark"] .ss-tx small { color: #a9b8d8; }
+html[data-theme="dark"] .ss-tx i, html[data-theme="dark"] .ss-les { color: #8ea2c9; }
+html[data-theme="dark"] .ss-tx mark { background: rgba(255,214,90,.28); color: #ffe39a; }
+html[data-theme="dark"] .ss-thumb { background: #22305a; }
+html[data-theme="dark"] .ss-tag.lock { background: rgba(255,255,255,.08); }
+html[data-theme="dark"] .ss-tag.ok { background: rgba(34,197,94,.18); color: #7ee2a2; }
+html[data-theme="dark"] .ss-empty { color: #8ea2c9; }
+/* ফ্ল্যাশকার্ড মোডাল — ডার্ক */
+html[data-theme="dark"] .ssm-face { background: linear-gradient(160deg, #1d2a4f, #131b35); color: #eef3ff; }
+html[data-theme="dark"] .ssm-front h2 { color: #fff; }
+html[data-theme="dark"] .ssm-pic, html[data-theme="dark"] .ssm-emo { background: #22305a; }
+html[data-theme="dark"] .ssm-say { background: rgba(111,155,255,.16); color: #c9d8ff; }
+html[data-theme="dark"] .ssm-bn { color: #9fc0ff; }
+html[data-theme="dark"] .ssm-en, html[data-theme="dark"] .ssm-kw em, html[data-theme="dark"] .ssm-link small, html[data-theme="dark"] .ssm-ex small { color: #a9b8d8; }
+html[data-theme="dark"] .ssm-kw, html[data-theme="dark"] .ssm-link { background: rgba(111,155,255,.1); color: #eef3ff; }
+html[data-theme="dark"] .ssm-ex { background: rgba(34,197,94,.1); color: #eef3ff; }
+html[data-theme="dark"] .ssm-kw b { color: #9fc0ff; }
+html[data-theme="dark"] .ssm-foot { background: rgba(18,26,50,.95); color: #eef3ff; }
+html[data-theme="dark"] .ssm-x { background: #22305a; color: #fff; }
+.ss-emo { white-space: nowrap; font-size: 12px; letter-spacing: -3px; overflow: hidden; }
