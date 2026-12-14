@@ -30,7 +30,7 @@ body {
   margin:0;
   background:var(--cream);
   color:var(--ink);
-  font-family:Inter,"Hind Siliguri",sans-serif;
+  font-family:Inter,"Noto Sans Bengali","Hind Siliguri",sans-serif;
 }
 
 .bn,
