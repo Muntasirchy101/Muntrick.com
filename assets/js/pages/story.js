@@ -155,6 +155,6 @@ registerActions({
   'story.done': (el, ev) => {
     const p = lessonProgress(current);
     if (!p.story) { p.story = true; save(); addPoints(CONFIG.POINTS.STORY, ev); }
-    go(`lesson-${current}-fill`);
+    go(`lesson-${current}-examples`);
   }
 });

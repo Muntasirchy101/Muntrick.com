@@ -15,6 +15,17 @@ import { speakText } from '../core/voice.js';
 import { registerActions } from '../core/actions.js';
 import { picture } from '../core/images.js';
 import { tr } from '../core/lang.js';
+import { lessonProgress, save } from '../core/store.js';
+import { addPoints } from '../core/ui.js';
+import { CONFIG } from '../config.js';
+
+/** শেষ শব্দ পর্যন্ত দেখা হলে উদাহরণ-ধাপ সম্পন্ন — এরপর গেম খোলে */
+function markSeen(ev) {
+  const p = lessonProgress(cur.n);
+  if (p.examples) return;
+  p.examples = true; save();
+  addPoints(CONFIG.POINTS.EXAMPLES ?? 5, ev);
+}
 
 let EX = null;          // examples.json (একবারই লোড হয়)
 let cur = null;         // { n, words, i, hideBn }
@@ -115,6 +126,7 @@ function sync() {
   if (prev) prev.disabled = cur.i === 0;
   if (next) {
     const last = cur.i === N - 1;
+    if (last) markSeen();
     next.textContent = last ? '✓' : '→';
     next.dataset.action = last ? 'exs.done' : 'exs.next';
   }
@@ -140,7 +152,7 @@ registerActions({
   'exs.next': () => goTo(Math.min(cur.words.length - 1, cur.i + 1)),
   'exs.prev': () => goTo(Math.max(0, cur.i - 1)),
   'exs.go': el => goTo(Number(el.dataset.k)),
-  'exs.done': () => { location.hash = '#lesson-' + cur.n; },
+  'exs.done': (el, ev) => { markSeen(ev); location.hash = '#lesson-' + cur.n + '-fill'; },
   'exs.say': (el, ev) => { ev?.stopPropagation?.(); speakText(el.dataset.t); },
   'exs.toggle': () => {
     cur.hideBn = !cur.hideBn;

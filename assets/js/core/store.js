@@ -114,7 +114,7 @@ export function replaceState(next) {
 
 /** Progress record of one lesson (created on first access). */
 export function lessonProgress(n) {
-  if (!state.lessons[n]) state.lessons[n] = { flash: false, story: false, fill: 0, spell: 0, storm: 0, exam: 0, duel: 0, passed: false };
+  if (!state.lessons[n]) state.lessons[n] = { flash: false, story: false, examples: false, fill: 0, spell: 0, storm: 0, exam: 0, duel: 0, passed: false };
   return state.lessons[n];
 }
 
