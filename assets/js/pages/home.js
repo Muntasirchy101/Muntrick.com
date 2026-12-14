@@ -20,6 +20,7 @@ import { registerActions } from '../core/actions.js';
 import { go } from '../core/router.js';
 import { CONFIG } from '../config.js';
 import { isEn } from '../core/lang.js';
+import { searchBox } from '../core/search.js';
 
 /** Learned = words of passed lessons that are not in the revision list. */
 export function learningStats() {
@@ -82,6 +83,8 @@ export function homePage() {
 
   if (isPreview()) html += `<div class="notice ok">🙏 এটি পরীক্ষামূলক সংস্করণ — সব লেসন খোলা। কয়েকটি লেসন ব্যবহার করে <a href="#feedback"><b>মতামত দিন</b></a>।</div>`;
   if (content.notices[0]) html += `<div class="notice">🔔 <b>সর্বশেষ আপডেট:</b> ${esc(isEn() && content.notices[0].text_en ? content.notices[0].text_en : content.notices[0].text)}</div>`;
+
+  html += searchBox();
 
   chapterNumbers().forEach(ch => {
     const paid = needsPurchase(ch);
