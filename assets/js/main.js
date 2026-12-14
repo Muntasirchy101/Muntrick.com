@@ -38,6 +38,7 @@ import { isEnrolled } from './core/enroll.js';
 import { initFx, initSmoothScroll } from './core/fx.js';
 import { checkoutPage } from './pages/checkout.js';
 import { arcadeHub, arcadeGame, lessonGame } from './pages/arcade.js';
+import { examplesPage } from './pages/examples.js';
 import { registerActions } from './core/actions.js';
 
 /* ---------- Header (menu changes with mode / login) ---------- */
@@ -88,6 +89,7 @@ function lessonRoute(nStr, step) {
   switch (step) {
     case 'flash': return startFlashcards([...carryOverWords(n), ...l.words], { back: 'lesson-' + n, title: 'Flash Cards · Lesson ' + n, lessonNo: n });
     case 'story': return storyPage(n);
+    case 'examples': return examplesPage(n);   // 🌍 বাস্তব জীবনের ১০টা উদাহরণ
     // ধাপ ৩–৫: নতুন লেভেল-আপ গেম (বেলুন, ব্রিজ, বোমা) — পুরনো fill/spell/storm গেম আর দেখানো হয় না
     case 'fill': case 'spell': case 'storm': return lessonGame(n, step);
     case 'boss': case 'exam': return bossPage(n);
@@ -115,7 +117,7 @@ function registerRoutes() {
   addRoute(/^daily-(\d+)(?:-(quiz))?$/, (n, step) => dailyReview(Number(n), step));
   addRoute(/^review-cards$/, () => startFlashcards(reviewWords(), { back: 'review', title: 'রিভিশন ফ্লাশকার্ড' }));
   addRoute(/^review-quiz$/, () => startQuiz({ mode: 'review', list: reviewWords() }));
-  addRoute(/^lesson-(\d+)(?:-(flash|story|fill|spell|storm|boss|exam|duel|board|match|sentence))?$/, lessonRoute);
+  addRoute(/^lesson-(\d+)(?:-(flash|story|fill|spell|storm|boss|exam|duel|board|match|sentence|examples))?$/, lessonRoute);
   addRoute(/^account$/, accountPage);
   addRoute(/^buy$/, buyPage);
   addRoute(/^payment-success$/, () => paymentResultPage(true));

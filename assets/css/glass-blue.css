@@ -821,3 +821,65 @@ header nav .nv-ic { display: none; font-style: normal; }
 .arc-play .bk { margin-bottom: 8px !important; }
 .arc-frame { display: block; width: 100%; height: 640px; border: 0; background: transparent; overflow: hidden; }
 html[data-theme="dark"] .arc-gs i { background: rgba(255,255,255,.08); }
+
+/* ==========================================================
+   🌍 বাস্তব জীবনে শব্দ — লেসন পেজের কার্ড + স্লাইডার পেজ (pages/examples.js)
+   ========================================================== */
+.lm-ex { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin: 0 0 14px; padding: 14px 16px; border: 0; border-radius: 18px; cursor: pointer; font: inherit; color: #fff;
+  background: linear-gradient(120deg, #2F62E0 0%, #4F8CFF 55%, #5CC8FF 100%); box-shadow: 0 14px 30px -14px #2f62e0; position: relative; overflow: hidden; transition: transform .15s; }
+.lm-ex:hover { transform: translateY(-2px); }
+.lm-ex:after { content: ""; position: absolute; right: -30px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.lm-ex-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; background: rgba(255,255,255,.2); flex: none; }
+.lm-ex-t { flex: 1; min-width: 0; } .lm-ex-t b { display: block; font-size: 16px; } .lm-ex-t small { display: block; font-size: 12.5px; opacity: .9; margin-top: 2px; }
+.lm-ex-go { font-size: 20px; font-weight: 800; position: relative; z-index: 1; }
+
+.exs { max-width: 720px; margin: 0 auto; padding-bottom: 20px; }
+.exs-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.exs-top .bk { margin: 0 !important; }
+.exs-tg { border: 0; cursor: pointer; font: 700 13px var(--font); padding: 8px 14px; border-radius: 20px; color: var(--vio); background: color-mix(in srgb, var(--vio) 12%, transparent); }
+.exs-h { font-size: clamp(24px, 5vw, 32px) !important; margin: 12px 0 2px; }
+.exs-sub { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.exs-dots { display: flex; gap: 6px; margin-bottom: 12px; }
+.exs-dots button { flex: 1; height: 6px; border: 0; padding: 0; border-radius: 6px; cursor: pointer; background: color-mix(in srgb, var(--vio) 16%, transparent); transition: background .2s; }
+.exs-dots button.on { background: linear-gradient(90deg, var(--vio2), var(--navy2)); }
+/* স্লাইডার: আঙুলে সোয়াইপ (scroll-snap) */
+.exs-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; -webkit-overflow-scrolling: touch; border-radius: 24px; }
+.exs-track::-webkit-scrollbar { display: none; }
+.exs-slide { flex: 0 0 100%; scroll-snap-align: start; padding: 2px; }
+.exs-card { border-radius: 24px; padding: 18px; background: var(--glass); -webkit-backdrop-filter: blur(var(--g-blur)) saturate(1.5); backdrop-filter: blur(var(--g-blur)) saturate(1.5); box-shadow: inset 0 1px 0 var(--glint), var(--gshadow); }
+.exs-head { display: flex; gap: 16px; align-items: center; padding-bottom: 14px; margin-bottom: 8px; border-bottom: 1px dashed color-mix(in srgb, var(--vio) 25%, transparent); }
+.exs-pic { width: 112px; height: 112px; flex: none; border-radius: 20px; overflow: hidden; background: #fff; display: grid; place-items: center; box-shadow: 0 10px 22px -12px #1b3e8c66; }
+.exs-pic picture, .exs-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.exs-pic.emo { font-size: 40px; }
+.exs-w { min-width: 0; }
+.exs-word { display: flex; align-items: center; gap: 8px; }
+.exs-word b { font: 700 clamp(26px, 6vw, 34px)/1.1 var(--serif, Georgia, serif); letter-spacing: -.3px; word-break: break-word; }
+.exs-pos { font-size: 12.5px; color: var(--muted); font-style: italic; }
+.exs-bn { font-size: 17px; font-weight: 700; color: var(--vio); margin-top: 2px; }
+.exs-ph { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.exs-say { border: 0; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; font-size: 17px; background: color-mix(in srgb, var(--vio) 12%, transparent); flex: none; }
+.exs-say.sm { width: 34px; height: 34px; font-size: 15px; }
+.exs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.exs-it { display: flex; align-items: flex-start; gap: 12px; padding: 11px 8px; border-radius: 14px; transition: background .15s; }
+.exs-it:hover { background: color-mix(in srgb, var(--vio) 6%, transparent); }
+.exs-no { width: 26px; height: 26px; border-radius: 9px; flex: none; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--vio2), var(--navy2)); margin-top: 2px; }
+.exs-tx { flex: 1; min-width: 0; }
+.exs-tx .en { margin: 0; font: 500 16.5px/1.5 var(--serif, Georgia, serif); }
+.exs-tx .en mark { background: linear-gradient(transparent 55%, color-mix(in srgb, #ffcf5a 75%, transparent) 55%); color: inherit; font-weight: 700; padding: 0 2px; }
+.exs-tx .bn { margin: 3px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; transition: filter .2s, opacity .2s; }
+.exs.hide-bn .exs-it .bn { filter: blur(6px); opacity: .55; user-select: none; }
+.exs.hide-bn .exs-it { cursor: pointer; }
+.exs.hide-bn .exs-it.show .bn { filter: none; opacity: 1; }
+.exs-soon { margin: 10px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+.exs-nav { position: sticky; bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 8px; border-radius: 20px;
+  background: color-mix(in srgb, var(--glass) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--gshadow); }
+.exs-arrow { width: 52px; height: 48px; border-radius: 14px; border: 0; cursor: pointer; font-size: 20px; font-weight: 800; color: var(--vio); background: color-mix(in srgb, var(--vio) 12%, transparent); }
+.exs-arrow.p { color: #fff; background: linear-gradient(135deg, var(--vio2), var(--navy2)); }
+.exs-arrow:disabled { opacity: .35; cursor: default; }
+.exs-pos-n { flex: 1; text-align: center; font-size: 14px; color: var(--muted); } .exs-pos-n b { color: var(--ink); font-family: var(--serif, Georgia, serif); }
+@media (max-width: 640px) {
+  .exs-nav { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .exs-pic { width: 88px; height: 88px; }
+  .exs-card { padding: 14px; }
+  .exs-tx .en { font-size: 15.5px; }
+}

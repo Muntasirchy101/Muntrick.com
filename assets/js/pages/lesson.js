@@ -13,6 +13,7 @@ import { stepsDone, isStepOpen } from '../core/access.js';
 import { carryOverWords } from './quiz.js';
 import { bossOf } from './games.js';
 import { LESSON_GAMES } from './arcade.js';
+import { exampleCount } from './examples.js';
 import { tr } from '../core/lang.js';
 import { registerActions } from '../core/actions.js';
 import { CONFIG } from '../config.js';
@@ -57,12 +58,25 @@ export function lessonPage(n) {
   <h1 class="lm-h">${esc(l.title)}<small>Lesson ${n} · ${tr(bnNum(N) + 'টি শব্দ', N + ' words')}</small></h1>
   <div class="lm-prog"><div class="bar"><i style="width:${Math.round(doneCount / 6 * 100)}%"></i></div><span>${bnNum(doneCount)}/${bnNum(6)}</span></div>
   ${hasVid ? `<div class="lm-vid">${videoSlot(l.video, 'Lesson ' + n + ' — ' + l.title, 'big', l.video_lock, l.video_poster, l.video_file)}</div>` : ''}
+  <button class="lm-ex" data-action="nav.go" data-to="lesson-${n}-examples">
+    <span class="lm-ex-ic">🌍</span>
+    <span class="lm-ex-t"><b>${tr('বাস্তব জীবনে শব্দগুলো দেখো', 'See the words in real life')}</b><small id="lm-ex-c">${tr(`প্রতিটা শব্দ ১০টা উদাহরণে · সোয়াইপ করে পড়ো`, 'Each word in 10 examples · swipe to read')}</small></span>
+    <span class="lm-ex-go">→</span>
+  </button>
   <ol class="lm-steps">${STEPS.map(row).join('')}</ol>
   ${carry ? `<p class="lm-note">🔁 ${tr(`আগের ${bnNum(carry)}টি শব্দও এই লেসনে ঝালাই হবে`, `${carry} earlier words will be revised here too`)}</p>` : ''}
   <div class="lm-extra">
     <button class="lm-link" data-action="${isStepOpen(n, 1) ? 'nav.go' : 'lesson.locked'}" data-to="lesson-${n}-duel">⚔️ ${tr('বন্ধুর সাথে ডুয়েল', 'Duel a friend')}</button>
     ${p.passed && next ? `<button class="btn p" data-action="nav.go" data-to="lesson-${next.n}">${tr('পরের লেসন', 'Next lesson')} →</button>` : ''}
   </div></div>`);
+  // কতগুলো শব্দের ১০টা উদাহরণ লেখা আছে — কার্ডের ছোট লেখায় দেখানো
+  exampleCount(n).then(c => {
+    const el = document.getElementById('lm-ex-c');
+    if (!el) return;
+    el.textContent = c >= l.words.length ? tr(`${bnNum(c)}টি শব্দ × ১০টি বাস্তব উদাহরণ · সোয়াইপ করে পড়ো`, `${c} words × 10 real examples · swipe to read`)
+      : c ? tr(`${bnNum(c)}টি শব্দের ১০টা করে উদাহরণ · বাকিগুলো শিগগিরই`, `${c} words have 10 examples · more coming soon`)
+      : tr('প্রতিটা শব্দ উদাহরণসহ · ১০টা করে উদাহরণ শিগগিরই আসছে', 'Each word with an example · 10 examples coming soon');
+  });
 }
 
 registerActions({

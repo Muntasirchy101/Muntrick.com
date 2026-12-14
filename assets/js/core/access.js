@@ -73,7 +73,7 @@ export function isStepOpen(n, step) {
   return stepsDone(n).slice(0, Math.min(step, 5)).every(Boolean);
 }
 
-export const STEP_INDEX = { flash: 0, story: 1, fill: 2, spell: 3, storm: 4, boss: 5, exam: 5, duel: 1, board: 0 };
+export const STEP_INDEX = { examples: 0, flash: 0, story: 1, fill: 2, spell: 3, storm: 4, boss: 5, exam: 5, duel: 1, board: 0 };
 
 /** Lesson numbers in order (for "next lesson" buttons). */
 export const lessonNumbers = () => content.lessons.map(l => l.n);
