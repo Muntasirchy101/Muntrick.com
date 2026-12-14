@@ -30,40 +30,75 @@ const emptyState = () => ({
 });
 
 export let state = emptyState();
-let storageKey = 'wordsmith.progress';
+
+/* ----------------------------------------------------------
+   অগ্রগতি যেন কোনো আপডেটে হারিয়ে না যায়:
+   • সেভের চাবি (key) এখন স্থায়ী — 'muntrick.progress.<mode>'। নতুন আপডেটে
+     এই নাম আর কখনো বদলানো হবে না।
+   • আগের চাবিতে (wordsmith.progress.v6.*) অগ্রগতি থাকলে প্রথমবার নিজে থেকেই
+     নতুন চাবিতে কপি হয় — পয়েন্ট, শেষ করা লেসন, আনলক সব থাকে।
+   • ডেটার গঠন বদলাতে হলে চাবি না বদলে SCHEMA বাড়িয়ে migrate()-এ রূপান্তর লিখুন।
+   • প্রতিবার সেভে একটা ব্যাকআপ কপিও থাকে (.bak) — মূল কপি নষ্ট হলে সেখান থেকে ফেরে।
+   ---------------------------------------------------------- */
+const SCHEMA = 1;
+const LEGACY = mode => ['wordsmith.progress.v6.' + mode];   // আগের সংস্করণের চাবি
+let storageKey = 'muntrick.progress';
 let remoteSaver = null;           // set by auth.js when the user is logged in
 const listeners = new Set();
 
-let baseKey = 'wordsmith.progress';
+let baseKey = 'muntrick.progress';
+let legacyBase = [];
+
+/** ভবিষ্যতের গঠন-পরিবর্তন এখানে (পুরনো ডেটা মুছে না ফেলে রূপান্তর) */
+function migrate(s) {
+  s = { ...emptyState(), ...s };
+  // উদাহরণ: if ((s.schema || 0) < 2) { … }
+  s.schema = SCHEMA;
+  return s;
+}
+
+/** পুরনো চাবি থেকে নতুন চাবিতে একবার কপি (নতুন চাবিতে কিছু না থাকলে) */
+function adopt(newKey, oldKeys) {
+  try {
+    if (localStorage.getItem(newKey)) return;
+    for (const k of oldKeys) {
+      const v = localStorage.getItem(k);
+      if (v) { localStorage.setItem(newKey, v); return; }
+    }
+  } catch { /* ignore */ }
+}
 
 /** Different modes (student / preview / owner) keep separate progress. */
 export function initStore(mode) {
-  baseKey = storageKey = 'wordsmith.progress.v6.' + mode; // v6: লেসনের নতুন ক্রম, তাই অগ্রগতি নতুন করে
+  baseKey = storageKey = 'muntrick.progress.' + mode;
+  legacyBase = LEGACY(mode);
+  adopt(storageKey, legacyBase);
   loadKey();
 }
+function readKey(k) {
+  try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' ? v : null; } catch { return null; }
+}
 function loadKey() {
-  state = emptyState();
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
-    if (saved) state = { ...emptyState(), ...saved };
-  } catch { /* storage unavailable — keep in memory */ }
+  const saved = readKey(storageKey) || readKey(storageKey + '.bak');
+  state = saved ? migrate(saved) : emptyState();
 }
 
 /** লগইন করা ব্যবহারকারীর নিজের অগ্রগতি (একই ব্রাউজারে একাধিক অ্যাকাউন্ট আলাদা থাকে)।
  *  প্রথমবার লগইনে আগের (লগইন ছাড়া) অগ্রগতি তার অ্যাকাউন্টে চলে যায়। */
 export function useUser(id) {
   storageKey = id ? baseKey + '.u.' + id : baseKey;
-  try {
-    if (id && !localStorage.getItem(storageKey) && localStorage.getItem(baseKey)) {
-      localStorage.setItem(storageKey, localStorage.getItem(baseKey));
-    }
-  } catch { /* ignore */ }
+  if (id) adopt(storageKey, [...legacyBase.map(k => k + '.u.' + id), baseKey, ...legacyBase]);
   loadKey();
   listeners.forEach(fn => fn(state));
 }
 
 export function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* ignore */ }
+  state.schema = SCHEMA;
+  try {
+    const json = JSON.stringify(state);
+    localStorage.setItem(storageKey, json);
+    localStorage.setItem(storageKey + '.bak', json);
+  } catch { /* ignore */ }
   if (remoteSaver) remoteSaver(state);
   listeners.forEach(fn => fn(state));
 }
@@ -73,7 +108,7 @@ export const setRemoteSaver = fn => { remoteSaver = fn; };
 
 /** Replace the whole state (used after loading progress from the database). */
 export function replaceState(next) {
-  state = { ...emptyState(), ...next };
+  state = migrate(next || {});
   save();
 }
 

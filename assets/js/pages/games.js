@@ -8,6 +8,7 @@
    #lesson-N-duel   ⚔️ বন্ধুর সাথে ডুয়েল (একই ফোনে পালা করে)
    #lesson-N-board  🏆 লিডারবোর্ড
    ========================================================== */
+import { similarWords } from '../core/similar.js';
 import { esc, shuffle, bnNum, fmtTime, toast, $, $$ } from '../core/utils.js';
 import { render, addPoints, confetti, scoreRing } from '../core/ui.js';
 import { state, save, lessonProgress, markWrong, markRight, markDayActive } from '../core/store.js';
@@ -30,7 +31,7 @@ const first = s => String(s).split(/[,;]/)[0].trim();
 
 /** 4 options question: w2bn (word → meaning) or bn2w (meaning → word) */
 function mcq(w, type, src) {
-  const others = shuffle(src.filter(x => x.word !== w.word)).slice(0, 3);
+  const others = similarWords(w, 3, [...src, ...allWords()]);   // কাছাকাছি অর্থের ভুল অপশন
   const opts = shuffle([w, ...others]);
   return type === 'w2bn'
     ? { w, q: `<div class="g-q serif">${esc(w.word)}</div>`, opts: opts.map(o => ({ t: first(o.bn), ok: o === w, bn: 1 })) }

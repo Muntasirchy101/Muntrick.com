@@ -7,6 +7,7 @@
    প্রশ্নের ধরন: w2bn (শব্দ→বাংলা), bn2w (বাংলা→শব্দ),
                  sentence (খালি জায়গা), kw2w (Keyword→শব্দ)
    ========================================================== */
+import { similarWords } from '../core/similar.js';
 import { esc, shuffle, toast, blankify, memoryLinkHtml, $, $$ } from '../core/utils.js';
 import { render, addPoints, confetti, scoreRing } from '../core/ui.js';
 import { state, save, lessonProgress, markWrong, markRight, srsStart, srsDone, markDayActive } from '../core/store.js';
@@ -30,6 +31,9 @@ let timerId = null;
  *  ২) "ঝালাই" শব্দ — ১, ৩, ৭ ও ১৫ লেসন আগের লেসন থেকে (max RECALL_PER_LESSON)
  *  ঝালাই শব্দগুলো প্রতি লেসনে নির্দিষ্ট (একই লেসনে ফ্লাশকার্ড/কুইজ/পরীক্ষায় একই থাকে)। */
 export function carryOverWords(n) {
+  // মোট কার্ড সর্বোচ্চ LESSON_CARD_MAX (১২): লেসনের ১০টা + বড়জোর ২টা আগের শব্দ
+  const own = content.lessons.find(x => x.n === n)?.words.length || 10;
+  const room = Math.max(0, (CONFIG.LESSON_CARD_MAX ?? 12) - own);
   const wrong = shuffle(Object.keys(state.wrong).map(findWord).filter(w => w && w._n < n))
     .slice(0, CONFIG.CARRY_OVER_MAX)
     .map(w => ({ ...w, _carry: true }));
@@ -44,7 +48,13 @@ export function carryOverWords(n) {
     taken.add(w.word);
     recall.push({ ...w, _n: l.n, _ch: l.ch, _recall: true });
   }
-  return [...wrong, ...recall];
+  // পালা করে: ভুল শব্দ, ঝালাই শব্দ, ভুল, ঝালাই… — জায়গা যতটুকু আছে
+  const out = [];
+  for (let i = 0; out.length < room && (i < wrong.length || i < recall.length); i++) {
+    if (wrong[i] && out.length < room) out.push(wrong[i]);
+    if (recall[i] && out.length < room) out.push(recall[i]);
+  }
+  return out;
 }
 
 export function stopTimer() {
@@ -54,8 +64,8 @@ export function stopTimer() {
 
 /* ---------- Question builder ---------- */
 function makeQuestion(w, type, pool) {
-  const source = pool.length > 4 ? pool : allWords();
-  const options = shuffle([w, ...shuffle(source.filter(x => x.word !== w.word)).slice(0, 3)]);
+  // ভুল অপশন = কাছাকাছি অর্থের শব্দ (লেসনের + পুরো কোর্সের শব্দ থেকে) — আন্দাজে পারা যাবে না
+  const options = shuffle([w, ...similarWords(w, 3, [...pool, ...allWords()])]);
   const opt = field => options.map(o => ({ text: o[field], correct: o.word === w.word, isWord: field === 'word' }));
 
   switch (type) {
@@ -89,11 +99,9 @@ const MID_TYPES = ['w2bn_h', 'def2w', 'sent_h', 'usage'];
 const ADV_TYPES = ['t_bn2w', 't_fill', 't_en2w'];
 const norm = s => String(s || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
 
-/** কাছাকাছি ভুল অপশন: আগে একই parts of speech, তারপর একই প্রথম অক্ষর — যাতে আন্দাজে মেলানো না যায় */
+/** কাছাকাছি অর্থের ভুল অপশন (core/similar.js) — যাতে আন্দাজে মেলানো না যায় */
 function hardDistractors(w, n, pool) {
-  const src = [...new Map([...pool, ...allWords()].map(x => [x.word, x])).values()].filter(x => x.word !== w.word);
-  const score = x => (x.pos === w.pos ? 2 : 0) + (x.word[0] === w.word[0] ? 1 : 0) + Math.random();
-  return src.sort((a, b) => score(b) - score(a)).slice(0, n);
+  return similarWords(w, n, [...pool, ...allWords()]);
 }
 
 function makeExamQuestion(w, type, pool) {
