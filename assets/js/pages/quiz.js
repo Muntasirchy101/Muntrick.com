@@ -158,6 +158,56 @@ export function startSynAnt(n) {
   startQuiz({ mode: 'synant', n, list: shuffle(list.slice(0, 30)) });
 }
 
+/** ১৫টি মেলানো প্রশ্ন: প্রতিটায় ৪টি শব্দ, শব্দগুলো ঘুরে ঘুরে ভিন্ন ভিন্ন জোড়ায় আসে */
+function matchRounds(words, rounds) {
+  const out = [];
+  let bag = [];
+  for (let r = 0; r < rounds; r++) {
+    const g = [];
+    while (g.length < Math.min(4, words.length)) {
+      if (!bag.length) bag = shuffle([...words]);
+      const w = bag.shift();
+      if (!g.some(x => x.word === w.word)) g.push(w); else bag.push(w);
+    }
+    out.push(g);
+  }
+  return out;
+}
+
+/** বাক্যে ব্যবহার (মিশ্র): সঠিক উত্তর কখনো শব্দটাই, প্রায়ই তার সমার্থক শব্দ;
+ *  ভুল অপশনে বিপরীতার্থক শব্দ ফাঁদ হিসেবে থাকে — তাই সরাসরি ফ্লাশকার্ডের শব্দ খুঁজে পার পাওয়া যায় না */
+// উদাহরণ-বাক্যের অর্থে কোন সমার্থক শব্দটা খাপ খায় (সূচক); -1 = এই বাক্যে কোনোটাই খাপ খায় না
+const SYN_FIT = { partial: 1, treasure: -1, treacherous: 1, disinterest: 1, aligned: 1, patents: -1, malignant: 1,
+  steadfast: 1, entity: 1, mature: 1, meddling: -1, persist: 1, factual: -1, subtle: 1, handy: 1, austerity: -1,
+  chunk: -1, passable: -1, macro: -1, abreast: -1, vestigial: 1, normative: 1, mainstream: -1, obsess: -1,
+  harmony: -1, dubious: 1, citations: 1, quixotic: 1, acerbic: 1, misnomer: -1, scrupulous: 1, digress: -1,
+  fusion: 1, uncanny: 1, auditory: 1, stigmatize: -1, coward: -1 };
+
+function sentSynAnt(w, pool) {
+  const b = blankify(w.ex, w.word);
+  const exact = b.answer.toLowerCase() === w.word.toLowerCase();   // বাক্যে রূপ বদলালে (-s, -ed) সমার্থক বসানো যায় না
+  const fit = SYN_FIT[w.word] ?? 0;
+  let synPick = exact && fit >= 0 && w.syn?.[fit] ? w.syn[fit] : null;
+  // a/an মিলতে হবে: "an acute" → "an severe" হবে না
+  const art = (w.ex.match(new RegExp('\\b(an?)\\s+' + b.answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i')) || [])[1];
+  if (synPick && art && (art.toLowerCase() === 'an') !== /^[aeiou]/i.test(synPick[0])) synPick = null;
+  const useSyn = !!synPick && Math.random() < 0.65;
+  const correct = useSyn ? { text: synPick[0], bn: synPick[1] } : { text: b.answer, bn: w.bn };
+  const opts = [{ ...correct, correct: true }];
+  if (w.ant?.length) { const a = w.ant[Math.floor(Math.random() * w.ant.length)]; opts.push({ text: a[0], bn: a[1], correct: false }); }
+  const sims = hardDistractors(w, 8, pool);
+  for (const x of sims) {
+    if (opts.length >= 4) break;
+    // সমার্থক-মোডে ভুল অপশনগুলোও অন্য শব্দের সমার্থক — দেখতে একই রকম লাগে
+    const alt = useSyn && x.syn?.length ? x.syn[Math.floor(Math.random() * x.syn.length)] : [x.word, x.bn];
+    if (opts.some(o => o.text.toLowerCase() === alt[0].toLowerCase()) || (w.syn || []).some(sy => sy[0] === alt[0])) continue;
+    opts.push({ text: alt[0], bn: alt[1], correct: false });
+  }
+  return { w, type: 'sent_sa', fill: correct.text, explainSA: true,
+    options: shuffle(opts).map(o => ({ ...o, isWord: true })),
+    prompt: `<div class="lbl">${tr('খালি জায়গায় সবচেয়ে উপযুক্ত শব্দ বাছো (সমার্থক শব্দও হতে পারে)', 'Pick the best word for the gap (it may be a synonym)')}</div><div class="qs">${b.html}</div>` };
+}
+
 /** ১০টা শব্দ → ৪, ৩, ৩ এভাবে ভাগ */
 function groupsOf(arr) {
   const k = Math.ceil(arr.length / 4), out = [];
@@ -266,8 +316,8 @@ export function startQuiz(o) {
   else if (o.mode === 'exam' && o.boss && o.n <= (CONFIG.NEW_BOSS_MAX || 0)) {
     // নতুন ফাইনাল বস (১–২০): প্রথমে ১৫টি শব্দ–সংজ্ঞা মেলানো, তারপর ১৫টি বাক্যে ব্যবহার
     const fifteen = bossWords(o.n, o.list, 15);
-    const matches = groupsOf(shuffle(fifteen)).map(matchQuestion);
-    const sents = shuffle(fifteen).map(w => makeExamQuestion(w, w.ex ? 'sent_h' : 'def2w', [...pool, ...fifteen]));
+    const matches = matchRounds(fifteen, 15).map(g => ({ ...matchQuestion(g), weight: 1 }));
+    const sents = shuffle(fifteen).map(w => w.ex ? sentSynAnt(w, [...pool, ...fifteen]) : makeExamQuestion(w, 'def2w', [...pool, ...fifteen]));
     questions = [...matches, ...sents];
     o._round1 = Infinity;
   }
@@ -373,15 +423,16 @@ function settleMatch(el, { timeout } = {}) {
   document.querySelectorAll('.mt-chip').forEach(c => { c.disabled = true; });
   const go = document.getElementById('mt-go'); if (go) go.remove();
   const fb = $('#feedback');
-  const okN = q.group.length - wrongW.length;
+  const perPair = (q.weight || 1) > 1;   // পুরনো ফরম্যাট: প্রতি জোড়ায় নম্বর; নতুন: পুরো প্রশ্ন ঠিক হলে ১
+  const okN = perPair ? q.group.length - wrongW.length : (allOk ? 1 : 0);
   quiz.score += okN;
   if (allOk) {
-    if (quiz.timed && quiz.qTotal) quiz.timeBonus += (quiz.qLeft / quiz.qTotal) * q.group.length;
+    if (quiz.timed && quiz.qTotal) quiz.timeBonus += (quiz.qLeft / quiz.qTotal) * (q.weight || 1);
     fb.innerHTML = `✅ ${tr('সবগুলো ঠিক!', 'All correct!')}`;
     if (quiz.boss) { $('#boss-ava')?.classList.add('hit'); const hp = $('.boss-hp i'); if (hp) hp.style.width = (1 - quiz.score / quiz.units) * 100 + '%'; }
   } else {
     wrongW.forEach(w => { quiz.wrongs.push(w); markWrong(w.word); });
-    if (quiz.boss) { quiz.hearts -= wrongW.length; const h = $('.boss-hearts'); if (h) h.innerHTML = '❤️'.repeat(Math.max(0, quiz.hearts)) + '🖤'.repeat(quiz.maxHearts - Math.max(0, quiz.hearts)); document.querySelector('.qcard')?.classList.add('hurt'); }
+    if (quiz.boss) { quiz.hearts -= perPair ? wrongW.length : 1; const h = $('.boss-hearts'); if (h) h.innerHTML = '❤️'.repeat(Math.max(0, quiz.hearts)) + '🖤'.repeat(quiz.maxHearts - Math.max(0, quiz.hearts)); document.querySelector('.qcard')?.classList.add('hurt'); }
     if (okN && quiz.boss) { const hp = $('.boss-hp i'); if (hp) hp.style.width = (1 - quiz.score / quiz.units) * 100 + '%'; }
     fb.innerHTML = `${timeout ? '⏰ ' + tr('সময় শেষ!', 'Time up!') + ' ' : '❌ '}${tr(`${wrongW.length}টি ভুল জোড়া — সঠিকগুলো দেখে নাও:`, `${wrongW.length} wrong — check the right pairs:`)}
       <div class="xp-list">${wrongW.map(explainCard).join('')}</div>`;
@@ -455,7 +506,7 @@ function settle(correct, el, { ev, given, timeout } = {}) {
     else if (quiz.mode !== 'exam') earnPractice(CONFIG.POINTS.PRACTICE_CORRECT, ev);
     if (quiz.mode === 'review' || w._carry) markRight(w.word);
     if (quiz.tally && w._rn) { const t = quiz.tally[w._rn] = quiz.tally[w._rn] || [0, 0]; t[0]++; t[1]++; }
-    fb.innerHTML = `✅ সঠিক! <b class="serif">${esc(w.word)}</b> = ${esc(w.bn)}${q.explainSA ? synAntHtml(w, { compact: true }) : ''}`;
+    fb.innerHTML = `✅ সঠিক! ${q.type === 'sent_sa' && q.fill.toLowerCase() !== w.word.toLowerCase() ? `<b class="serif">${esc(q.fill)}</b> ≈ ` : ''}<b class="serif">${esc(w.word)}</b> = ${esc(w.bn)}${q.explainSA ? synAntHtml(w, { compact: true }) : ''}`;
     if (quiz.boss) { const a = $('#boss-ava'); a?.classList.add('hit'); const hp = $('.boss-hp i'); if (hp) hp.style.width = (1 - quiz.score / quiz.units) * 100 + '%'; }
   } else {
     el?.classList.add('bad');
@@ -464,10 +515,10 @@ function settle(correct, el, { ev, given, timeout } = {}) {
     if (quiz.tally && w._rn) { const t = quiz.tally[w._rn] = quiz.tally[w._rn] || [0, 0]; t[1]++; }
     if (quiz.boss) { quiz.hearts--; const h = $('.boss-hearts'); if (h) h.innerHTML = '❤️'.repeat(Math.max(0, quiz.hearts)) + '🖤'.repeat(quiz.maxHearts - Math.max(0, quiz.hearts)); document.querySelector('.qcard')?.classList.add('hurt'); }
     const right = q.options?.find(o => o.correct);
-    fb.innerHTML = `${timeout ? '⏰ ' + tr('সময় শেষ!', 'Time up!') : '❌'} ${tr('সঠিক উত্তর', 'Answer')}: <b class="serif">${esc(q.type === 'synant' ? right.text + ' (' + right.bn + ')' : q.fill || w.word)}</b>${explainCard(w)}`;
+    fb.innerHTML = `${timeout ? '⏰ ' + tr('সময় শেষ!', 'Time up!') : '❌'} ${tr('সঠিক উত্তর', 'Answer')}: <b class="serif">${esc(q.type === 'synant' || q.type === 'sent_sa' ? right.text + ' (' + right.bn + ')' : q.fill || w.word)}</b>${q.type === 'sent_sa' && q.fill.toLowerCase() !== w.word.toLowerCase() ? ` — <b class="serif">${esc(w.word)}</b>-এর সমার্থক` : ''}${explainCard(w)}`;
   }
 
-  if (q.type === 'synant' && q.options) $$('.opt').forEach((b, j) => { b.innerHTML = `${esc(q.options[j].text)} <small>${esc(q.options[j].bn)}</small>`; });
+  if ((q.type === 'synant' || q.type === 'sent_sa') && q.options) $$('.opt').forEach((b, j) => { b.innerHTML = `${esc(q.options[j].text)} <small>${esc(q.options[j].bn)}</small>`; });
   afterAnswer(correct);
 }
 
