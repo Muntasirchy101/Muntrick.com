@@ -194,14 +194,20 @@ function sentSynAnt(w, pool) {
   const useSyn = !!synPick && Math.random() < 0.65;
   const correct = useSyn ? { text: synPick[0], bn: synPick[1] } : { text: b.answer, bn: w.bn };
   const opts = [{ ...correct, correct: true }];
-  if (w.ant?.length) { const a = w.ant[Math.floor(Math.random() * w.ant.length)]; opts.push({ text: a[0], bn: a[1], correct: false }); }
-  const sims = hardDistractors(w, 8, pool);
-  for (const x of sims) {
-    if (opts.length >= 4) break;
-    // সমার্থক-মোডে ভুল অপশনগুলোও অন্য শব্দের সমার্থক — দেখতে একই রকম লাগে
-    const alt = useSyn && x.syn?.length ? x.syn[Math.floor(Math.random() * x.syn.length)] : [x.word, x.bn];
-    if (opts.some(o => o.text.toLowerCase() === alt[0].toLowerCase()) || (w.syn || []).some(sy => sy[0] === alt[0])) continue;
-    opts.push({ text: alt[0], bn: alt[1], correct: false });
+  if (w.dis?.length) {
+    // হাতে বাছাই করা ৩টি ভুল অপশন: দেখতে/শুনতে কাছাকাছি, কিন্তু এই বাক্যে অর্থ বা ব্যাকরণে কোনোভাবেই বসে না
+    // উত্তর সমার্থক হলে ৩টা কাছাকাছি-বানানের শব্দের ভিড়ে সেটাই আলাদা চোখে পড়ত — তাই তখন ১টা এই শব্দের, ২টা অন্য শব্দের ফাঁদ
+    const others = shuffle(pool.filter(x => x.word !== w.word && x.dis?.length)).slice(0, 2).map(x => x.dis[Math.floor(Math.random() * x.dis.length)]);
+    const picks = useSyn ? [shuffle([...w.dis])[0], ...others] : w.dis;
+    for (const [t, bn] of picks) if (opts.length < 4 && !opts.some(o => o.text.toLowerCase() === t.toLowerCase())) opts.push({ text: t, bn, correct: false });
+    for (const [t, bn] of w.dis) if (opts.length < 4 && !opts.some(o => o.text.toLowerCase() === t.toLowerCase())) opts.push({ text: t, bn, correct: false });
+  } else {
+    // ব্যাকআপ: অন্য শব্দ (বিপরীত শব্দ নয় — বিপরীত শব্দ অনেক সময় বাক্যে বসে যায়)
+    for (const x of hardDistractors(w, 8, pool)) {
+      if (opts.length >= 4) break;
+      if (opts.some(o => o.text.toLowerCase() === x.word.toLowerCase()) || (w.syn || []).some(sy => sy[0] === x.word) || (w.ant || []).some(a => a[0] === x.word)) continue;
+      opts.push({ text: x.word, bn: x.bn, correct: false });
+    }
   }
   return { w, type: 'sent_sa', fill: correct.text, explainSA: true,
     options: shuffle(opts).map(o => ({ ...o, isWord: true })),
