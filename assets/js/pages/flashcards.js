@@ -3,6 +3,7 @@
    সামনে: ছবি, শব্দ, IPA, 🇬🇧/🇺🇸 উচ্চারণ
    পেছনে: বাংলা/ইংরেজি অর্থ, Keyword, Memory Link, Phrase, Example
    ========================================================== */
+import { synAntHtml } from '../core/synant.js';
 import { esc, toast, memoryLinkHtml, $ } from '../core/utils.js';
 import { render, addPoints } from '../core/ui.js';
 import { state, save, lessonProgress, markWrong } from '../core/store.js';
@@ -70,6 +71,7 @@ function draw() {
             <div class="serif">${memoryLinkHtml(w.link)}</div><div class="tbn">${esc(w.link_bn)}</div></div>
           ${w.img ? picture(w, 'bimg') : w.art ? `<div class="bart">${artSvg(w.art, w.word)}</div>` : ''}
         </div>
+        ${synAntHtml(w)}
         <div class="row"><div class="lbl">Category phrase</div><b class="serif">${esc(w.phrase)}</b> <span class="tbn">— ${esc(w.phrase_bn)}</span></div>
         <div class="row"><div class="lbl">Example
             <button class="vbl" data-action="voice.text" data-text="${esc(w.ex)}" data-accent="uk">🇬🇧 শুনুন</button>

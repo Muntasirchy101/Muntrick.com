@@ -15,6 +15,7 @@ import { isLessonOpen } from './access.js';
 import { lessonProgress } from './store.js';
 import { sayWord } from './voice.js';
 import { go } from './router.js';
+import { synAntHtml } from './synant.js';
 
 const RECENT_KEY = 'muntrick.search.recent';
 let words = [];
@@ -150,6 +151,7 @@ export function openWordCard(word) {
           <p class="ssm-en">${esc(w.en || '')}</p>
           ${w.trigger ? `<div class="ssm-kw"><span>🔑 Keyword</span> <b>${esc(w.trigger)}</b> <em>= ${esc(w.kbn || '')}</em></div>` : ''}
           ${w.link ? `<div class="ssm-link"><span>🧠 Memory link</span><div>${memoryLinkHtml(w.link)}</div><small>${esc(w.link_bn || '')}</small></div>` : ''}
+          ${synAntHtml(w, { compact: true })}
           ${w.ex ? `<div class="ssm-ex"><span>💬 উদাহরণ</span><div>${esc(w.ex)}</div><small>${esc(w.ex_bn || '')}</small></div>` : ''}
         </div>
       </div>
