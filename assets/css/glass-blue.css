@@ -1104,3 +1104,8 @@ html[data-theme="dark"] .xp-card { background: rgba(111,155,255,.1); border-colo
 html[data-theme="dark"] .mt-slot { background: rgba(255,255,255,.04); color: #c9d8ff; }
 html[data-theme="dark"] .mt-def { background: rgba(111,155,255,.12); }
 @media (max-width: 600px) { .mt-row { grid-template-columns: 38% 1fr; } .mt-chip { padding: 10px 14px; font-size: 15px; } .mt-def { font-size: 13.5px; } }
+/* অপশনাল ধাপ (সমার্থক/বিপরীতার্থক) */
+.lm-row.lm-opt { border: 1.5px dashed rgba(79,140,255,.35); background: linear-gradient(135deg, rgba(34,197,94,.06), rgba(239,68,68,.05)), var(--glass); }
+.lm-row.lm-opt .lm-n { background: linear-gradient(135deg, #22c55e, #ef4444); color: #fff; }
+.lm-tag { font-style: normal; font: 600 11px var(--font); margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(245,158,11,.18); color: #b45309; vertical-align: middle; }
+html[data-theme="dark"] .lm-tag { color: #fcd34d; }
