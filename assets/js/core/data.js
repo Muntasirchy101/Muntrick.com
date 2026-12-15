@@ -28,10 +28,12 @@ async function loadCourses() {
 export async function loadContent() {
   await loadCourses();
   const synReq = fetch('data/synant.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const disReq = fetch('data/distract.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const res = await fetch(CONFIG.DATA_URL + '?v=' + Date.now());
   if (!res.ok) throw new Error('data.json লোড হয়নি: ' + res.status);
   const d = await res.json();
   synant = await synReq;
+  distract = await disReq;
   base = Array.isArray(d) ? { chapters: {}, notices: [], lessons: d } : { ...base, ...d };
   try { custom = { ...custom, ...JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}') }; } catch { /* ignore */ }
   merge();
@@ -39,6 +41,8 @@ export async function loadContent() {
 
 /** সমার্থক/বিপরীতার্থক (data/synant.json): { word: { s: [[en, bn]…], a: [[en, bn]…] } } */
 let synant = {};
+/** বাক্য-প্রশ্নের হাতে বাছাই করা ভুল অপশন (data/distract.json): { word: [[en, bn] ×3] } — বাক্যে কোনোভাবেই বসে না, কিন্তু দেখতে কাছাকাছি */
+let distract = {};
 export const hasSynAnt = w => !!(synant[w.word] && (synant[w.word].s?.length || synant[w.word].a?.length));
 
 function merge() {
@@ -49,6 +53,7 @@ function merge() {
   for (const l of content.lessons) for (const w of l.words) {
     const x = synant[w.word];
     if (x) { w.syn = x.s || []; w.ant = x.a || []; if (x.f !== undefined) w.sfit = x.f; }
+    if (distract[w.word]) w.dis = distract[w.word];
   }
   content.notices = [...base.notices, ...custom.notices].sort((a, b) => b.date.localeCompare(a.date));
   content.version = base.version;
