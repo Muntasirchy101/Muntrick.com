@@ -44,7 +44,7 @@ export function lessonPage(n) {
   ];
   const okOf = i => i < 6 ? !!done[i] : !!p.passed;
   const nb = isNewBoss(n);
-  // ১–২০: বোমা গেম নেই (ধাপের সূচি একই থাকে, শুধু সারিটা লুকানো)
+  // সব লেসন: বোমা গেম নেই (ধাপের সূচি একই থাকে, শুধু সারিটা লুকানো)
   const visible = STEPS.map((s, i) => [s, i]).filter(([s]) => !(nb && s[0] === 'storm'));
   const doneCount = visible.filter(([, i]) => okOf(i)).length;
   const total = visible.length;

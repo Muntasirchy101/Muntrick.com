@@ -93,7 +93,7 @@ function lessonRoute(nStr, step) {
     case 'examples': return examplesPage(n);   // 🌍 বাস্তব জীবনের ১০টা উদাহরণ
     // ধাপ ৩–৫: নতুন লেভেল-আপ গেম (বেলুন, ব্রিজ, বোমা) — পুরনো fill/spell/storm গেম আর দেখানো হয় না
     case 'storm': if (isNewBoss(n)) return go(`lesson-${n}-boss`); return lessonGame(n, step);
-    case 'synant': return startSynAnt(n);   // ⇄ অপশনাল সমার্থক/বিপরীতার্থক পরীক্ষা (১–২০)
+    case 'synant': return startSynAnt(n);   // ⇄ অপশনাল সমার্থক/বিপরীতার্থক পরীক্ষা (সব লেসন)
     case 'fill': case 'spell': return lessonGame(n, step);
     case 'boss': case 'exam': return bossPage(n);
     case 'duel': return duelPage(n);

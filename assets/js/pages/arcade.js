@@ -84,7 +84,7 @@ export const LESSON_GAMES = {
 export function lessonGame(n, slot) {
   const g = LESSON_GAMES[slot], l = lessonByNo(n);
   const words = [...l.words, ...carryOverWords(n)].map(w => ({ word: w.word, pos: w.pos, bn: w.bn, en: w.en, ex: w.ex, n }));
-  const nxKey = g.next === 'storm' && isNewBoss(n) ? 'boss' : g.next;   // ১–২০: ব্রিজের পরেই বস
+  const nxKey = g.next === 'storm' && isNewBoss(n) ? 'boss' : g.next;   // সব লেসন: ব্রিজের পরেই বস
   const nx = LESSON_GAMES[nxKey];
   window.MT_ARCADE = {
     words,
