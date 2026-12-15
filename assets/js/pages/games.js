@@ -300,24 +300,18 @@ export function bossPage(n) {
   stopGameTimer();
   const l = lessonByNo(n);
   const [ic, bn, en] = bossOf(l);
-  const words = l.words.length + carryOverWords(n).length;
-  const nb = n <= (CONFIG.NEW_BOSS_MAX || 0);
-  const count = nb ? 30 : words * 2 + Math.ceil(words / 4);   // নতুন বস: ১৫ মেলানো + ১৫ বাক্য
-  const hearts = Math.floor(count * (1 - CONFIG.PASS_MARK)) + 1;
   const S = CONFIG.EXAM_SECS;
+  const H = CONFIG.BOSS_HEARTS || 3;
   render(`${back(n)}
   <div class="qcard center g-intro boss-intro">
     <div class="boss-ava">${ic}</div><h1>${tr(bn, en)}</h1>
-    <p>${tr(`লেসনের ফাইনাল টেস্ট — <b>${bnNum(count)}টি প্রশ্ন</b>, দুই রাউন্ডে। ভুল করলে বা সময় শেষ হলে একটা ❤️ যাবে। আপনার আছে <b>${bnNum(hearts)}টি ❤️</b>।`,
-      `The lesson's final test — <b>${count} questions</b> in two rounds. A wrong answer or a timeout costs a ❤️. You have <b>${hearts} ❤️</b>.`)}</p>
-    ${nb ? `<div class="ex-plan">
-      <div class="ex-r mid"><b>${tr('ধাপ ১ · শব্দ–সংজ্ঞা মেলানো', 'Part 1 · Match words to meanings')}</b><span>${tr('১৫টি প্রশ্ন — প্রতিটায় ৪টি শব্দ টেনে (বা ট্যাপ করে) ইংরেজি সংজ্ঞার পাশে বসাও। চারটাই ঠিক হলে তবেই সঠিক, বাংলা সাহায্য নেই', '15 questions — drag 4 words onto their English definitions each time; all four must be right, no Bangla help')}</span><i>⏱ ${bnNum(S.match || 30)} ${tr('সেকেন্ড/রাউন্ড', 'sec / round')}</i></div>
-      <div class="ex-r adv"><b>${tr('ধাপ ২ · বাক্যে ব্যবহার', 'Part 2 · Use in a sentence')}</b><span>${tr('১৫টি বাক্যের খালি জায়গায় সবচেয়ে উপযুক্ত শব্দ — উত্তর প্রায়ই শব্দটার সমার্থক, আর অপশনে বিপরীতার্থক শব্দ ফাঁদ হিসেবে থাকে', '15 fill-the-gap sentences — the answer is often a synonym, and an antonym sits in the options as a trap')}</span><i>⏱ ${bnNum(S.mid)} ${tr('সেকেন্ড/প্রশ্ন', 'sec / question')}</i></div>
-    </div>` : `<div class="ex-plan">
-      <div class="ex-r mid"><b>${tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}</b><span>${tr('🧩 শব্দ টেনে ইংরেজি সংজ্ঞার সাথে মেলানো · ✍️ বাক্যে সঠিক শব্দ · ⇄ সমার্থক/বিপরীতার্থক (ফাঁদসহ) · সঠিক বাক্য চেনা — বাংলা সাহায্য নেই', '🧩 Drag words onto English definitions · ✍️ fill the sentence · ⇄ synonym/antonym (with traps) · spot the correct sentence — no Bangla help')}</span><i>⏱ ${bnNum(S.mid)} ${tr('সেকেন্ড/প্রশ্ন', 'sec / question')} · 🧩 ${bnNum(S.match || 30)} ${tr('সেকেন্ড/রাউন্ড', 'sec / round')}</i></div>
-      <div class="ex-r adv"><b>${tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced')}</b><span>${tr('কোনো অপশন নেই — বাংলা বা ইংরেজি অর্থ দেখে শব্দটা নিজে টাইপ করুন', 'No options — type the word from its meaning')}</span><i>⏱ ${bnNum(S.adv)} ${tr('সেকেন্ড/প্রশ্ন', 'sec / question')}</i></div>
-    </div>`}
-    <p>${tr(`দুই রাউন্ড মিলিয়ে <b>${bnNum(Math.round(CONFIG.PASS_MARK * 100))}%</b> পেলেই পাস — পরের লেসন খুলে যাবে 🔓`, `Score <b>${Math.round(CONFIG.PASS_MARK * 100)}%</b> across both rounds to pass and unlock the next lesson 🔓`)}</p>
+    <p class="bi-lead">${tr('🎯 ফ্লাশকার্ড, গল্প, উদাহরণ, গেম — এতক্ষণ যা করেছ সব ছিল এই টেস্টের প্রস্তুতি। এবার দেখাও কতটা শিখেছ!', '🎯 Flashcards, stories, examples, games — everything so far was practice for this. Now show what you learned!')}</p>
+    <div class="ex-plan">
+      <div class="ex-r mid"><b>${tr('ধাপ ১ · মেলানো', 'Part 1 · Match')}</b><span>${tr('১৫টি প্রশ্ন — প্রতিটায় ৪টি শব্দ সঠিক সংজ্ঞায় বসাও', '15 questions — put 4 words on the right definitions')}</span></div>
+      <div class="ex-r adv"><b>${tr('ধাপ ২ · বাক্যে ব্যবহার', 'Part 2 · Use in a sentence')}</b><span>${tr('১৫টি প্রশ্ন — উত্তর প্রায়ই সমার্থক শব্দ, বিপরীত শব্দ থেকে সাবধান', '15 questions — the answer is often a synonym; watch out for antonyms')}</span></div>
+    </div>
+    <p class="bi-rules">${'❤️'.repeat(H)} <b>${tr(`${bnNum(H)}টি জীবন`, `${H} lives`)}</b> · ⏱ ${tr(`${bnNum(S.mid)} সেকেন্ড/প্রশ্ন`, `${S.mid}s per question`)}<br>
+      ${tr(`ভুল বা সময় শেষ = ১টি ❤️ কম। ${bnNum(H)}টি ❤️-ই গেলে আবার টেস্ট দিতে হবে; বাকি থাকলে পাস, পরের লেসন খুলবে 🔓`, `Wrong or timed out = −1 ❤️. Lose all ${H} and you retake the test; finish with any left to pass and unlock the next lesson 🔓`)}</p>
     <div class="ctrl"><button class="btn g lg" data-action="boss.go" data-n="${n}">⚔️ ${tr('লড়াই শুরু', 'Fight!')}</button></div>
   </div>`);
 }
