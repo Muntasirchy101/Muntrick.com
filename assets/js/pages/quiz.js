@@ -7,6 +7,7 @@
    প্রশ্নের ধরন: w2bn (শব্দ→বাংলা), bn2w (বাংলা→শব্দ),
                  sentence (খালি জায়গা), kw2w (Keyword→শব্দ)
    ========================================================== */
+import { synAntHtml } from '../core/synant.js';
 import { earnOnce, earnBest, earnPractice, bossBonus, streakBonus } from '../core/points.js';
 import { similarWords } from '../core/similar.js';
 import { esc, shuffle, toast, blankify, memoryLinkHtml, $, $$ } from '../core/utils.js';
@@ -21,7 +22,7 @@ import { submitScore } from '../core/leaderboard.js';
 import { tr } from '../core/lang.js';
 
 /** Boss per level (also used by games.js) */
-const BOSS = { 1: ['👾', 'শব্দ-শিকারি গাবলু'], 2: ['🐉', 'ভুল-বানানের ড্রাগন'], 3: ['👹', 'ভুলে-যাওয়ার দানব'], 4: ['🦑', 'পরীক্ষার অক্টোপাস'], 5: ['💀', 'শেষ বস: ব্ল্যাঙ্ক-মাইন্ড'] };
+const BOSS = { 1: ['👾', 'শব্দ-শিকারি গাবলু'], 2: ['🐉', 'ভুল-বানানের ড্রাগন'], 3: ['👹', 'ভুলে-যাওয়ার দানব'], 4: ['🦑', 'পরীক্ষার অক্টোপাস'], 5: ['💀', 'শেষ বস: ব্ল্যাঙ্ক-মাইন্ড'], 6: ['🕴️', 'দুর্নীতির দানব'] };
 
 const QUESTION_TYPES = ['w2bn', 'bn2w', 'sentence', 'kw2w'];
 let quiz = {};
@@ -96,9 +97,9 @@ function makeQuestion(w, type, pool) {
    রাউন্ড ১ · ইন্টারমিডিয়েট: অপশন থেকে বাছাই, কাছাকাছি ভুল অপশন, প্রতি প্রশ্ন EXAM_SECS.mid সেকেন্ড
    রাউন্ড ২ · অ্যাডভান্সড: কোনো অপশন নেই — নিজে টাইপ করতে হবে, প্রতি প্রশ্ন EXAM_SECS.adv সেকেন্ড
    ========================================================== */
-const MID_TYPES = ['w2bn_h', 'def2w', 'sent_h', 'usage'];
+const MID_TYPES = ['sent_h', 'synant', 'def2w', 'usage', 'w2bn_h'];
 // দৈনিক রিভিশন কুইজ: কঠিন — কাছাকাছি অর্থের অপশন, সঠিক বাক্য চেনা আর নিজে টাইপ করা মিশিয়ে
-const REV_TYPES = ['usage', 't_bn2w', 'def2w', 't_fill', 'sent_h', 't_en2w', 'w2bn_h'];
+const REV_TYPES = ['usage', 't_bn2w', 'synant', 'def2w', 't_fill', 'sent_h', 't_en2w', 'w2bn_h'];
 const ADV_TYPES = ['t_bn2w', 't_fill', 't_en2w'];
 const norm = s => String(s || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
 
@@ -107,7 +108,53 @@ function hardDistractors(w, n, pool) {
   return similarWords(w, n, [...pool, ...allWords()]);
 }
 
+/* ---------- সমার্থক / বিপরীতার্থক (ফাঁদসহ) ----------
+   বিপরীত জিজ্ঞেস করলে অপশনে একটা সমার্থক শব্দও থাকে (আর উল্টোটাও) — তাড়াহুড়ো করলে ভুল হবে। */
+function synAntQuestion(w) {
+  const wantAnt = !!w.ant?.length && (!w.syn?.length || Math.random() < 0.55);
+  const target = wantAnt ? w.ant : w.syn;
+  const trap = wantAnt ? w.syn : w.ant;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const own = new Set([w.word, ...(w.syn || []), ...(w.ant || [])].map(x => (Array.isArray(x) ? x[0] : x).toLowerCase()));
+  const opts = [{ t: pick(target), ok: true }];
+  if (trap?.length) opts.push({ t: pick(trap), ok: false });
+  const all = allWords().filter(x => x.word !== w.word && (x.syn?.length || x.ant?.length));
+  const others = [...shuffle(all.filter(x => x.pos === w.pos)), ...shuffle(all)]
+    .map(x => shuffle([...(x.syn || []), ...(x.ant || [])])[0]);   // প্রতি শব্দ থেকে একটাই, যাতে দুটো ভুল অপশন একে অপরের সমার্থক না হয়
+  for (const x of others) {
+    if (opts.length >= 4) break;
+    if (own.has(x[0].toLowerCase()) || opts.some(o => o.t[0] === x[0])) continue;
+    opts.push({ t: x, ok: false });
+  }
+  const kind = wantAnt ? tr('বিপরীতার্থক', 'antonym') : tr('সমার্থক', 'synonym');
+  return { w, type: 'synant', explainSA: true,
+    options: shuffle(opts).map(o => ({ text: o.t[0], bn: o.t[1], correct: o.ok, isWord: true })),
+    prompt: `<div class="lbl">${tr('সঠিক শব্দটি বাছো', 'Choose the correct word')}</div>
+      <div class="qs">${tr('কোনটি', 'Select the')} <span class="sa-tag ${wantAnt ? 'ant' : 'syn'}">${kind}</span> ${tr('শব্দ —', 'of')} <b class="serif">${esc(w.word)}</b>${tr('-এর?', '')}</div>` };
+}
+
+/* ---------- শব্দ–সংজ্ঞা মেলানো (৩–৪টি একসাথে) ---------- */
+function matchQuestion(group) {
+  return { w: group[0], type: 'match', group, bank: shuffle([...group]), defs: shuffle([...group]),
+    prompt: `<div class="lbl">${tr('প্রতিটি শব্দ টেনে (বা ট্যাপ করে) সঠিক ইংরেজি সংজ্ঞার পাশের ঘরে বসাও', 'Drag (or tap) each word into the box next to its definition')}</div>` };
+}
+/** ১০টা শব্দ → ৪, ৩, ৩ এভাবে ভাগ */
+function groupsOf(arr) {
+  const k = Math.ceil(arr.length / 4), out = [];
+  let i = 0;
+  for (let g = 0; g < k; g++) { const size = Math.floor(arr.length / k) + (g < arr.length % k ? 1 : 0); out.push(arr.slice(i, i + size)); i += size; }
+  return out.filter(g => g.length >= 2);
+}
+
+/** উত্তরের পর ব্যাখ্যা কার্ড: অর্থ, সংজ্ঞা, সমার্থক/বিপরীত, keyword */
+function explainCard(w) {
+  return `<div class="xp-card"><div><b class="serif">${esc(w.word)}</b> <span class="tbn">${esc(w.pos || '')}</span> = <b>${esc(w.bn)}</b></div>
+    <div class="xp-en">${esc(w.en || '')}</div>${synAntHtml(w, { compact: true })}
+    ${w.trigger ? `<div class="xp-kw">🔑 <span class="kw">${esc(w.trigger)}</span> <span class="tbn">${esc(w.kbn || '')}</span></div>` : ''}</div>`;
+}
+
 function makeExamQuestion(w, type, pool) {
+  if (type === 'synant') return (w.syn?.length || w.ant?.length) ? synAntQuestion(w) : makeExamQuestion(w, 'sent_h', pool);
   const pos = w.pos ? `<span class="tbn">(${esc(w.pos)})</span>` : '';
   if (type.startsWith('t_')) {
     let prompt, accept = [w.word];
@@ -166,14 +213,14 @@ function makeExamQuestion(w, type, pool) {
 function startQTimer() {
   stopTimer();
   const q = quiz.questions[quiz.i];
-  quiz.qTotal = quiz.qLeft = (q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid);
+  quiz.qTotal = quiz.qLeft = (q.type === 'match' ? (CONFIG.EXAM_SECS.match || 12) * q.group.length : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid);
   const t0 = Date.now();
   timerId = setInterval(() => {
     quiz.qLeft = Math.max(0, quiz.qTotal - (Date.now() - t0) / 1000);
     const bar = $('#qt-bar'), txt = $('#qt-text');
     if (bar) { bar.style.width = (quiz.qLeft / quiz.qTotal * 100) + '%'; bar.classList.toggle('low', quiz.qLeft <= 3); }
     if (txt) txt.textContent = Math.ceil(quiz.qLeft);
-    if (quiz.qLeft <= 0) { stopTimer(); if (!quiz.answered) settle(false, null, { timeout: true }); }
+    if (quiz.qLeft <= 0) { stopTimer(); if (!quiz.answered) (q.type === 'match' ? settleMatch(null, { timeout: true }) : settle(false, null, { timeout: true })); }
   }, 100);
 }
 
@@ -196,16 +243,18 @@ export function startQuiz(o) {
   else if (o.mode === 'review') questions = shuffle(o.list).slice(0, CONFIG.REVIEW_QUIZ_SIZE)
     .map(w => makeQuestion(w, QUESTION_TYPES[Math.floor(Math.random() * 4)], allWords()));
   else if (o.mode === 'exam') {
+    const matches = groupsOf(shuffle(o.list)).map(matchQuestion);
     const mid = shuffle(o.list).map((w, i) => makeExamQuestion(w, MID_TYPES[i % MID_TYPES.length], pool));
     const adv = shuffle(o.list).map((w, i) => makeExamQuestion(w, ADV_TYPES[i % ADV_TYPES.length], pool));
-    questions = [...shuffle(mid), ...shuffle(adv)];
+    questions = [...matches, ...shuffle(mid), ...shuffle(adv)];
+    o._round1 = matches.length + mid.length;
   }
   else questions = o.list.map((w, i) => makeQuestion(w, QUESTION_TYPES[i % 4], pool));
 
   quiz = { ...o, questions: o.mode === 'exam' ? questions : shuffle(questions), i: 0, score: 0, answered: false, wrongs: [], timeBonus: 0 };
   quiz.timed = o.mode === 'exam' || (o.mode === 'review' && !!(o.srsLesson || o.srsBatch));
   if (o.srsBatch) quiz.tally = {};   // প্রতি প্রশ্নে টাইমার
-  if (o.mode === 'exam') { quiz.breakAt = o.list.length; quiz.breakShown = false; }
+  if (o.mode === 'exam') { quiz.breakAt = o._round1 || o.list.length; quiz.breakShown = false; }
   if (o.boss) {
     quiz.hearts = quiz.maxHearts = Math.floor(questions.length * (1 - CONFIG.PASS_MARK)) + 1;
     quiz.bossIc = (BOSS[lessonByNo(o.n)?.ch] || BOSS[1]);
@@ -229,13 +278,13 @@ function draw() {
         <div class="boss-hp"><i style="width:${(1 - quiz.score / N) * 100}%"></i></div>
         <div class="boss-hearts">${'❤️'.repeat(quiz.hearts)}${'🖤'.repeat(quiz.maxHearts - quiz.hearts)}</div></div>
     </div>` : `<h1 class="center">${title}</h1>`}
-  ${quiz.timed ? `<div class="ex-round ${q.adv ? 'adv' : 'mid'}">${quiz.mode === 'review' ? (q.adv ? tr('রিভিশন · অ্যাডভান্সড (টাইপ)', 'Review · Advanced (type)') : tr('রিভিশন · কঠিন', 'Review · Hard')) : q.adv ? tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced') : tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}<span class="qt">⏱ <b id="qt-text">${q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid}</b>s</span></div>
+  ${quiz.timed ? `<div class="ex-round ${q.adv ? 'adv' : 'mid'}">${quiz.mode === 'review' ? (q.adv ? tr('রিভিশন · অ্যাডভান্সড (টাইপ)', 'Review · Advanced (type)') : tr('রিভিশন · কঠিন', 'Review · Hard')) : q.adv ? tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced') : tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}<span class="qt">⏱ <b id="qt-text">${q.type === 'match' ? (CONFIG.EXAM_SECS.match || 12) * q.group.length : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid}</b>s</span></div>
      <div class="tbar qtbar"><i id="qt-bar" style="width:100%"></i></div>` : ''}
   <div class="cnt">প্রশ্ন ${quiz.i + 1} / ${quiz.questions.length} · সঠিক ${quiz.score}</div>
   <div class="qcard">
     ${q.w._carry ? '<span class="carry-tag">🔁 আগের ভুল শব্দ</span>' : ''}
     ${q.prompt}
-    ${q.input ? `<div class="ex-type"><input id="ex-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${tr('এখানে টাইপ করুন…', 'Type here…')}">
+    ${q.type === 'match' ? matchHtml(q) : q.input ? `<div class="ex-type"><input id="ex-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${tr('এখানে টাইপ করুন…', 'Type here…')}">
         <button class="btn p" data-action="quiz.type">${tr('জমা দিন', 'Submit')}</button></div>`
     : `<div class="opts ${q.sent ? 'sents' : ''}">${q.options.map((o, i) =>
       `<button class="opt ${o.isWord ? '' : 'bn'}${q.sent ? ' sent' : ''}" data-action="quiz.answer" data-i="${i}">${esc(o.text)}</button>`).join('')}</div>`}
@@ -249,6 +298,81 @@ function draw() {
 }
 
 /** রাউন্ড ১ শেষে বিরতি — টাইমার থামানো */
+function matchHtml(q) {
+  quiz.mt = { sel: null, place: {} };
+  return `<div class="mt-bank" id="mt-bank">${q.bank.map(w => `<button class="mt-chip" draggable="true" data-action="mt.pick" data-w="${esc(w.word)}">${esc(w.word)}</button>`).join('')}</div>
+    <div class="mt-rows">${q.defs.map((d, i) => `<div class="mt-row"><button class="mt-slot" data-action="mt.place" data-i="${i}"><span>${tr('এখানে', 'drop')}</span></button>
+      <div class="mt-def">${esc(d.en || d.bn)}</div></div>`).join('')}</div>
+    <div class="ctrl"><button class="btn p" id="mt-go" data-action="mt.submit" disabled>${tr('জমা দিন', 'Submit')}</button></div>`;
+}
+
+function mtRefresh() {
+  const q = quiz.questions[quiz.i];
+  const used = new Set(Object.values(quiz.mt.place));
+  document.querySelectorAll('.mt-chip').forEach(c => { c.classList.toggle('used', used.has(c.dataset.w)); c.classList.toggle('sel', quiz.mt.sel === c.dataset.w); });
+  document.querySelectorAll('.mt-slot').forEach(sl => {
+    const v = quiz.mt.place[sl.dataset.i];
+    sl.classList.toggle('filled', !!v);
+    sl.innerHTML = v ? `<b>${esc(v)}</b>` : `<span>${quiz.mt.sel ? tr('এখানে বসাও', 'place here') : tr('এখানে', 'drop')}</span>`;
+  });
+  const go = document.getElementById('mt-go');
+  if (go) go.disabled = Object.keys(quiz.mt.place).length < q.group.length;
+}
+function mtPlace(i, word) {
+  for (const k of Object.keys(quiz.mt.place)) if (quiz.mt.place[k] === word) delete quiz.mt.place[k];
+  quiz.mt.place[i] = word;
+  quiz.mt.sel = null;
+  mtRefresh();
+}
+
+/** মেলানোর উত্তর যাচাই — একটাও ভুল হলে পুরো রাউন্ড ভুল */
+function settleMatch(el, { timeout } = {}) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+  if (quiz.timed) stopTimer();
+  const q = quiz.questions[quiz.i];
+  let allOk = true;
+  const wrongW = [];
+  document.querySelectorAll('.mt-slot').forEach(sl => {
+    const d = q.defs[sl.dataset.i];
+    const given = quiz.mt.place[sl.dataset.i];
+    const ok = given === d.word;
+    sl.disabled = true;
+    sl.classList.add(ok ? 'ok' : 'bad');
+    if (!ok) { allOk = false; wrongW.push(d); sl.innerHTML = `${given ? `<s>${esc(given)}</s> ` : ''}<b>${esc(d.word)}</b>`; }
+  });
+  document.querySelectorAll('.mt-chip').forEach(c => { c.disabled = true; });
+  const go = document.getElementById('mt-go'); if (go) go.remove();
+  const fb = $('#feedback');
+  if (allOk) {
+    quiz.score++;
+    if (quiz.timed && quiz.qTotal) quiz.timeBonus += quiz.qLeft / quiz.qTotal;
+    fb.innerHTML = `✅ ${tr('সবগুলো ঠিক!', 'All correct!')}`;
+    if (quiz.boss) { $('#boss-ava')?.classList.add('hit'); const hp = $('.boss-hp i'); if (hp) hp.style.width = (1 - quiz.score / quiz.questions.length) * 100 + '%'; }
+  } else {
+    wrongW.forEach(w => { quiz.wrongs.push(w); markWrong(w.word); });
+    if (quiz.boss) { quiz.hearts--; const h = $('.boss-hearts'); if (h) h.innerHTML = '❤️'.repeat(Math.max(0, quiz.hearts)) + '🖤'.repeat(quiz.maxHearts - Math.max(0, quiz.hearts)); document.querySelector('.qcard')?.classList.add('hurt'); }
+    fb.innerHTML = `${timeout ? '⏰ ' + tr('সময় শেষ!', 'Time up!') + ' ' : '❌ '}${tr(`${wrongW.length}টি ভুল জোড়া — সঠিকগুলো দেখে নাও:`, `${wrongW.length} wrong — check the right pairs:`)}
+      <div class="xp-list">${wrongW.map(explainCard).join('')}</div>`;
+  }
+  afterAnswer(allOk);
+}
+
+/** উত্তরের পর: ঠিক হলে একটু পরে নিজে থেকেই পরের প্রশ্ন; ভুল হলে ব্যাখ্যা পড়ে "পরেরটি" চাপতে হবে */
+function afterAnswer(correct) {
+  if (quiz.boss && quiz.hearts <= 0) {
+    stopTimer();
+    for (let j = quiz.i + 1; j < quiz.questions.length; j++) quiz.wrongs.push(quiz.questions[j].w);
+    setTimeout(() => { toast('💔 ' + tr('সব ❤️ শেষ — বস জিতে গেল!', 'Out of hearts — the boss won!')); quiz.i = quiz.questions.length; draw(); }, 2600);
+    return;
+  }
+  const fb = $('#feedback');
+  if (quiz.timed && correct) { setTimeout(next, 1300); return; }
+  fb.insertAdjacentHTML('beforeend', ` <div class="ctrl"><button class="btn p" id="q-next" data-action="quiz.next">${tr('পরেরটি →', 'Next →')}</button></div>`);
+  const b = document.getElementById('q-next');
+  b?.focus();
+}
+
 function drawBreak() {
   stopTimer();
   const N = quiz.breakAt, pct = Math.round(quiz.score / N * 100);
@@ -300,7 +424,7 @@ function settle(correct, el, { ev, given, timeout } = {}) {
     else if (quiz.mode !== 'exam') earnPractice(CONFIG.POINTS.PRACTICE_CORRECT, ev);
     if (quiz.mode === 'review' || w._carry) markRight(w.word);
     if (quiz.tally && w._rn) { const t = quiz.tally[w._rn] = quiz.tally[w._rn] || [0, 0]; t[0]++; t[1]++; }
-    fb.innerHTML = `✅ সঠিক! <b class="serif">${esc(w.word)}</b> = ${esc(w.bn)}`;
+    fb.innerHTML = `✅ সঠিক! <b class="serif">${esc(w.word)}</b> = ${esc(w.bn)}${q.explainSA ? synAntHtml(w, { compact: true }) : ''}`;
     if (quiz.boss) { const a = $('#boss-ava'); a?.classList.add('hit'); const hp = $('.boss-hp i'); if (hp) hp.style.width = (1 - quiz.score / quiz.questions.length) * 100 + '%'; }
   } else {
     el?.classList.add('bad');
@@ -308,17 +432,12 @@ function settle(correct, el, { ev, given, timeout } = {}) {
     markWrong(w.word);
     if (quiz.tally && w._rn) { const t = quiz.tally[w._rn] = quiz.tally[w._rn] || [0, 0]; t[1]++; }
     if (quiz.boss) { quiz.hearts--; const h = $('.boss-hearts'); if (h) h.innerHTML = '❤️'.repeat(Math.max(0, quiz.hearts)) + '🖤'.repeat(quiz.maxHearts - Math.max(0, quiz.hearts)); document.querySelector('.qcard')?.classList.add('hurt'); }
-    fb.innerHTML = `${timeout ? '⏰ ' + tr('সময় শেষ!', 'Time up!') : '❌'} ${tr('সঠিক উত্তর', 'Answer')}: <b class="serif">${esc(q.fill || w.word)}</b> (${esc(w.bn)}) — 🔑 <span class="kw">${esc(w.trigger)}</span>`;
+    const right = q.options?.find(o => o.correct);
+    fb.innerHTML = `${timeout ? '⏰ ' + tr('সময় শেষ!', 'Time up!') : '❌'} ${tr('সঠিক উত্তর', 'Answer')}: <b class="serif">${esc(q.type === 'synant' ? right.text + ' (' + right.bn + ')' : q.fill || w.word)}</b>${explainCard(w)}`;
   }
 
-  if (quiz.boss && quiz.hearts <= 0) {
-    stopTimer();
-    for (let j = quiz.i + 1; j < quiz.questions.length; j++) quiz.wrongs.push(quiz.questions[j].w);
-    setTimeout(() => { toast('💔 ' + tr('সব ❤️ শেষ — বস জিতে গেল!', 'Out of hearts — the boss won!')); quiz.i = quiz.questions.length; draw(); }, 1600);
-    return;
-  }
-  if (quiz.timed) setTimeout(next, correct ? 800 : 2200);
-  else fb.insertAdjacentHTML('beforeend', ' <button class="btn p" data-action="quiz.next">পরেরটি →</button>');
+  if (q.type === 'synant' && q.options) $$('.opt').forEach((b, j) => { b.innerHTML = `${esc(q.options[j].text)} <small>${esc(q.options[j].bn)}</small>`; });
+  afterAnswer(correct);
 }
 
 function next() {
@@ -421,10 +540,30 @@ function finished() {
 }
 
 registerActions({
+  'mt.pick': el => { if (quiz.answered) return; const w = el.dataset.w; quiz.mt.sel = quiz.mt.sel === w ? null : w; mtRefresh(); },
+  'mt.place': el => {
+    if (quiz.answered) return;
+    const i = el.dataset.i;
+    if (quiz.mt.sel) mtPlace(i, quiz.mt.sel);
+    else if (quiz.mt.place[i]) { delete quiz.mt.place[i]; mtRefresh(); }
+  },
+  'mt.submit': el => settleMatch(el),
   'quiz.answer': answer,
   'quiz.next': next,
   'quiz.type': answerTyped,
   'quiz.round2': () => { quiz.breakShown = true; draw(); },
   'quiz.retry': () => go(`lesson-${quiz.n}-sentence`),
   'quiz.leave': () => { stopTimer(); go(backRoute()); }
+});
+
+// ডেস্কটপে টেনে আনা (drag & drop) — মোবাইলে ট্যাপ করে বসানো
+document.addEventListener('dragstart', e => { const c = e.target.closest?.('.mt-chip'); if (c && !quiz.answered) { e.dataTransfer.setData('text/plain', c.dataset.w); quiz.mt.sel = c.dataset.w; } });
+document.addEventListener('dragover', e => { if (e.target.closest?.('.mt-slot')) { e.preventDefault(); e.target.closest('.mt-slot').classList.add('over'); } });
+document.addEventListener('dragleave', e => { e.target.closest?.('.mt-slot')?.classList.remove('over'); });
+document.addEventListener('drop', e => {
+  const sl = e.target.closest?.('.mt-slot');
+  if (!sl || quiz.answered) return;
+  e.preventDefault(); sl.classList.remove('over');
+  const w = e.dataTransfer.getData('text/plain');
+  if (w) mtPlace(sl.dataset.i, w);
 });

@@ -27,19 +27,29 @@ async function loadCourses() {
 
 export async function loadContent() {
   await loadCourses();
+  const synReq = fetch('data/synant.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const res = await fetch(CONFIG.DATA_URL + '?v=' + Date.now());
   if (!res.ok) throw new Error('data.json লোড হয়নি: ' + res.status);
   const d = await res.json();
+  synant = await synReq;
   base = Array.isArray(d) ? { chapters: {}, notices: [], lessons: d } : { ...base, ...d };
   try { custom = { ...custom, ...JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}') }; } catch { /* ignore */ }
   merge();
 }
+
+/** সমার্থক/বিপরীতার্থক (data/synant.json): { word: { s: [[en, bn]…], a: [[en, bn]…] } } */
+let synant = {};
+export const hasSynAnt = w => !!(synant[w.word] && (synant[w.word].s?.length || synant[w.word].a?.length));
 
 function merge() {
   content.chapters = { ...base.chapters, ...custom.chapters };
   const byNo = {};
   [...base.lessons, ...custom.lessons].forEach(l => { byNo[l.n] = l; });
   content.lessons = Object.values(byNo).sort((a, b) => a.n - b.n);
+  for (const l of content.lessons) for (const w of l.words) {
+    const x = synant[w.word];
+    if (x) { w.syn = x.s || []; w.ant = x.a || []; }
+  }
   content.notices = [...base.notices, ...custom.notices].sort((a, b) => b.date.localeCompare(a.date));
   content.version = base.version;
   content.saga = base.saga || null;
