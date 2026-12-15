@@ -233,7 +233,7 @@ function makeExamQuestion(w, type, pool) {
 function startQTimer() {
   stopTimer();
   const q = quiz.questions[quiz.i];
-  quiz.qTotal = quiz.qLeft = (q.type === 'match' ? (CONFIG.EXAM_SECS.match || 12) * q.group.length : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid);
+  quiz.qTotal = quiz.qLeft = (q.type === 'match' ? (CONFIG.EXAM_SECS.match || 30) : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid);
   const t0 = Date.now();
   timerId = setInterval(() => {
     quiz.qLeft = Math.max(0, quiz.qTotal - (Date.now() - t0) / 1000);
@@ -307,7 +307,7 @@ function draw() {
         <div class="boss-hp"><i style="width:${(1 - quiz.score / N) * 100}%"></i></div>
         <div class="boss-hearts">${'❤️'.repeat(quiz.hearts)}${'🖤'.repeat(quiz.maxHearts - quiz.hearts)}</div></div>
     </div>` : `<h1 class="center">${title}</h1>`}
-  ${quiz.timed ? `<div class="ex-round ${q.adv ? 'adv' : 'mid'}">${quiz.mode === 'review' ? (q.adv ? tr('রিভিশন · অ্যাডভান্সড (টাইপ)', 'Review · Advanced (type)') : tr('রিভিশন · কঠিন', 'Review · Hard')) : q.adv ? tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced') : q.type === 'match' ? tr('ধাপ ১ · শব্দ–সংজ্ঞা মেলানো', 'Part 1 · Match words to meanings') : quiz.n <= (CONFIG.NEW_BOSS_MAX || 0) && quiz.boss ? tr('ধাপ ২ · বাক্যে ব্যবহার', 'Part 2 · Use in a sentence') : tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}<span class="qt">⏱ <b id="qt-text">${q.type === 'match' ? (CONFIG.EXAM_SECS.match || 12) * q.group.length : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid}</b>s</span></div>
+  ${quiz.timed ? `<div class="ex-round ${q.adv ? 'adv' : 'mid'}">${quiz.mode === 'review' ? (q.adv ? tr('রিভিশন · অ্যাডভান্সড (টাইপ)', 'Review · Advanced (type)') : tr('রিভিশন · কঠিন', 'Review · Hard')) : q.adv ? tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced') : q.type === 'match' ? tr('ধাপ ১ · শব্দ–সংজ্ঞা মেলানো', 'Part 1 · Match words to meanings') : quiz.n <= (CONFIG.NEW_BOSS_MAX || 0) && quiz.boss ? tr('ধাপ ২ · বাক্যে ব্যবহার', 'Part 2 · Use in a sentence') : tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}<span class="qt">⏱ <b id="qt-text">${q.type === 'match' ? (CONFIG.EXAM_SECS.match || 30) : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid}</b>s</span></div>
      <div class="tbar qtbar"><i id="qt-bar" style="width:100%"></i></div>` : ''}
   <div class="cnt">${tr('প্রশ্ন', 'Question')} ${quiz.i + 1} / ${quiz.questions.length} · ${tr('সঠিক', 'Correct')} ${quiz.score}${quiz.units !== quiz.questions.length ? ' / ' + quiz.units : ''}</div>
   <div class="qcard">
@@ -397,8 +397,8 @@ function afterAnswer(correct) {
     setTimeout(() => { toast('💔 ' + tr('সব ❤️ শেষ — বস জিতে গেল!', 'Out of hearts — the boss won!')); quiz.i = quiz.questions.length; draw(); }, 2600);
     return;
   }
+  // ঠিক বা ভুল — নিজে থেকে পরের প্রশ্নে যায় না; যতক্ষণ ইচ্ছা দেখে "পরেরটি" চাপলে এগোবে
   const fb = $('#feedback');
-  if (quiz.timed && correct) { setTimeout(next, 1300); return; }
   fb.insertAdjacentHTML('beforeend', ` <div class="ctrl"><button class="btn p" id="q-next" data-action="quiz.next">${tr('পরেরটি →', 'Next →')}</button></div>`);
   const b = document.getElementById('q-next');
   b?.focus();
