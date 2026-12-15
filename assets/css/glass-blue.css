@@ -1109,3 +1109,6 @@ html[data-theme="dark"] .mt-def { background: rgba(111,155,255,.12); }
 .lm-row.lm-opt .lm-n { background: linear-gradient(135deg, #22c55e, #ef4444); color: #fff; }
 .lm-tag { font-style: normal; font: 600 11px var(--font); margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(245,158,11,.18); color: #b45309; vertical-align: middle; }
 html[data-theme="dark"] .lm-tag { color: #fcd34d; }
+/* বস ইনট্রো — ছোট ও পরিষ্কার */
+.boss-intro .bi-lead { font-size: 1.02rem; line-height: 1.6; margin: .4rem auto .8rem; max-width: 34rem; }
+.boss-intro .bi-rules { font-size: .92rem; line-height: 1.7; opacity: .9; margin: .8rem auto; max-width: 34rem; }

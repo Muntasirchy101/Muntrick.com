@@ -335,7 +335,7 @@ export function startQuiz(o) {
   if (o.srsBatch) quiz.tally = {};   // প্রতি প্রশ্নে টাইমার
   if (o.mode === 'exam') { quiz.breakAt = o._round1 || o.list.length; quiz.breakShown = false; }
   if (o.boss) {
-    quiz.hearts = quiz.maxHearts = Math.floor(quiz.units * (1 - CONFIG.PASS_MARK)) + 1;
+    quiz.hearts = quiz.maxHearts = CONFIG.BOSS_HEARTS || 3;
     quiz.bossIc = (BOSS[lessonByNo(o.n)?.ch] || BOSS[1]);
   }
   draw();
@@ -445,7 +445,7 @@ function afterAnswer(correct) {
   if (quiz.boss && quiz.hearts <= 0) {
     stopTimer();
     for (let j = quiz.i + 1; j < quiz.questions.length; j++) quiz.wrongs.push(quiz.questions[j].w);
-    setTimeout(() => { toast('💔 ' + tr('সব ❤️ শেষ — বস জিতে গেল!', 'Out of hearts — the boss won!')); quiz.i = quiz.questions.length; draw(); }, 2600);
+    setTimeout(() => { toast('💔 ' + tr('৩টি ❤️-ই শেষ — আবার টেস্ট দিতে হবে', 'All 3 hearts gone — take the test again')); quiz.i = quiz.questions.length; draw(); }, 2600);
     return;
   }
   // ঠিক বা ভুল — নিজে থেকে পরের প্রশ্নে যায় না; যতক্ষণ ইচ্ছা দেখে "পরেরটি" চাপলে এগোবে
@@ -580,7 +580,8 @@ function finished() {
     markDayActive();
     const p = lessonProgress(quiz.n);
     if (pct > p.exam) p.exam = pct;
-    const won = pct >= CONFIG.PASS_MARK * 100;
+    const outOfHearts = quiz.boss && quiz.hearts <= 0;
+    const won = pct >= CONFIG.PASS_MARK * 100 && !outOfHearts;
     let bossLine = '';
     if (quiz.boss) {
       const sc = Math.round(pct * 8 + (won ? quiz.timeBonus / N * 200 : 0));
@@ -603,7 +604,7 @@ function finished() {
         + (nx ? `<button class="btn p" data-action="nav.go" data-to="lesson-${nx.n}">Lesson ${nx.n} শুরু করুন →</button>` : '');
     } else {
       save();
-      extra = bossLine + `<h2>${quiz.boss ? quiz.bossIc[0] + ' ' + tr('বস এবার জিতে গেল।', 'The boss won this time.') + ' ' : ''}আরেকটু চেষ্টা! পাস করতে ${Math.round(CONFIG.PASS_MARK * 100)}% লাগবে।</h2>
+      extra = bossLine + `<h2>${quiz.boss ? quiz.bossIc[0] + ' ' + tr('বস এবার জিতে গেল।', 'The boss won this time.') + ' ' : ''}${outOfHearts ? tr('৩টি ❤️-ই শেষ — আবার টেস্ট দিতে হবে।', 'All 3 hearts lost — take the test again.') : `আরেকটু চেষ্টা! পাস করতে ${Math.round(CONFIG.PASS_MARK * 100)}% লাগবে।`}</h2>
                <p>ভুল শব্দগুলো রিভিশনে যোগ হয়েছে। ফ্লাশকার্ডে একবার দেখে আবার পরীক্ষা দিন।</p>`;
       buttons = `<button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-flash">ফ্লাশকার্ড দেখুন</button>
                  <button class="btn p" data-action="nav.go" data-to="lesson-${quiz.n}-boss">👹 আবার লড়াই করুন</button>`;
