@@ -301,7 +301,8 @@ export function bossPage(n) {
   const l = lessonByNo(n);
   const [ic, bn, en] = bossOf(l);
   const words = l.words.length + carryOverWords(n).length;
-  const count = words * 2 + Math.ceil(words / 4);   // মেলানো রাউন্ড + রাউন্ড ১ + রাউন্ড ২
+  const nb = n <= (CONFIG.NEW_BOSS_MAX || 0);
+  const count = nb ? 30 : words * 2 + Math.ceil(words / 4);   // নতুন বস: ১৫ মেলানো + ১৫ বাক্য
   const hearts = Math.floor(count * (1 - CONFIG.PASS_MARK)) + 1;
   const S = CONFIG.EXAM_SECS;
   render(`${back(n)}
@@ -309,10 +310,13 @@ export function bossPage(n) {
     <div class="boss-ava">${ic}</div><h1>${tr(bn, en)}</h1>
     <p>${tr(`লেসনের ফাইনাল টেস্ট — <b>${bnNum(count)}টি প্রশ্ন</b>, দুই রাউন্ডে। ভুল করলে বা সময় শেষ হলে একটা ❤️ যাবে। আপনার আছে <b>${bnNum(hearts)}টি ❤️</b>।`,
       `The lesson's final test — <b>${count} questions</b> in two rounds. A wrong answer or a timeout costs a ❤️. You have <b>${hearts} ❤️</b>.`)}</p>
-    <div class="ex-plan">
+    ${nb ? `<div class="ex-plan">
+      <div class="ex-r mid"><b>${tr('ধাপ ১ · শব্দ–সংজ্ঞা মেলানো', 'Part 1 · Match words to meanings')}</b><span>${tr('১৫টি শব্দ টেনে (বা ট্যাপ করে) ইংরেজি সংজ্ঞার পাশে বসাও — বাংলা সাহায্য নেই, প্রতিটা ভুল জোড়ায় একটা ❤️ যাবে', 'Drag 15 words onto their English definitions — no Bangla help, every wrong pair costs a ❤️')}</span><i>⏱ ${bnNum(S.match || 12)} ${tr('সেকেন্ড/জোড়া', 'sec / pair')}</i></div>
+      <div class="ex-r adv"><b>${tr('ধাপ ২ · বাক্যে ব্যবহার', 'Part 2 · Use in a sentence')}</b><span>${tr('১৫টি বাক্যের খালি জায়গায় সঠিক শব্দ — অপশনগুলো একই ধরনের, আন্দাজে হবে না', '15 fill-the-gap sentences — look-alike options, no guessing')}</span><i>⏱ ${bnNum(S.mid)} ${tr('সেকেন্ড/প্রশ্ন', 'sec / question')}</i></div>
+    </div>` : `<div class="ex-plan">
       <div class="ex-r mid"><b>${tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}</b><span>${tr('🧩 শব্দ টেনে ইংরেজি সংজ্ঞার সাথে মেলানো · ✍️ বাক্যে সঠিক শব্দ · ⇄ সমার্থক/বিপরীতার্থক (ফাঁদসহ) · সঠিক বাক্য চেনা — বাংলা সাহায্য নেই', '🧩 Drag words onto English definitions · ✍️ fill the sentence · ⇄ synonym/antonym (with traps) · spot the correct sentence — no Bangla help')}</span><i>⏱ ${bnNum(S.mid)} ${tr('সেকেন্ড/প্রশ্ন', 'sec / question')} · 🧩 ${bnNum(S.match || 12)} ${tr('সেকেন্ড/জোড়া', 'sec / pair')}</i></div>
       <div class="ex-r adv"><b>${tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced')}</b><span>${tr('কোনো অপশন নেই — বাংলা বা ইংরেজি অর্থ দেখে শব্দটা নিজে টাইপ করুন', 'No options — type the word from its meaning')}</span><i>⏱ ${bnNum(S.adv)} ${tr('সেকেন্ড/প্রশ্ন', 'sec / question')}</i></div>
-    </div>
+    </div>`}
     <p>${tr(`দুই রাউন্ড মিলিয়ে <b>${bnNum(Math.round(CONFIG.PASS_MARK * 100))}%</b> পেলেই পাস — পরের লেসন খুলে যাবে 🔓`, `Score <b>${Math.round(CONFIG.PASS_MARK * 100)}%</b> across both rounds to pass and unlock the next lesson 🔓`)}</p>
     <div class="ctrl"><button class="btn g lg" data-action="boss.go" data-n="${n}">⚔️ ${tr('লড়াই শুরু', 'Fight!')}</button></div>
   </div>`);

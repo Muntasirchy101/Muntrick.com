@@ -9,6 +9,7 @@
    সঠিক উত্তরের পয়েন্ট সাইটের ⭐ পয়েন্টে যোগ হয়।
    ========================================================== */
 import { CONFIG } from '../config.js';
+import { isNewBoss } from '../core/access.js';
 import { earnOnce, earnPractice } from '../core/points.js';
 import { render, addPoints } from '../core/ui.js';
 import { content, lessonByNo, allWords } from '../core/data.js';
@@ -83,7 +84,8 @@ export const LESSON_GAMES = {
 export function lessonGame(n, slot) {
   const g = LESSON_GAMES[slot], l = lessonByNo(n);
   const words = [...l.words, ...carryOverWords(n)].map(w => ({ word: w.word, pos: w.pos, bn: w.bn, en: w.en, ex: w.ex, n }));
-  const nx = LESSON_GAMES[g.next];
+  const nxKey = g.next === 'storm' && isNewBoss(n) ? 'boss' : g.next;   // ১–২০: ব্রিজের পরেই বস
+  const nx = LESSON_GAMES[nxKey];
   window.MT_ARCADE = {
     words,
     pool: poolWords(),
@@ -91,7 +93,7 @@ export function lessonGame(n, slot) {
     lesson: {
       n, game: g.game,
       back: () => go('lesson-' + n),
-      next: () => go(`lesson-${n}-${g.next}`),
+      next: () => go(`lesson-${n}-${nxKey}`),
       nextLabel: nx ? tr('পরের ধাপ: ', 'Next: ') + tr(nx.bn, nx.en) : '👹 ' + tr('বস ব্যাটল', 'Boss Battle'),
       onPass: lv => { const p = lessonProgress(n); if ((Number(p[slot]) || 0) < lv + 1 || p[slot] > 3) { p[slot] = lv + 1; save(); } markDayActive(); earnOnce(`L${n}.${slot}${lv}`, CONFIG.POINTS.GAME_LEVEL[lv] || 0); },
     },

@@ -9,7 +9,7 @@ import { esc, bnNum, toast } from '../core/utils.js';
 import { render } from '../core/ui.js';
 import { lessonProgress } from '../core/store.js';
 import { lessonByNo, nextLesson, content } from '../core/data.js';
-import { stepsDone, isStepOpen, examplesDone } from '../core/access.js';
+import { stepsDone, isStepOpen, examplesDone, isNewBoss } from '../core/access.js';
 import { carryOverWords } from './quiz.js';
 import { bossOf } from './games.js';
 import { LESSON_GAMES } from './arcade.js';
@@ -43,23 +43,35 @@ export function lessonPage(n) {
     ['boss', bossOf(l)[0], tr('বস ব্যাটল', 'Boss Battle'), tr(`${bnNum(Math.round(CONFIG.PASS_MARK * 100))}% পেলে পরের লেসন খোলে`, `${Math.round(CONFIG.PASS_MARK * 100)}% unlocks the next lesson`), p.exam ? p.exam + '%' : ''],
   ];
   const okOf = i => i < 6 ? !!done[i] : !!p.passed;
-  const doneCount = STEPS.filter((_, i) => okOf(i)).length;
-  const nextI = STEPS.findIndex((_, i) => !okOf(i) && isStepOpen(n, i));
-  const row = ([route, icon, title, sub, right], i) => {
+  const nb = isNewBoss(n);
+  // ১–২০: বোমা গেম নেই (ধাপের সূচি একই থাকে, শুধু সারিটা লুকানো)
+  const visible = STEPS.map((s, i) => [s, i]).filter(([s]) => !(nb && s[0] === 'storm'));
+  const doneCount = visible.filter(([, i]) => okOf(i)).length;
+  const total = visible.length;
+  const nextI = visible.map(([, i]) => i).find(i => !okOf(i) && isStepOpen(n, i)) ?? -1;
+  const row = ([[route, icon, title, sub, right], i], k) => {
     const locked = !isStepOpen(n, i), ok = okOf(i), cur = i === nextI;
     return `<li class="lm-row ${ok ? 'ok' : ''} ${locked ? 'lock' : ''} ${cur ? 'cur' : ''}" data-action="${locked ? 'lesson.locked' : 'nav.go'}" data-to="lesson-${n}-${route}">
-      <span class="lm-n">${ok ? '✓' : locked ? '🔒' : bnNum(i + 1)}</span>
+      <span class="lm-n">${ok ? '✓' : locked ? '🔒' : bnNum(k + 1)}</span>
       <span class="lm-t"><b>${icon} ${title}</b><small>${sub}</small></span>
       <span class="lm-s">${right || (cur ? tr('শুরু →', 'Start →') : '')}</span></li>`;
   };
+  // ⇄ অপশনাল সমার্থক/বিপরীতার্থক পরীক্ষা (বসের থেকে আলাদা)
+  const hasSA = nb && l.words.some(w => w.syn?.length || w.ant?.length);
+  const saOpen = isStepOpen(n, 1);
+  const saCard = hasSA ? `<li class="lm-row lm-opt ${saOpen ? '' : 'lock'}" data-action="${saOpen ? 'nav.go' : 'lesson.locked'}" data-to="lesson-${n}-synant">
+      <span class="lm-n">${saOpen ? '⇄' : '🔒'}</span>
+      <span class="lm-t"><b>⇄ ${tr('সমার্থক ও বিপরীতার্থক পরীক্ষা', 'Synonym & Antonym Test')} <em class="lm-tag">${tr('অপশনাল', 'Optional')}</em></b>
+        <small>${tr('৩০টি প্রশ্ন · ফাঁদসহ কঠিন অপশন · বস ব্যাটলের থেকে আলাদা', '30 questions · tricky options · separate from the boss')}</small></span>
+      <span class="lm-s">${p.synant ? bnNum(p.synant) + '%' : ''}</span></li>` : '';
   const hasVid = l.video || l.video_file;
 
   render(`<div class="lm">
   <div class="lm-top"><button class="bk" data-action="nav.go" data-to="home">← ${tr('সব লেসন', 'All lessons')}</button><span class="lm-lvl">${LEVEL_ICON[l.ch] || ''} ${esc(levelName(l.ch))}</span></div>
   <h1 class="lm-h">${esc(l.title)}<small>Lesson ${n} · ${tr(bnNum(N) + 'টি শব্দ', N + ' words')}</small></h1>
-  <div class="lm-prog"><div class="bar"><i style="width:${Math.round(doneCount / 7 * 100)}%"></i></div><span>${bnNum(doneCount)}/${bnNum(7)}</span></div>
+  <div class="lm-prog"><div class="bar"><i style="width:${Math.round(doneCount / total * 100)}%"></i></div><span>${bnNum(doneCount)}/${bnNum(total)}</span></div>
   ${hasVid ? `<div class="lm-vid">${videoSlot(l.video, 'Lesson ' + n + ' — ' + l.title, 'big', l.video_lock, l.video_poster, l.video_file)}</div>` : ''}
-  <ol class="lm-steps">${STEPS.map(row).join('')}</ol>
+  <ol class="lm-steps">${visible.map(row).join('')}${saCard}</ol>
   ${carry ? `<p class="lm-note">🔁 ${tr(`আগের ${bnNum(carry)}টি শব্দও এই লেসনে ঝালাই হবে`, `${carry} earlier words will be revised here too`)}</p>` : ''}
   <div class="lm-extra">
     <button class="lm-link" data-action="${isStepOpen(n, 1) ? 'nav.go' : 'lesson.locked'}" data-to="lesson-${n}-duel">⚔️ ${tr('বন্ধুর সাথে ডুয়েল', 'Duel a friend')}</button>

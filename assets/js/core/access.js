@@ -62,13 +62,16 @@ export function isLessonOpen(n) {
 }
 
 /** উদাহরণ ধাপ শেষ? আগে থেকে গেম খেলে ফেলা ছাত্রদের অগ্রগতি যেন আটকে না যায় */
+/** নতুন ফরম্যাটের লেসন (১–২০): বোমা গেম নেই, নতুন বস, অপশনাল সমার্থক/বিপরীতার্থক পরীক্ষা */
+export const isNewBoss = n => Number(n) <= (CONFIG.NEW_BOSS_MAX || 0);
+
 export const examplesDone = p => !!(p.examples || p.fill > 0 || p.spell > 0 || p.storm > 0 || p.passed);
 
 /** [flash, story, examples, fill, spell, storm] done? (step 6 = Boss Battle → p.passed) */
 export function stepsDone(n) {
   if (unrestricted()) return [true, true, true, true, true, true];
   const p = lessonProgress(n);
-  return [p.flash, p.story, examplesDone(p), p.fill > 0, p.spell > 0, p.storm > 0];
+  return [p.flash, p.story, examplesDone(p), p.fill > 0, p.spell > 0, isNewBoss(n) || p.storm > 0];
 }
 
 /** Step open? flash → story → examples → fill → spell → storm → boss. Duel & board open after flash cards. */
@@ -76,7 +79,7 @@ export function isStepOpen(n, step) {
   return stepsDone(n).slice(0, Math.min(step, 6)).every(Boolean);
 }
 
-export const STEP_INDEX = { flash: 0, story: 1, examples: 2, fill: 3, spell: 4, storm: 5, boss: 6, exam: 6, duel: 1, board: 0 };
+export const STEP_INDEX = { flash: 0, story: 1, examples: 2, fill: 3, spell: 4, storm: 5, boss: 6, exam: 6, duel: 1, board: 0, synant: 1 };
 
 /** Lesson numbers in order (for "next lesson" buttons). */
 export const lessonNumbers = () => content.lessons.map(l => l.n);
