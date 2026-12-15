@@ -48,7 +48,7 @@ function merge() {
   content.lessons = Object.values(byNo).sort((a, b) => a.n - b.n);
   for (const l of content.lessons) for (const w of l.words) {
     const x = synant[w.word];
-    if (x) { w.syn = x.s || []; w.ant = x.a || []; }
+    if (x) { w.syn = x.s || []; w.ant = x.a || []; if (x.f !== undefined) w.sfit = x.f; }
   }
   content.notices = [...base.notices, ...custom.notices].sort((a, b) => b.date.localeCompare(a.date));
   content.version = base.version;

@@ -186,7 +186,7 @@ const SYN_FIT = { partial: 1, treasure: -1, treacherous: 1, disinterest: 1, alig
 function sentSynAnt(w, pool) {
   const b = blankify(w.ex, w.word);
   const exact = b.answer.toLowerCase() === w.word.toLowerCase();   // বাক্যে রূপ বদলালে (-s, -ed) সমার্থক বসানো যায় না
-  const fit = SYN_FIT[w.word] ?? 0;
+  const fit = SYN_FIT[w.word] ?? w.sfit ?? 0;
   let synPick = exact && fit >= 0 && w.syn?.[fit] ? w.syn[fit] : null;
   // a/an মিলতে হবে: "an acute" → "an severe" হবে না
   const art = (w.ex.match(new RegExp('\\b(an?)\\s+' + b.answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i')) || [])[1];
@@ -314,7 +314,7 @@ export function startQuiz(o) {
     .map(w => makeQuestion(w, QUESTION_TYPES[Math.floor(Math.random() * 4)], allWords()));
   else if (o.mode === 'synant') questions = o.list.map(w => synAntQuestion(w));
   else if (o.mode === 'exam' && o.boss && o.n <= (CONFIG.NEW_BOSS_MAX || 0)) {
-    // নতুন ফাইনাল বস (১–২০): প্রথমে ১৫টি শব্দ–সংজ্ঞা মেলানো, তারপর ১৫টি বাক্যে ব্যবহার
+    // নতুন ফাইনাল বস (সব লেসন): প্রথমে ১৫টি শব্দ–সংজ্ঞা মেলানো, তারপর ১৫টি বাক্যে ব্যবহার
     const fifteen = bossWords(o.n, o.list, 15);
     const matches = matchRounds(fifteen, 15).map(g => ({ ...matchQuestion(g), weight: 1 }));
     const sents = shuffle(fifteen).map(w => w.ex ? sentSynAnt(w, [...pool, ...fifteen]) : makeExamQuestion(w, 'def2w', [...pool, ...fifteen]));

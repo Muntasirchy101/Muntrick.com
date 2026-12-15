@@ -62,7 +62,7 @@ export function isLessonOpen(n) {
 }
 
 /** উদাহরণ ধাপ শেষ? আগে থেকে গেম খেলে ফেলা ছাত্রদের অগ্রগতি যেন আটকে না যায় */
-/** নতুন ফরম্যাটের লেসন (১–২০): বোমা গেম নেই, নতুন বস, অপশনাল সমার্থক/বিপরীতার্থক পরীক্ষা */
+/** নতুন ফরম্যাটের লেসন (সব লেসন): বোমা গেম নেই, নতুন বস, অপশনাল সমার্থক/বিপরীতার্থক পরীক্ষা */
 export const isNewBoss = n => Number(n) <= (CONFIG.NEW_BOSS_MAX || 0);
 
 export const examplesDone = p => !!(p.examples || p.fill > 0 || p.spell > 0 || p.storm > 0 || p.passed);
