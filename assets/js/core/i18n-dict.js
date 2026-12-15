@@ -12,7 +12,7 @@ export const TITLES = {
   'জাফর চৌধুরীর ছায়া': "Jafar Chowdhury's Shadow", 'গ্রাম সভা': 'The Village Meeting', 'দাদুর পাম্প': "Grandpa's Pump",
   'মেলার মঞ্চে': 'On the Fair Stage', 'নদীর ধারে জাল কাগজ': 'Forged Papers by the River', 'ভূমি অফিসের ফাইল': 'The Land Office File',
   'মিস নীলার ক্লাব': "Miss Nila's Club", 'শালবনের এক রাত': 'A Night in the Sal Forest', 'দ্বিধার রাত': 'A Night of Doubt',
-  'পত্রিকার পাতায়': 'In the Newspaper', 'পীরের গুজব': 'The Fake Healer’s Rumour', 'কামরানের দল': "Kamran's Gang",
+  'পত্রিকার পাতায়': 'In the Newspaper', 'শালবনের মিথ্যা অভিশাপ': 'The False Curse on the Sal Forest', 'কামরানের দল': "Kamran's Gang",
   'কামরানের মুখোমুখি': 'Face to Face with Kamran', 'ঘূর্ণিঝড়': 'The Cyclone', 'সবচেয়ে অন্ধকার দিন': 'The Darkest Day',
   'শহরের প্রথম দিন': 'First Day in the City', 'ড. হকের ল্যাব': "Dr. Haque's Lab", 'উদ্বেগজনক ফল': 'Alarming Results',
   'মহামারির বিরতি': 'The Pandemic Break', 'স্কুলের দেয়ালচিত্র': 'The School Mural', 'জাফরের ভোজসভা': "Jafar's Banquet",
