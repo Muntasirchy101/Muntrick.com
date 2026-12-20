@@ -16,8 +16,8 @@ import { userName } from '../core/auth.js';
 import { LEVEL_ICON } from './lesson.js';
 import { todaysNewLesson } from './daily.js';
 import { isLessonOpen, stepsDone, needsPurchase, isPreview, lockMessage } from '../core/access.js';
-import { stageCard } from './stage.js';
-import { pendingStage } from '../core/stage.js';
+import { stageCard, stageRange, stageLevelNames } from './stage.js';
+import { pendingStage, stageNumbers, stageLessons, stageLevels } from '../core/stage.js';
 import { registerActions } from '../core/actions.js';
 import { go } from '../core/router.js';
 import { CONFIG } from '../config.js';
@@ -95,18 +95,20 @@ export function homePage() {
 
   html += searchBox();
 
-  chapterNumbers().forEach(ch => {
-    const paid = needsPurchase(ch);
-    const ls = content.lessons.filter(l => l.ch === ch);
-    const [lname, desc] = String(content.chapters[ch] || 'লেভেল ' + ch).split('—').map(x => x.trim());
+  // ধাপ = ১০টি করে লেসন; প্রতিটা ধাপের শেষে বড় ফাইনাল পরীক্ষা
+  stageNumbers().forEach(st => {
+    const ls = stageLessons(st);
+    const lv = stageLevels(st), ch = lv[lv.length - 1];
+    const desc = String(content.chapters[lv[0]] || '').split('—')[1]?.trim() || '';
     const passed = ls.filter(l => lessonProgress(l.n).passed).length;
+    const anyPaid = ls.some(l => needsPurchase(l.ch));
     html += `<section class="lvl-sec">
       <div class="lvl-head lvl${ch}"><div class="lvl-ic">${LEVEL_ICON[ch] || '📘'}</div><div class="lvl-tx">
-        <div class="lvl-step">ধাপ ${bnNum(ch)} · ${bnNum(ls.length)}টি লেসন প্যাক · ${bnNum(ls.reduce((a, l) => a + l.words.length, 0))}টি শব্দ</div>
-        <h2>${esc(lname)} ${paid ? '<span class="paid-tag">💳 পেইড</span>' : ''}</h2>${desc ? `<p>${esc(desc)}</p>` : ''}</div>
+        <div class="lvl-step">ধাপ ${bnNum(st)} · ${esc(stageRange(st))} · ${bnNum(ls.reduce((a, l) => a + l.words.length, 0))}টি শব্দ</div>
+        <h2>${esc(stageLevelNames(st))} ${anyPaid ? '<span class="paid-tag">💳 পেইড</span>' : ''}</h2>${desc && lv.length === 1 ? `<p>${esc(desc)}</p>` : ''}</div>
         <div class="lvl-count"><b>${bnNum(passed)}/${bnNum(ls.length)}</b><span>সম্পন্ন</span></div></div>
-      <div class="packs">${ls.map(l => packCard(l, paid)).join('')}</div>
-      ${paid ? '' : stageCard(ch)}
+      <div class="packs">${ls.map(l => packCard(l, needsPurchase(l.ch))).join('')}</div>
+      ${anyPaid ? '' : stageCard(st)}
     </section>`;
   });
   render(html);

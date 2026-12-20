@@ -7,15 +7,19 @@
    ========================================================== */
 import { esc, bnNum } from '../core/utils.js';
 import { render } from '../core/ui.js';
-import { content, allWords } from '../core/data.js';
+import { content } from '../core/data.js';
 import { lessonProgress } from '../core/store.js';
-import { stageLessons, stageProgress, nextChapter, firstLessonOf, weakness } from '../core/stage.js';
+import { stageLessons, stageProgress, nextChapter, firstLessonOf, weakness, stageWordList, stageLevels } from '../core/stage.js';
 import { isStageExamOpen } from '../core/access.js';
 import { LEVEL_ICON } from './lesson.js';
 import { CONFIG } from '../config.js';
 import { tr } from '../core/lang.js';
 
-const nameOf = ch => (content.chapters[ch] || '').split('—')[0].trim() || tr('ধাপ ', 'Stage ') + ch;
+const levelOf = ch => (content.chapters[ch] || '').split('—')[0].trim();
+/** "লেসন ১১–২০ · বিগিনার → ইন্টারমিডিয়েট" */
+export const stageRange = s => { const ls = stageLessons(s); return ls.length ? tr(`লেসন ${bnNum(ls[0].n)}–${bnNum(ls[ls.length - 1].n)}`, `Lessons ${ls[0].n}–${ls[ls.length - 1].n}`) : ''; };
+export const stageLevelNames = s => stageLevels(s).map(levelOf).filter(Boolean).join(' → ');
+const nameOf = s => stageRange(s);
 
 /** ড্যাশবোর্ডে প্রতিটা ধাপের শেষে বড় কার্ড */
 export function stageCard(ch) {
@@ -46,15 +50,15 @@ export function stagePage(ch) {
   const S = stageProgress(ch);
   const open = isStageExamOpen(ch);
   const done = ls.filter(l => lessonProgress(l.n).passed).length;
-  const words = allWords().filter(w => w._ch === ch);
+  const words = stageWordList(ch);
   const weak = words.filter(w => weakness(w) >= 3).length;
   const nc = nextChapter(ch), first = nc != null ? firstLessonOf(nc) : null;
   const mins = Math.ceil(C.QUESTIONS * C.SECS / 60);
   render(`<button class="bk" data-action="nav.go" data-to="home">← ${tr('সব লেসন', 'All lessons')}</button>
   <div class="qcard center g-intro stage-intro">
-    <div class="emoji-xl">${LEVEL_ICON[ch] || '🏁'}</div>
+    <div class="emoji-xl">${LEVEL_ICON[stageLevels(ch).slice(-1)[0]] || '🏁'}</div>
     <h1>🏁 ${tr('ধাপ', 'Stage')} ${bnNum(ch)} · ${tr('ফাইনাল পরীক্ষা', 'Final Exam')}</h1>
-    <p class="sub-en">${esc(nameOf(ch))} · ${bnNum(ls.length)}${tr('টি লেসন', ' lessons')} · ${bnNum(words.length)}${tr('টি শব্দ', ' words')}</p>
+    <p class="sub-en">${esc(nameOf(ch))} · ${bnNum(words.length)}${tr('টি শব্দ', ' words')} · ${esc(stageLevelNames(ch))}</p>
     <ul class="sg-rules">
       <li>📝 <b>${bnNum(C.QUESTIONS)}${tr('টি প্রশ্ন', ' questions')}</b> — ${tr('শুধু এই ধাপের শব্দ থেকে', 'only from this stage')}</li>
       <li>🎯 ${tr('তোমার <b>বেশি ভুল করা</b> আর <b>কঠিন শব্দগুলো</b> আগে আসবে', 'Your <b>most-missed</b> and <b>hardest</b> words come first')}${weak ? tr(` — এখন তোমার দুর্বল শব্দ <b>${bnNum(weak)}টি</b>`, ` — you have <b>${weak}</b> weak words now`) : ''}</li>

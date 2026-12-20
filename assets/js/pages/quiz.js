@@ -10,7 +10,7 @@
    ========================================================== */
 import { synAntHtml } from '../core/synant.js';
 import { earnOnce, earnBest, earnPractice, bossBonus, streakBonus, stageBonus } from '../core/points.js';
-import { stageWords, stageProgress, nextChapter, firstLessonOf, stageLockFor } from '../core/stage.js';
+import { stageWords, stageProgress, nextChapter, firstLessonOf, stageLockFor, stageWordList, stageLessons } from '../core/stage.js';
 import { similarWords } from '../core/similar.js';
 import { esc, shuffle, toast, blankify, memoryLinkHtml, $, $$ } from '../core/utils.js';
 import { render, addPoints, confetti, scoreRing } from '../core/ui.js';
@@ -169,7 +169,7 @@ export function startStageExam(ch) {
   if (!words.length) return go('home');
   const typedN = Math.min(C.TYPED, Math.floor(words.length / 3));
   const typedW = words.slice(0, typedN), mcqW = words.slice(typedN);
-  const pool = allWords().filter(w => w._ch === Number(ch));
+  const pool = stageWordList(ch);
   const HARD = ['sent_sa', 'usage', 'synant', 'def2w', 'sent_h', 'w2bn_h'];
   const mcq = shuffle(mcqW).map((w, i) => {
     const t = HARD[i % HARD.length];
@@ -182,7 +182,8 @@ export function startStageExam(ch) {
 
 const qSecs = q => quiz.mode === 'stage' ? (CONFIG.STAGE_EXAM.SECS || 30)
   : q.type === 'match' ? (CONFIG.EXAM_SECS.match || 30) : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid;
-const chapterName = ch => (content.chapters[ch] || '').split('—')[0].trim() || tr('ধাপ ', 'Stage ') + ch;
+/** "লেসন ১১–২০" */
+const chapterName = s => { const ls = stageLessons(s); return ls.length ? tr(`লেসন ${bnNum(ls[0].n)}–${bnNum(ls[ls.length - 1].n)}`, `Lessons ${ls[0].n}–${ls[ls.length - 1].n}`) : ''; };
 
 /** ১৫টি মেলানো প্রশ্ন: প্রতিটায় ৪টি শব্দ, শব্দগুলো ঘুরে ঘুরে ভিন্ন ভিন্ন জোড়ায় আসে */
 function matchRounds(words, rounds) {
@@ -664,8 +665,8 @@ function finished() {
       save();
       confetti();
       const got = earnOnce(`S${ch}.pass`, CONFIG.POINTS.STAGE_PASS) + earnBest(`S${ch}.grade`, stageBonus(pct));
-      extra = `<h2>🏁 ${tr(`ধাপ ${ch} — ${chapterName(ch)} সম্পন্ন! অভিনন্দন`, `Stage ${ch} complete! Congratulations`)}${got ? ` — +${got} ⭐` : ''}</h2>`
-        + (first ? `<p>🔓 ${tr(`পরের ধাপ <b>${esc(chapterName(nc))}</b> খুলে গেছে — Lesson ${first.n} থেকে শুরু।`, `The next stage is open — start with Lesson ${first.n}.`)}</p>`
+      extra = `<h2>🏁 ${tr(`ধাপ ${bnNum(ch)} — ${chapterName(ch)} সম্পন্ন! অভিনন্দন`, `Stage ${ch} complete! Congratulations`)}${got ? ` — +${got} ⭐` : ''}</h2>`
+        + (first ? `<p>🔓 ${tr(`পরের ধাপ (<b>${esc(chapterName(nc))}</b>) খুলে গেছে — Lesson ${first.n} থেকে শুরু।`, `The next stage is open — start with Lesson ${first.n}.`)}</p>`
           : `<p>🏆 ${tr('সব ধাপ শেষ — পুরো কোর্স জয় করেছ!', 'All stages done — you conquered the whole course!')}</p>`);
       buttons = first ? `<button class="btn p" data-action="nav.go" data-to="lesson-${first.n}">Lesson ${first.n} ${tr('শুরু করুন', 'start')} →</button>`
         : `<button class="btn p" data-action="nav.go" data-to="home">${tr('ড্যাশবোর্ডে ফিরুন', 'Back to dashboard')}</button>`;
