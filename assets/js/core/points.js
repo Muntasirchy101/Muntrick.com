@@ -42,6 +42,9 @@ export function earnPractice(n = P().PRACTICE_CORRECT, ev) {
 /** বস ব্যাটলের নম্বর অনুযায়ী বোনাস */
 export const bossBonus = pct => (P().BOSS_GRADE.find(([min]) => pct >= min) || [0, 0])[1];
 
+/** ধাপের ফাইনাল পরীক্ষার নম্বর অনুযায়ী বোনাস */
+export const stageBonus = pct => ((P().STAGE_GRADE || []).find(([min]) => pct >= min) || [0, 0])[1];
+
 /** টানা দিনের মাইলফলক (৩, ৭, ১৪, ৩০) — প্রতিটা ধারায় একবার */
 export function streakBonus() {
   const st = state.daily?.streak || 0;
@@ -67,6 +70,9 @@ export function recalcPoints(s) {
       for (let i = 0; i < lv; i++) give(`L${n}.${slot}${i}`, p.GAME_LEVEL[i]);
     }
     if (L.passed) { give(`L${n}.boss`, p.BOSS_PASS); give(`L${n}.bossGrade`, bossBonus(L.exam || 0)); }
+  }
+  for (const [ch, S] of Object.entries(s.stages || {})) {
+    if (S?.passed) { give(`S${ch}.pass`, p.STAGE_PASS); give(`S${ch}.grade`, stageBonus(S.best || 0)); }
   }
   for (const r of Object.values(s.srs || {})) total += (r?.log?.length || 0) * (p.DAILY_REVIEW + 5);
   s.earned = e;

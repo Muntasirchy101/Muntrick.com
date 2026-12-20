@@ -15,7 +15,9 @@ import { content, allWords, findWord, chapterNumbers, courses } from '../core/da
 import { userName } from '../core/auth.js';
 import { LEVEL_ICON } from './lesson.js';
 import { todaysNewLesson } from './daily.js';
-import { isLessonOpen, stepsDone, needsPurchase, isPreview } from '../core/access.js';
+import { isLessonOpen, stepsDone, needsPurchase, isPreview, lockMessage } from '../core/access.js';
+import { stageCard } from './stage.js';
+import { pendingStage } from '../core/stage.js';
 import { registerActions } from '../core/actions.js';
 import { go } from '../core/router.js';
 import { CONFIG } from '../config.js';
@@ -72,7 +74,7 @@ export function homePage() {
     </div>
     <div class="dc today" data-action="nav.go" data-to="daily">
       <div class="dc-t">📅 আজকের রুটিন</div>
-      <div class="dc-row"><div class="mid">${nl ? 'নতুন: Lesson ' + bnNum(nl.n) : 'সব লেসন শেষ 🏆'}</div></div>
+      <div class="dc-row"><div class="mid">${nl ? 'নতুন: Lesson ' + bnNum(nl.n) : pendingStage() != null ? '🏁 ধাপ ' + bnNum(pendingStage()) + ' পরীক্ষা' : 'সব লেসন শেষ 🏆'}</div></div>
       <div class="dc-sm">${due ? '🔁 ' + bnNum(Math.min(due, CONFIG.MAX_REVIEWS_PER_DAY)) + 'টি লেসন রিভিশন বাকি' : '✅ আজ রিভিশন নেই'}${state.daily?.streak ? ' · 🔥 ' + bnNum(state.daily.streak) + ' দিন' : ''}</div>
       <button class="dc-btn">দেখুন →</button>
     </div>
@@ -104,10 +106,14 @@ export function homePage() {
         <h2>${esc(lname)} ${paid ? '<span class="paid-tag">💳 পেইড</span>' : ''}</h2>${desc ? `<p>${esc(desc)}</p>` : ''}</div>
         <div class="lvl-count"><b>${bnNum(passed)}/${bnNum(ls.length)}</b><span>সম্পন্ন</span></div></div>
       <div class="packs">${ls.map(l => packCard(l, paid)).join('')}</div>
+      ${paid ? '' : stageCard(ch)}
     </section>`;
   });
   render(html);
 }
+
+/** তালা দেওয়া কার্ডের ছোট লেখা: আগের লেসন, নাকি ধাপের পরীক্ষা */
+const lockHint = n => /ধাপ/.test(lockMessage(n)) ? lockMessage(n).replace('🔒 ', '').replace('আগে ', '') : `আগের লেসনে ${bnNum(Math.round(CONFIG.PASS_MARK * 100))}% পেলে খুলবে`;
 
 function packCard(l, paid) {
   const p = lessonProgress(l.n);
@@ -126,7 +132,7 @@ function packCard(l, paid) {
     ${art ? `<img class="pk-art" src="${esc(art.img)}-480.webp" alt="" width="88" height="88" loading="lazy" decoding="async">` : ''}
     <div class="pk-top"><span class="pk-no">Lesson ${no}</span>${p.exam ? `<span class="pk-score">${bnNum(p.exam)}%</span>` : ''}</div>
     <div class="pk-title">${esc(l.title)}</div>
-    <div class="pk-mid">${state_ === 'locked' ? LOCK : TROPHY(p.passed)}${btn && state_ !== 'locked' ? btn : `<span class="pk-hint">আগের লেসনে ${bnNum(Math.round(CONFIG.PASS_MARK * 100))}% পেলে খুলবে</span>`}</div>
+    <div class="pk-mid">${state_ === 'locked' ? LOCK : TROPHY(p.passed)}${btn && state_ !== 'locked' ? btn : `<span class="pk-hint">${lockHint(l.n)}</span>`}</div>
     <div class="bar"><i style="width:${steps / 6 * 100}%"></i></div>
   </div>`;
 }
@@ -139,7 +145,7 @@ registerActions({
     if (!isLessonOpen(n)) {
       const card = el.closest('.pack') || el;
       card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-      toast(`🔒 আগের লেসনের পরীক্ষায় ${Math.round(CONFIG.PASS_MARK * 100)}% পেলে খুলবে`);
+      toast(lockMessage(n));
       return;
     }
     go('lesson-' + n);

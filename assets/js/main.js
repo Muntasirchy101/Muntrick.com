@@ -9,13 +9,14 @@ import './core/points.js';   // পয়েন্টের নিয়ম + �
 import { CONFIG } from './config.js';
 import { $, toast, hash } from './core/utils.js';
 import { initStore, state, lessonProgress } from './core/store.js';
-import { loadContent, lessonByNo } from './core/data.js';
+import { loadContent, lessonByNo, content } from './core/data.js';
 import { initActions } from './core/actions.js';
 import { initRouter, addRoute, setFallback, setBeforeEach, route, go } from './core/router.js';
 import { updatePointsBadge } from './core/ui.js';
 import { initAuth, onAuthChange, auth, userName } from './core/auth.js';
 import { markAccentButtons } from './core/voice.js';
-import { mode, isOwner, isPreview, tryOwnerKey, leaveOwnerMode, isLessonOpen, isStepOpen, needsPurchase, STEP_INDEX, isNewBoss } from './core/access.js';
+import { mode, isOwner, isPreview, tryOwnerKey, leaveOwnerMode, isLessonOpen, isStepOpen, needsPurchase, STEP_INDEX, isNewBoss, lockMessage, isStageExamOpen } from './core/access.js';
+import { stagePage } from './pages/stage.js';
 
 import { introPage } from './pages/intro.js';
 import { homePage, learnedWords } from './pages/home.js';
@@ -23,7 +24,7 @@ import { welcomePage } from './pages/welcome.js';
 import { coursesPage } from './pages/courses.js';
 import { lessonPage } from './pages/lesson.js';
 import { startFlashcards } from './pages/flashcards.js';
-import { startQuiz, stopTimer, carryOverWords, startSynAnt } from './pages/quiz.js';
+import { startQuiz, stopTimer, carryOverWords, startSynAnt, startStageExam } from './pages/quiz.js';
 import { bossPage, duelPage, boardPage, stopGameTimer } from './pages/games.js';
 import { storyPage } from './pages/story.js';
 import { reviewPage, reviewWords } from './pages/review.js';
@@ -69,7 +70,7 @@ function renderHeader() {
 /** লগইন ছাড়া যে পাতাগুলো খোলা যায় */
 const PUBLIC = /^(welcome|intro|owner-.+|student-mode|payment-success|payment-failed)?$/;
 /** কোর্সের ভেতরের পাতা — কোর্স কেনা না থাকলে চেকআউটে পাঠায় */
-const IN_COURSE = /^(home|lesson-.+|daily.*|review.*|checkup|games.*)$/;
+const IN_COURSE = /^(home|lesson-.+|daily.*|review.*|checkup|stage-.+|games.*)$/;
 
 registerActions({
   'ui.lang': () => { setLang(isEn() ? 'bn' : 'en'); renderHeader(); route(); },
@@ -82,7 +83,7 @@ function lessonRoute(nStr, step) {
   const l = lessonByNo(n);
   if (!l) return go('home');
   if (needsPurchase(l.ch)) return go('buy');
-  if (!isLessonOpen(n)) { toast(`🔒 আগের লেসনের পরীক্ষায় ${Math.round(CONFIG.PASS_MARK * 100)}% পেলে খুলবে`); return go('home'); }
+  if (!isLessonOpen(n)) { toast(lockMessage(n)); return go('home'); }
   // দৈনিক রিভিশন বাধ্যতামূলক: আজকের রিভিশন বাকি থাকলে নতুন (পাস না করা) লেসনে ঢোকা যাবে না
   if (!lessonProgress(n).passed && reviewGate().length) { toast('🧠 আগে আজকের ঝালাই সেশনটা শেষ করো (৫–৭ মিনিট) — তারপর নতুন লেসন খুলবে'); return go('daily'); }
   if (step && !isStepOpen(n, STEP_INDEX[step])) { toast('🔒 আগের ধাপ শেষ করুন'); return go('lesson-' + n); }
@@ -114,6 +115,14 @@ function registerRoutes() {
     startQuiz({ mode: 'review', list: shuffle(list).slice(0, 20) });
   });
   addRoute(/^review$/, reviewPage);
+  // 🏁 ধাপের ফাইনাল পরীক্ষা: #stage-2 (নিয়ম) → #stage-2-go (পরীক্ষা)
+  addRoute(/^stage-(\d+)(?:-(go))?$/, (chS, start) => {
+    const ch = Number(chS);
+    if (!content.lessons.some(l => l.ch === ch)) return go('home');
+    if (needsPurchase(ch)) return go('buy');
+    if (start && !isStageExamOpen(ch)) { toast('🔒 এই ধাপের সব লেসন পাস করলে পরীক্ষা খুলবে'); return go('stage-' + ch); }
+    return start ? startStageExam(ch) : stagePage(ch);
+  });
   addRoute(/^games$/, arcadeHub);
   addRoute(/^games-(levelup|brain)$/, arcadeGame);
   addRoute(/^daily$/, dailyPage);
