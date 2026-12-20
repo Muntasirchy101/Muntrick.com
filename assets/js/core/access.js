@@ -69,7 +69,7 @@ export function lockMessage(n) {
   const ch = unrestricted() ? null : stageLockFor(n);
   const prev = prevLesson(n);
   if (ch != null && (!prev || lessonProgress(prev.n).passed))
-    return `🔒 আগে ধাপ ${bnNum(ch)}-এর ফাইনাল পরীক্ষায় ${bnNum(Math.round(CONFIG.STAGE_EXAM.PASS * 100))}% পেতে হবে`;
+    return `🔒 আগে WordPack ${bnNum(ch)}-এর ফাইনাল পরীক্ষায় ${bnNum(Math.round(CONFIG.STAGE_EXAM.PASS * 100))}% পেতে হবে`;
   return `🔒 আগের লেসনের পরীক্ষায় ${Math.round(CONFIG.PASS_MARK * 100)}% পেলে খুলবে`;
 }
 

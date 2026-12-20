@@ -66,7 +66,7 @@ export function dailyCard() {
   return `<div class="daily-card" data-action="nav.go" data-to="daily">
     <div class="dc-ic">📅</div>
     <div class="dc-b"><b>আজকের রুটিন</b>
-      <span>${nl ? `নতুন: Lesson ${bnNum(nl.n)}` : pendingStage() != null ? `🏁 ধাপ ${bnNum(pendingStage())}-এর ফাইনাল পরীক্ষা` : 'সব লেসন শেষ 🏆'} · ${due.length ? `🧠 ঝালাই: ${bnNum(due.length)}টি লেসন · ~${bnNum(Math.ceil(due.length * CONFIG.REVIEW_Q_PER_LESSON * 0.4))} মিনিট` : 'ঝালাই: আজ শেষ ✅'}</span></div>
+      <span>${nl ? `নতুন: Lesson ${bnNum(nl.n)}` : pendingStage() != null ? `🏁 WordPack ${bnNum(pendingStage())}-এর ফাইনাল পরীক্ষা` : 'সব লেসন শেষ 🏆'} · ${due.length ? `🧠 ঝালাই: ${bnNum(due.length)}টি লেসন · ~${bnNum(Math.ceil(due.length * CONFIG.REVIEW_Q_PER_LESSON * 0.4))} মিনিট` : 'ঝালাই: আজ শেষ ✅'}</span></div>
     <div class="dc-st">${st ? `🔥 ${bnNum(st)} দিন` : ''}${doneToday ? ' ✅' : ''}</div>
   </div>`;
 }
@@ -133,7 +133,7 @@ export function dailyPage() {
   <h2>② আজকের নতুন লেসন</h2>
   ${nl ? `<div class="rv-row new"><div><b>Lesson ${bnNum(nl.n)}</b> · ${esc(nl.title)}<div class="small">${esc(nl.words.slice(0, 5).map(w => w.word).join(', '))} …</div></div>
       ${locked ? `<button class="btn" disabled>🔒 আগে ঝালাই</button>` : `<button class="btn g" data-action="nav.go" data-to="lesson-${nl.n}">শুরু করো →</button>`}</div>`
-    : pendingStage() != null ? `<div class="rv-row new"><div><b>🏁 ধাপ ${bnNum(pendingStage())} · ফাইনাল পরীক্ষা</b><div class="small">${bnNum(CONFIG.STAGE_EXAM.QUESTIONS)}টি কঠিন প্রশ্ন · ${bnNum(Math.round(CONFIG.STAGE_EXAM.PASS * 100))}% পেলে পরের ধাপ খুলবে</div></div>
+    : pendingStage() != null ? `<div class="rv-row new"><div><b>🏁 WordPack ${bnNum(pendingStage())} · ফাইনাল পরীক্ষা</b><div class="small">${bnNum(CONFIG.STAGE_EXAM.QUESTIONS)}টি কঠিন প্রশ্ন · ${bnNum(Math.round(CONFIG.STAGE_EXAM.PASS * 100))}% পেলে পরের ধাপ খুলবে</div></div>
       <button class="btn g" data-action="nav.go" data-to="stage-${pendingStage()}">পরীক্ষা দাও →</button></div>`
     : '<div class="notice ok">🏆 সব লেসন শেষ! এখন শুধু ঝালাই চালিয়ে যাও।</div>'}
 

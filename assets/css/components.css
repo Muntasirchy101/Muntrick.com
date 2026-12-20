@@ -746,3 +746,38 @@ html.protected .vslot,html.protected .vmodal,html.protected .fc{-webkit-user-sel
 .stage-intro .sg-rules{list-style:none;padding:0;margin:14px auto;max-width:560px;text-align:left;display:flex;flex-direction:column;gap:8px}
 .stage-intro .sg-rules li{padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:.95rem}
 .carry-tag.weak-tag{background:var(--gold)}
+
+/* ---------- শুরুর প্রশ্ন: লক্ষ্য (goal popup) ---------- */
+body.no-scroll{overflow:hidden}
+.goal-ovl{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(10,15,24,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:gqIn .25s ease-out}
+@keyframes gqIn{from{opacity:0}to{opacity:1}}
+.gq-card{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);color:var(--ink);
+  border-radius:22px;padding:22px 20px 20px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:gqUp .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes gqUp{from{transform:translateY(18px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.gq-card h2{margin:6px 0 6px;font-size:1.25rem;line-height:1.4}
+.gq-sub{margin:0 0 14px;font-size:.92rem;opacity:.75}
+.gq-k{font-size:.78rem;font-weight:700;letter-spacing:.04em;color:var(--gold)}
+.gq-x{position:absolute;top:12px;right:12px;border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);width:32px;height:32px;border-radius:50%;cursor:pointer}
+.gq-dots{display:flex;gap:6px;margin-bottom:10px}.gq-dots i{width:22px;height:5px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.gq-dots i.on{background:var(--em)}
+.gq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:480px){.gq-grid{grid-template-columns:repeat(2,1fr)}}
+.gq-list{display:flex;flex-direction:column;gap:10px}
+.gq-opt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px;border-radius:16px;cursor:pointer;text-align:center;
+  border:2px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;transition:transform .2s,border-color .2s,background .2s}
+.gq-opt.row{flex-direction:row;justify-content:center;padding:14px}
+.gq-opt:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--em) 50%,var(--line))}
+.gq-opt.on{border-color:var(--em);background:color-mix(in srgb,var(--em) 12%,var(--surface))}
+.gq-opt .gq-ic{font-size:1.7rem}.gq-opt b{font-size:.98rem}.gq-opt small{font-size:.74rem;opacity:.7;line-height:1.3}
+.gq-packs{margin:8px 0 12px;padding:0;list-style:none;counter-reset:p;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gq-packs li{counter-increment:p;display:flex;flex-direction:column;padding:8px 10px 8px 38px;position:relative;border-radius:12px;background:var(--surface2);font-size:.9rem}
+.gq-packs li::before{content:counter(p);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;
+  background:var(--em);color:#fff;font-size:.72rem;display:grid;place-items:center;font-weight:700}
+.gq-packs li small{font-size:.72rem;opacity:.6}
+.gq-plan{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 12%,var(--surface));font-size:.95rem;line-height:1.6}
+.gq-plan small{opacity:.75}
+.gq-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.goal-chip{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px 16px;border-radius:16px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;
+  border:1.5px solid color-mix(in srgb,var(--em) 35%,var(--line));background:color-mix(in srgb,var(--em) 8%,var(--surface))}
+.goal-chip .gc-ic{font-size:1.6rem}.goal-chip .gc-tx{flex:1;display:flex;flex-direction:column}.goal-chip small{opacity:.75;font-size:.84rem}
+.goal-chip .gc-ch{font-weight:700;color:var(--em);font-size:.9rem;white-space:nowrap}

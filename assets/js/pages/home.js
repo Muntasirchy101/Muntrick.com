@@ -18,6 +18,8 @@ import { todaysNewLesson } from './daily.js';
 import { isLessonOpen, stepsDone, needsPurchase, isPreview, lockMessage } from '../core/access.js';
 import { stageCard, stageRange, stageLevelNames } from './stage.js';
 import { pendingStage, stageNumbers, stageLessons, stageLevels } from '../core/stage.js';
+import { myGoal, packTitle, goalLabel, dailyPlan } from '../core/goals.js';
+import { goalPrompt } from './goal.js';
 import { registerActions } from '../core/actions.js';
 import { go } from '../core/router.js';
 import { CONFIG } from '../config.js';
@@ -74,7 +76,7 @@ export function homePage() {
     </div>
     <div class="dc today" data-action="nav.go" data-to="daily">
       <div class="dc-t">📅 আজকের রুটিন</div>
-      <div class="dc-row"><div class="mid">${nl ? 'নতুন: Lesson ' + bnNum(nl.n) : pendingStage() != null ? '🏁 ধাপ ' + bnNum(pendingStage()) + ' পরীক্ষা' : 'সব লেসন শেষ 🏆'}</div></div>
+      <div class="dc-row"><div class="mid">${nl ? 'নতুন: Lesson ' + bnNum(nl.n) : pendingStage() != null ? '🏁 WordPack ' + bnNum(pendingStage()) + ' পরীক্ষা' : 'সব লেসন শেষ 🏆'}</div></div>
       <div class="dc-sm">${due ? '🔁 ' + bnNum(Math.min(due, CONFIG.MAX_REVIEWS_PER_DAY)) + 'টি লেসন রিভিশন বাকি' : '✅ আজ রিভিশন নেই'}${state.daily?.streak ? ' · 🔥 ' + bnNum(state.daily.streak) + ' দিন' : ''}</div>
       <button class="dc-btn">দেখুন →</button>
     </div>
@@ -93,29 +95,39 @@ export function homePage() {
   if (isPreview()) html += `<div class="notice ok">🙏 এটি পরীক্ষামূলক সংস্করণ — সব লেসন খোলা। কয়েকটি লেসন ব্যবহার করে <a href="#feedback"><b>মতামত দিন</b></a>।</div>`;
   if (content.notices[0]) html += `<div class="notice">🔔 <b>সর্বশেষ আপডেট:</b> ${esc(isEn() && content.notices[0].text_en ? content.notices[0].text_en : content.notices[0].text)}</div>`;
 
+  // 🎯 লক্ষ্য: কোন পরীক্ষার জন্য শিখছে (WordPack-এর নাম এর ওপর নির্ভর করে)
+  const goal = myGoal();
+  if (goal) {
+    const left = content.lessons.filter(l => !lessonProgress(l.n).passed).length;
+    const plan = dailyPlan(left);
+    html += `<button class="goal-chip" data-action="goal.open" title="লক্ষ্য বদলাও">
+      <span class="gc-ic">${goal.icon}</span><span class="gc-tx"><b>🎯 লক্ষ্য: ${esc(goalLabel(goal))}</b>
+      <small>${plan.fixed ? `দিনে ${bnNum(plan.perDay)}টি লেসন · ${bnNum(plan.days)} দিন বাকি` : 'দিনে ১টি লেসন + দৈনিক ঝালাই'}</small></span><span class="gc-ch">বদলাও ✎</span></button>`;
+  }
+
   html += searchBox();
 
-  // ধাপ = ১০টি করে লেসন; প্রতিটা ধাপের শেষে বড় ফাইনাল পরীক্ষা
+  // WordPack (ধাপ) = ১০টি করে লেসন; প্রতিটার শেষে বড় ফাইনাল পরীক্ষা
   stageNumbers().forEach(st => {
     const ls = stageLessons(st);
     const lv = stageLevels(st), ch = lv[lv.length - 1];
-    const desc = String(content.chapters[lv[0]] || '').split('—')[1]?.trim() || '';
     const passed = ls.filter(l => lessonProgress(l.n).passed).length;
     const anyPaid = ls.some(l => needsPurchase(l.ch));
     html += `<section class="lvl-sec">
       <div class="lvl-head lvl${ch}"><div class="lvl-ic">${LEVEL_ICON[ch] || '📘'}</div><div class="lvl-tx">
-        <div class="lvl-step">ধাপ ${bnNum(st)} · ${esc(stageRange(st))} · ${bnNum(ls.reduce((a, l) => a + l.words.length, 0))}টি শব্দ</div>
-        <h2>${esc(stageLevelNames(st))} ${anyPaid ? '<span class="paid-tag">💳 পেইড</span>' : ''}</h2>${desc && lv.length === 1 ? `<p>${esc(desc)}</p>` : ''}</div>
+        <div class="lvl-step">📦 WordPack ${bnNum(st)} · ${esc(stageRange(st))} · ${bnNum(ls.reduce((a, l) => a + l.words.length, 0))}টি শব্দ</div>
+        <h2>${esc(packTitle(st).replace(/^WordPack \d+ · /, ''))} ${anyPaid ? '<span class="paid-tag">💳 পেইড</span>' : ''}</h2></div>
         <div class="lvl-count"><b>${bnNum(passed)}/${bnNum(ls.length)}</b><span>সম্পন্ন</span></div></div>
       <div class="packs">${ls.map(l => packCard(l, needsPurchase(l.ch))).join('')}</div>
       ${anyPaid ? '' : stageCard(st)}
     </section>`;
   });
   render(html);
+  if (!goal && !isPreview()) setTimeout(() => goalPrompt(), 350);   // প্রথমবার: শুরুর প্রশ্ন
 }
 
 /** তালা দেওয়া কার্ডের ছোট লেখা: আগের লেসন, নাকি ধাপের পরীক্ষা */
-const lockHint = n => /ধাপ/.test(lockMessage(n)) ? lockMessage(n).replace('🔒 ', '').replace('আগে ', '') : `আগের লেসনে ${bnNum(Math.round(CONFIG.PASS_MARK * 100))}% পেলে খুলবে`;
+const lockHint = n => /WordPack/.test(lockMessage(n)) ? lockMessage(n).replace('🔒 ', '').replace('আগে ', '') : `আগের লেসনে ${bnNum(Math.round(CONFIG.PASS_MARK * 100))}% পেলে খুলবে`;
 
 function packCard(l, paid) {
   const p = lessonProgress(l.n);
