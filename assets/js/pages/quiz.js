@@ -10,7 +10,7 @@
    ========================================================== */
 import { synAntHtml } from '../core/synant.js';
 import { earnOnce, earnBest, earnPractice, bossBonus, streakBonus, stageBonus } from '../core/points.js';
-import { packTitle } from '../core/goals.js';
+import { packTitle, TOTAL_PACKS } from '../core/goals.js';
 import { stageWords, stageProgress, nextChapter, firstLessonOf, stageLockFor, stageWordList, stageLessons } from '../core/stage.js';
 import { similarWords } from '../core/similar.js';
 import { esc, shuffle, toast, blankify, memoryLinkHtml, $, $$ } from '../core/utils.js';
@@ -668,7 +668,8 @@ function finished() {
       const got = earnOnce(`S${ch}.pass`, CONFIG.POINTS.STAGE_PASS) + earnBest(`S${ch}.grade`, stageBonus(pct));
       extra = `<h2>🏁 ${esc(packTitle(ch))} ${tr('সম্পন্ন! অভিনন্দন', 'complete! Congratulations')}${got ? ` — +${got} ⭐` : ''}</h2>`
         + (first ? `<p>🔓 ${tr(`পরের প্যাক <b>${esc(packTitle(nc))}</b> (${esc(chapterName(nc))}) খুলে গেছে — Lesson ${first.n} থেকে শুরু।`, `The next stage is open — start with Lesson ${first.n}.`)}</p>`
-          : `<p>🏆 ${tr('সব ধাপ শেষ — পুরো কোর্স জয় করেছ!', 'All stages done — you conquered the whole course!')}</p>`);
+          : ch < TOTAL_PACKS ? `<p>🔜 ${tr(`এখন পর্যন্ত চালু সব প্যাক শেষ! পরের প্যাক <b>${esc(packTitle(ch + 1))}</b> শিগগিরই আসছে — ততদিন দৈনিক ঝালাই চালিয়ে যাও।`, `You finished every live pack! ${esc(packTitle(ch + 1))} is coming soon — keep up the daily revision.`)}</p>`
+          : `<p>🏆 ${tr('সব প্যাক শেষ — পুরো কোর্স জয় করেছ!', 'All packs done — you conquered the whole course!')}</p>`);
       buttons = first ? `<button class="btn p" data-action="nav.go" data-to="lesson-${first.n}">Lesson ${first.n} ${tr('শুরু করুন', 'start')} →</button>`
         : `<button class="btn p" data-action="nav.go" data-to="home">${tr('ড্যাশবোর্ডে ফিরুন', 'Back to dashboard')}</button>`;
     } else {

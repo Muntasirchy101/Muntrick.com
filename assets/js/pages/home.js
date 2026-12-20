@@ -18,7 +18,7 @@ import { todaysNewLesson } from './daily.js';
 import { isLessonOpen, stepsDone, needsPurchase, isPreview, lockMessage } from '../core/access.js';
 import { stageCard, stageRange, stageLevelNames } from './stage.js';
 import { pendingStage, stageNumbers, stageLessons, stageLevels } from '../core/stage.js';
-import { myGoal, packTitle, goalLabel, dailyPlan } from '../core/goals.js';
+import { myGoal, packTitle, packName, goalLabel, dailyPlan, TOTAL_PACKS } from '../core/goals.js';
 import { goalPrompt } from './goal.js';
 import { registerActions } from '../core/actions.js';
 import { go } from '../core/router.js';
@@ -122,6 +122,13 @@ export function homePage() {
       ${anyPaid ? '' : stageCard(st)}
     </section>`;
   });
+  // 🔜 আসছে: পরিকল্পনার বাকি WordPack (মোট ২০টা)
+  const live = stageNumbers().length;
+  if (live < TOTAL_PACKS) html += `<section class="lvl-sec soon-sec"><div class="lvl-head"><div class="lvl-ic">🔜</div><div class="lvl-tx">
+      <div class="lvl-step">📦 WordPack ${bnNum(live + 1)}–${bnNum(TOTAL_PACKS)} · প্রতিটায় ১০টি লেসন</div><h2>শিগগিরই আসছে</h2>
+      <p>মোট ${bnNum(TOTAL_PACKS)}টা WordPack — নতুন প্যাক যোগ হলে এখানেই খুলে যাবে।</p></div></div>
+    <div class="soon-list">${Array.from({ length: TOTAL_PACKS - live }, (_, i) => live + i + 1).map(s => `<div class="soon-pk"><span>📦 ${bnNum(s)}</span><b>${esc(packName(s))}</b></div>`).join('')}</div></section>`;
+
   render(html);
   if (!goal && !isPreview()) setTimeout(() => goalPrompt(), 350);   // প্রথমবার: শুরুর প্রশ্ন
 }

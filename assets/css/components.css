@@ -781,3 +781,8 @@ body.no-scroll{overflow:hidden}
   border:1.5px solid color-mix(in srgb,var(--em) 35%,var(--line));background:color-mix(in srgb,var(--em) 8%,var(--surface))}
 .goal-chip .gc-ic{font-size:1.6rem}.goal-chip .gc-tx{flex:1;display:flex;flex-direction:column}.goal-chip small{opacity:.75;font-size:.84rem}
 .goal-chip .gc-ch{font-weight:700;color:var(--em);font-size:.9rem;white-space:nowrap}
+.gq-packs li.soon{opacity:.55}.gq-packs li.soon::before{background:var(--muted)}
+.soon-sec .lvl-head{opacity:.9}
+.soon-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.soon-pk{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;border:1.5px dashed var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);opacity:.75}
+.soon-pk span{font-size:.75rem;color:var(--muted);font-weight:700}.soon-pk b{font-size:.92rem}

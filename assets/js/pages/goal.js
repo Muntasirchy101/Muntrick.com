@@ -7,7 +7,7 @@
 import { esc, bnNum } from '../core/utils.js';
 import { state, save, lessonProgress } from '../core/store.js';
 import { content } from '../core/data.js';
-import { GOALS, TIMELINES, goalOf, goalLabel, dailyPlan } from '../core/goals.js';
+import { GOALS, TIMELINES, goalOf, goalLabel, dailyPlan, TOTAL_PACKS } from '../core/goals.js';
 import { stageNumbers } from '../core/stage.js';
 import { registerActions } from '../core/actions.js';
 import { route } from '../core/router.js';
@@ -45,14 +45,16 @@ function draw(step) {
       <div class="gq-nav"><button class="btn" data-action="goal.back">← ${tr('আগের প্রশ্ন', 'Back')}</button></div>`;
   } else {
     const g = goalOf(pick.id);
+    const live = stageNumbers().length;
     const left = content.lessons.filter(l => !lessonProgress(l.n).passed).length;
     const prev = state.goal;
     state.goal = { id: pick.id, time: pick.time, at: prev?.id === pick.id && prev?.time === pick.time ? prev.at : Date.now() };
     const plan = dailyPlan(left);
     state.goal = prev;   // "শুরু করি" চাপলে তবেই সেভ
     body = `<div class="gq-k">${tr('তোমার পরিকল্পনা', 'Your plan')}</div>
-      <h2>${g.icon} ${tr(`${esc(g.bn)} প্রস্তুতির ১০টা WordPack`, `Your 10 ${esc(g.en)} WordPacks`)}</h2>
-      <ol class="gq-packs">${stageNumbers().map(s => `<li><b>${esc(g.packs[(s - 1) % g.packs.length])}</b><small>WordPack ${bnNum(s)}</small></li>`).join('')}</ol>
+      <h2>${g.icon} ${tr(`${esc(g.bn)} প্রস্তুতির ${bnNum(TOTAL_PACKS)}টা WordPack`, `Your ${TOTAL_PACKS} ${esc(g.en)} WordPacks`)}</h2>
+      <p class="gq-sub">${tr(`এখন ${bnNum(live)}টা চালু, বাকিগুলো শিগগিরই আসছে।`, `${live} are live now, the rest are coming soon.`)}</p>
+      <ol class="gq-packs">${Array.from({ length: TOTAL_PACKS }, (_, i) => i + 1).map(s => `<li class="${s > live ? 'soon' : ''}"><b>${esc(g.packs[s - 1] || '')}</b><small>WordPack ${bnNum(s)}${s > live ? ' · ' + tr('শিগগিরই', 'soon') : ''}</small></li>`).join('')}</ol>
       <div class="gq-plan">${plan.fixed
         ? tr(`⏱ দিনে <b>${bnNum(plan.perDay)}টি লেসন</b> করলে বাকি ${bnNum(left)}টি লেসন <b>${bnNum(plan.days)} দিনে</b> শেষ হবে।`, `⏱ Do <b>${plan.perDay} lessons a day</b> to finish ${left} lessons in <b>${plan.days} days</b>.`)
         : tr(`⏱ দিনে <b>১টি লেসন</b> + দৈনিক ঝালাই — প্রায় ${bnNum(left)} দিনে পুরো কোর্স।`, `⏱ <b>1 lesson a day</b> + daily revision — about ${left} days.`)}
