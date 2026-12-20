@@ -17,6 +17,7 @@ import { initAuth, onAuthChange, auth, userName } from './core/auth.js';
 import { markAccentButtons } from './core/voice.js';
 import { mode, isOwner, isPreview, tryOwnerKey, leaveOwnerMode, isLessonOpen, isStepOpen, needsPurchase, STEP_INDEX, isNewBoss, lockMessage, isStageExamOpen } from './core/access.js';
 import { stagePage } from './pages/stage.js';
+import { stageLessons } from './core/stage.js';
 
 import { introPage } from './pages/intro.js';
 import { homePage, learnedWords } from './pages/home.js';
@@ -118,8 +119,9 @@ function registerRoutes() {
   // 🏁 ধাপের ফাইনাল পরীক্ষা: #stage-2 (নিয়ম) → #stage-2-go (পরীক্ষা)
   addRoute(/^stage-(\d+)(?:-(go))?$/, (chS, start) => {
     const ch = Number(chS);
-    if (!content.lessons.some(l => l.ch === ch)) return go('home');
-    if (needsPurchase(ch)) return go('buy');
+    const ls = stageLessons(ch);
+    if (!ls.length) return go('home');
+    if (ls.some(l => needsPurchase(l.ch))) return go('buy');
     if (start && !isStageExamOpen(ch)) { toast('🔒 এই ধাপের সব লেসন পাস করলে পরীক্ষা খুলবে'); return go('stage-' + ch); }
     return start ? startStageExam(ch) : stagePage(ch);
   });

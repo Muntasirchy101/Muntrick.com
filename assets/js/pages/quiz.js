@@ -10,7 +10,8 @@
    ========================================================== */
 import { synAntHtml } from '../core/synant.js';
 import { earnOnce, earnBest, earnPractice, bossBonus, streakBonus, stageBonus } from '../core/points.js';
-import { stageWords, stageProgress, nextChapter, firstLessonOf, stageLockFor } from '../core/stage.js';
+import { packTitle, TOTAL_PACKS } from '../core/goals.js';
+import { stageWords, stageProgress, nextChapter, firstLessonOf, stageLockFor, stageWordList, stageLessons } from '../core/stage.js';
 import { similarWords } from '../core/similar.js';
 import { esc, shuffle, toast, blankify, memoryLinkHtml, $, $$ } from '../core/utils.js';
 import { render, addPoints, confetti, scoreRing } from '../core/ui.js';
@@ -169,7 +170,7 @@ export function startStageExam(ch) {
   if (!words.length) return go('home');
   const typedN = Math.min(C.TYPED, Math.floor(words.length / 3));
   const typedW = words.slice(0, typedN), mcqW = words.slice(typedN);
-  const pool = allWords().filter(w => w._ch === Number(ch));
+  const pool = stageWordList(ch);
   const HARD = ['sent_sa', 'usage', 'synant', 'def2w', 'sent_h', 'w2bn_h'];
   const mcq = shuffle(mcqW).map((w, i) => {
     const t = HARD[i % HARD.length];
@@ -182,7 +183,8 @@ export function startStageExam(ch) {
 
 const qSecs = q => quiz.mode === 'stage' ? (CONFIG.STAGE_EXAM.SECS || 30)
   : q.type === 'match' ? (CONFIG.EXAM_SECS.match || 30) : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid;
-const chapterName = ch => (content.chapters[ch] || '').split('—')[0].trim() || tr('ধাপ ', 'Stage ') + ch;
+/** "লেসন ১১–২০" */
+const chapterName = s => { const ls = stageLessons(s); return ls.length ? tr(`লেসন ${bnNum(ls[0].n)}–${bnNum(ls[ls.length - 1].n)}`, `Lessons ${ls[0].n}–${ls[ls.length - 1].n}`) : ''; };
 
 /** ১৫টি মেলানো প্রশ্ন: প্রতিটায় ৪টি শব্দ, শব্দগুলো ঘুরে ঘুরে ভিন্ন ভিন্ন জোড়ায় আসে */
 function matchRounds(words, rounds) {
@@ -382,7 +384,7 @@ function draw() {
   const q = quiz.questions[quiz.i];
   if (!q) return finished();
   if ((quiz.mode === 'exam' || quiz.mode === 'stage') && quiz.i === quiz.breakAt && !quiz.breakShown) return drawBreak();
-  const title = quiz.mode === 'exam' ? `Lesson ${quiz.n} · পরীক্ষা` : quiz.mode === 'stage' ? `🏁 ${tr('ধাপ', 'Stage')} ${quiz.ch} · ${tr('ফাইনাল পরীক্ষা', 'Final Exam')}` : TITLES[quiz.mode];
+  const title = quiz.mode === 'exam' ? `Lesson ${quiz.n} · পরীক্ষা` : quiz.mode === 'stage' ? `🏁 WordPack ${quiz.ch} · ${tr('ফাইনাল পরীক্ষা', 'Final Exam')}` : TITLES[quiz.mode];
   const N = quiz.units;
   render(`<button class="bk" data-action="quiz.leave">← ফিরে যান</button>
   ${quiz.boss ? `<div class="boss-arena">
@@ -637,7 +639,7 @@ function finished() {
       if (gate != null) nx = null;
       extra = bossLine + `<h2>${quiz.boss ? quiz.bossIc[0] + ' ' + tr('বস পরাজিত!', 'Boss defeated!') : '🎉'} অভিনন্দন! আপনি পাস করেছেন${got ? ` — +${got} ⭐` : ''}</h2>
                ${nx ? `<p>🔓 Lesson ${nx.n} এখন খুলে গেছে!</p>` : ''}
-               ${gate != null ? `<p>🏁 ${tr(`ধাপ ${gate}-এর সব লেসন শেষ হলে <b>ধাপের ফাইনাল পরীক্ষা</b> খুলবে — ${Math.round(CONFIG.STAGE_EXAM.PASS * 100)}% পেলে পরের ধাপ শুরু।`, `When all lessons of stage ${gate} are passed, the stage final exam opens.`)}</p>` : ''}
+               ${gate != null ? `<p>🏁 ${tr(`${esc(packTitle(gate))}-এর সব লেসন শেষ হলে <b>প্যাকের ফাইনাল পরীক্ষা</b> খুলবে — ${Math.round(CONFIG.STAGE_EXAM.PASS * 100)}% পেলে পরের ধাপ শুরু।`, `When all lessons of stage ${gate} are passed, the stage final exam opens.`)}</p>` : ''}
                ${first ? `<p>🔁 কাল এই লেসনটা আবার রিভিশনে আসবে (তারপর ৩, ৭, ১৪, ৩০, ৬০ ও ১২০ দিন পর) — <a href="#daily">আজকের রুটিন</a> দেখুন।</p>` : ''}`;
       buttons = `<button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-board">🏆 ${tr('লিডারবোর্ড', 'Leaderboard')}</button>
                  <button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-duel">⚔️ ${tr('বন্ধুকে চ্যালেঞ্জ', 'Challenge a friend')}</button>`
@@ -664,14 +666,15 @@ function finished() {
       save();
       confetti();
       const got = earnOnce(`S${ch}.pass`, CONFIG.POINTS.STAGE_PASS) + earnBest(`S${ch}.grade`, stageBonus(pct));
-      extra = `<h2>🏁 ${tr(`ধাপ ${ch} — ${chapterName(ch)} সম্পন্ন! অভিনন্দন`, `Stage ${ch} complete! Congratulations`)}${got ? ` — +${got} ⭐` : ''}</h2>`
-        + (first ? `<p>🔓 ${tr(`পরের ধাপ <b>${esc(chapterName(nc))}</b> খুলে গেছে — Lesson ${first.n} থেকে শুরু।`, `The next stage is open — start with Lesson ${first.n}.`)}</p>`
-          : `<p>🏆 ${tr('সব ধাপ শেষ — পুরো কোর্স জয় করেছ!', 'All stages done — you conquered the whole course!')}</p>`);
+      extra = `<h2>🏁 ${esc(packTitle(ch))} ${tr('সম্পন্ন! অভিনন্দন', 'complete! Congratulations')}${got ? ` — +${got} ⭐` : ''}</h2>`
+        + (first ? `<p>🔓 ${tr(`পরের প্যাক <b>${esc(packTitle(nc))}</b> (${esc(chapterName(nc))}) খুলে গেছে — Lesson ${first.n} থেকে শুরু।`, `The next stage is open — start with Lesson ${first.n}.`)}</p>`
+          : ch < TOTAL_PACKS ? `<p>🔜 ${tr(`এখন পর্যন্ত চালু সব প্যাক শেষ! পরের প্যাক <b>${esc(packTitle(ch + 1))}</b> শিগগিরই আসছে — ততদিন দৈনিক ঝালাই চালিয়ে যাও।`, `You finished every live pack! ${esc(packTitle(ch + 1))} is coming soon — keep up the daily revision.`)}</p>`
+          : `<p>🏆 ${tr('সব প্যাক শেষ — পুরো কোর্স জয় করেছ!', 'All packs done — you conquered the whole course!')}</p>`);
       buttons = first ? `<button class="btn p" data-action="nav.go" data-to="lesson-${first.n}">Lesson ${first.n} ${tr('শুরু করুন', 'start')} →</button>`
         : `<button class="btn p" data-action="nav.go" data-to="home">${tr('ড্যাশবোর্ডে ফিরুন', 'Back to dashboard')}</button>`;
     } else {
       save();
-      extra = `<h2>${tr(`আরেকটু! ধাপ পার হতে ${bnNum(passPct)}% লাগবে।`, `Almost! You need ${passPct}% to clear the stage.`)}</h2>
+      extra = `<h2>${tr(`আরেকটু! প্যাক পার হতে ${bnNum(passPct)}% লাগবে।`, `Almost! You need ${passPct}% to clear the stage.`)}</h2>
         <p>${tr('ভুল হওয়া শব্দগুলো রিভিশনে গেছে। সেগুলো ঝালাই করে আবার পরীক্ষা দাও — পরের বার এই দুর্বল শব্দগুলোই বেশি আসবে।', 'Your wrong words went to revision. Revise them and try again — they will come up more next time.')}</p>`;
       buttons = `<button class="btn" data-action="nav.go" data-to="review-cards">🔖 ${tr('ভুল শব্দ ঝালাই', 'Revise wrong words')}</button>
         <button class="btn p" data-action="nav.go" data-to="stage-${ch}-go">🔁 ${tr('আবার পরীক্ষা দিন', 'Take the exam again')}</button>`;
