@@ -12,7 +12,9 @@
      seenIntro:boolean,
      known:    { [word]: 1 },           // ফ্লাশকার্ডে "জানি"
      wrong:    { [word]: 1..3 },        // রিভিশন তালিকা (কতবার ভুল)
-     lessons:  { [n]: { flash, story, fill, spell, storm, exam(=boss %), duel, passed } }
+     lessons:  { [n]: { flash, story, fill, spell, storm, exam(=boss %), duel, passed } },
+     miss:     { [word]: n },           // মোট কতবার ভুল (কখনো কমে না) — ধাপ পরীক্ষায় দুর্বল শব্দ বাছতে
+     stages:   { [ch]: { best, passed, tries } }   // ধাপের ফাইনাল পরীক্ষা
    }
    ========================================================== */
 import { CONFIG } from '../config.js';
@@ -25,6 +27,8 @@ const emptyState = () => ({
   known: {},
   wrong: {},
   lessons: {},
+  miss: {},
+  stages: {},
   srs: {},        // { [n]: { start, stage, next, log: [dates] } } — দৈনিক রিভিশন সূচি
   daily: { streak: 0, last: '' }
 });
@@ -131,9 +135,18 @@ export function lessonProgress(n) {
   return state.lessons[n];
 }
 
+/** ধাপের (লেভেলের) ফাইনাল পরীক্ষার রেকর্ড */
+export function stageProgress(ch) {
+  state.stages = state.stages || {};
+  if (!state.stages[ch]) state.stages[ch] = { best: 0, passed: false, tries: 0 };
+  return state.stages[ch];
+}
+
 /* ---------- Revision list (ভুল শব্দ) ---------- */
 export function markWrong(word) {
   state.wrong[word] = Math.min(3, (state.wrong[word] || 0) + 1);
+  state.miss = state.miss || {};
+  state.miss[word] = (state.miss[word] || 0) + 1;
   save();
 }
 /** A correct answer in review / carry-over lowers the wrong count; 0 → removed. */

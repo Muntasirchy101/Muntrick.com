@@ -4,17 +4,19 @@
    mode 'sentence' : বাক্যে খালি জায়গা (#lesson-N-sentence)
    mode 'exam'     : বস ব্যাটল — রাউন্ড ১ ইন্টারমিডিয়েট (অপশন) + রাউন্ড ২ অ্যাডভান্সড (টাইপ), প্রতি প্রশ্নে টাইমার
    mode 'review'   : রিভিশন কুইজ (#review-quiz)
+   mode 'stage'    : ধাপের ফাইনাল পরীক্ষা — ৫০টি কঠিন প্রশ্ন, দুর্বল শব্দ আগে (#stage-N-go)
    প্রশ্নের ধরন: w2bn (শব্দ→বাংলা), bn2w (বাংলা→শব্দ),
                  sentence (খালি জায়গা), kw2w (Keyword→শব্দ)
    ========================================================== */
 import { synAntHtml } from '../core/synant.js';
-import { earnOnce, earnBest, earnPractice, bossBonus, streakBonus } from '../core/points.js';
+import { earnOnce, earnBest, earnPractice, bossBonus, streakBonus, stageBonus } from '../core/points.js';
+import { stageWords, stageProgress, nextChapter, firstLessonOf, stageLockFor } from '../core/stage.js';
 import { similarWords } from '../core/similar.js';
 import { esc, shuffle, toast, blankify, memoryLinkHtml, $, $$ } from '../core/utils.js';
 import { render, addPoints, confetti, scoreRing } from '../core/ui.js';
 import { state, save, lessonProgress, markWrong, markRight, srsStart, srsDone, srsGrade, srsSessionDone, markDayActive } from '../core/store.js';
 import { lessonByNo, nextLesson, allWords, findWord, content } from '../core/data.js';
-import { hash } from '../core/utils.js';
+import { hash, bnNum } from '../core/utils.js';
 import { registerActions } from '../core/actions.js';
 import { go } from '../core/router.js';
 import { CONFIG } from '../config.js';
@@ -158,6 +160,30 @@ export function startSynAnt(n) {
   startQuiz({ mode: 'synant', n, list: shuffle(list.slice(0, 30)) });
 }
 
+/** 🏁 ধাপের ফাইনাল পরীক্ষা: ৫০টি প্রশ্ন, শুধু এই ধাপের শব্দ।
+ *  সবচেয়ে দুর্বল/কঠিন শব্দগুলো রাউন্ড ২-এ (নিজে টাইপ — সবচেয়ে কঠিন),
+ *  বাকিগুলো রাউন্ড ১-এ কঠিন অপশনে: বাক্যে সমার্থক, সঠিক ব্যবহার, সমার্থক/বিপরীত, সংজ্ঞা। */
+export function startStageExam(ch) {
+  const C = CONFIG.STAGE_EXAM;
+  const words = stageWords(ch, C.QUESTIONS);
+  if (!words.length) return go('home');
+  const typedN = Math.min(C.TYPED, Math.floor(words.length / 3));
+  const typedW = words.slice(0, typedN), mcqW = words.slice(typedN);
+  const pool = allWords().filter(w => w._ch === Number(ch));
+  const HARD = ['sent_sa', 'usage', 'synant', 'def2w', 'sent_h', 'w2bn_h'];
+  const mcq = shuffle(mcqW).map((w, i) => {
+    const t = HARD[i % HARD.length];
+    if (t === 'sent_sa') return w.ex ? sentSynAnt(w, pool) : makeExamQuestion(w, 'def2w', pool);
+    return makeExamQuestion(w, t, pool);
+  });
+  const typed = shuffle(typedW).map((w, i) => makeExamQuestion(w, ADV_TYPES[i % ADV_TYPES.length], pool));
+  startQuiz({ mode: 'stage', ch: Number(ch), list: words, questions: [...mcq, ...typed], _round1: mcq.length });
+}
+
+const qSecs = q => quiz.mode === 'stage' ? (CONFIG.STAGE_EXAM.SECS || 30)
+  : q.type === 'match' ? (CONFIG.EXAM_SECS.match || 30) : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid;
+const chapterName = ch => (content.chapters[ch] || '').split('—')[0].trim() || tr('ধাপ ', 'Stage ') + ch;
+
 /** ১৫টি মেলানো প্রশ্ন: প্রতিটায় ৪টি শব্দ, শব্দগুলো ঘুরে ঘুরে ভিন্ন ভিন্ন জোড়ায় আসে */
 function matchRounds(words, rounds) {
   const out = [];
@@ -289,7 +315,7 @@ function makeExamQuestion(w, type, pool) {
 function startQTimer() {
   stopTimer();
   const q = quiz.questions[quiz.i];
-  quiz.qTotal = quiz.qLeft = (q.type === 'match' ? (CONFIG.EXAM_SECS.match || 30) : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid);
+  quiz.qTotal = quiz.qLeft = qSecs(q);
   const t0 = Date.now();
   timerId = setInterval(() => {
     quiz.qLeft = Math.max(0, quiz.qTotal - (Date.now() - t0) / 1000);
@@ -334,12 +360,14 @@ export function startQuiz(o) {
     questions = [...matches, ...shuffle(mid), ...shuffle(adv)];
     o._round1 = matches.length + mid.length;
   }
+  else if (o.mode === 'stage') questions = o.questions;
   else questions = o.list.map((w, i) => makeQuestion(w, QUESTION_TYPES[i % 4], pool));
 
-  quiz = { ...o, units: questions.reduce((a, q) => a + (q.weight || 1), 0), questions: o.mode === 'exam' ? questions : shuffle(questions), i: 0, score: 0, answered: false, wrongs: [], timeBonus: 0 };
-  quiz.timed = o.mode === 'exam' || (o.mode === 'review' && !!(o.srsLesson || o.srsBatch));
+  const ordered = o.mode === 'exam' || o.mode === 'stage';
+  quiz = { ...o, units: questions.reduce((a, q) => a + (q.weight || 1), 0), questions: ordered ? questions : shuffle(questions), i: 0, score: 0, answered: false, wrongs: [], timeBonus: 0 };
+  quiz.timed = ordered || (o.mode === 'review' && !!(o.srsLesson || o.srsBatch));
   if (o.srsBatch) quiz.tally = {};   // প্রতি প্রশ্নে টাইমার
-  if (o.mode === 'exam') { quiz.breakAt = o._round1 || o.list.length; quiz.breakShown = false; }
+  if (ordered) { quiz.breakAt = o._round1 || o.list.length; quiz.breakShown = false; }
   if (o.boss) {
     quiz.hearts = quiz.maxHearts = CONFIG.BOSS_HEARTS || 3;
     quiz.bossIc = (BOSS[lessonByNo(o.n)?.ch] || BOSS[1]);
@@ -347,14 +375,14 @@ export function startQuiz(o) {
   draw();
 }
 
-const backRoute = () => quiz.srsLesson || quiz.srsBatch ? 'daily' : quiz.mode === 'synant' ? 'lesson-' + quiz.n : quiz.n ? 'lesson-' + quiz.n : 'review';
+const backRoute = () => quiz.mode === 'stage' ? 'stage-' + quiz.ch : quiz.srsLesson || quiz.srsBatch ? 'daily' : quiz.mode === 'synant' ? 'lesson-' + quiz.n : quiz.n ? 'lesson-' + quiz.n : 'review';
 const TITLES = { sentence: 'Use in a Sentence', exam: 'পরীক্ষা', review: 'রিভিশন কুইজ', synant: '⇄ সমার্থক ও বিপরীতার্থক' };
 
 function draw() {
   const q = quiz.questions[quiz.i];
   if (!q) return finished();
-  if (quiz.mode === 'exam' && quiz.i === quiz.breakAt && !quiz.breakShown) return drawBreak();
-  const title = quiz.mode === 'exam' ? `Lesson ${quiz.n} · পরীক্ষা` : TITLES[quiz.mode];
+  if ((quiz.mode === 'exam' || quiz.mode === 'stage') && quiz.i === quiz.breakAt && !quiz.breakShown) return drawBreak();
+  const title = quiz.mode === 'exam' ? `Lesson ${quiz.n} · পরীক্ষা` : quiz.mode === 'stage' ? `🏁 ${tr('ধাপ', 'Stage')} ${quiz.ch} · ${tr('ফাইনাল পরীক্ষা', 'Final Exam')}` : TITLES[quiz.mode];
   const N = quiz.units;
   render(`<button class="bk" data-action="quiz.leave">← ফিরে যান</button>
   ${quiz.boss ? `<div class="boss-arena">
@@ -363,11 +391,11 @@ function draw() {
         <div class="boss-hp"><i style="width:${(1 - quiz.score / N) * 100}%"></i></div>
         <div class="boss-hearts">${'❤️'.repeat(quiz.hearts)}${'🖤'.repeat(quiz.maxHearts - quiz.hearts)}</div></div>
     </div>` : `<h1 class="center">${title}</h1>`}
-  ${quiz.timed ? `<div class="ex-round ${q.adv ? 'adv' : 'mid'}">${quiz.mode === 'review' ? (q.adv ? tr('রিভিশন · অ্যাডভান্সড (টাইপ)', 'Review · Advanced (type)') : tr('রিভিশন · কঠিন', 'Review · Hard')) : q.adv ? tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced') : q.type === 'match' ? tr('ধাপ ১ · শব্দ–সংজ্ঞা মেলানো', 'Part 1 · Match words to meanings') : quiz.n <= (CONFIG.NEW_BOSS_MAX || 0) && quiz.boss ? tr('ধাপ ২ · বাক্যে ব্যবহার', 'Part 2 · Use in a sentence') : tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}<span class="qt">⏱ <b id="qt-text">${q.type === 'match' ? (CONFIG.EXAM_SECS.match || 30) : q.adv ? CONFIG.EXAM_SECS.adv : CONFIG.EXAM_SECS.mid}</b>s</span></div>
+  ${quiz.timed ? `<div class="ex-round ${q.adv ? 'adv' : 'mid'}">${quiz.mode === 'stage' ? (q.adv ? tr('রাউন্ড ২ · অ্যাডভান্সড (টাইপ)', 'Round 2 · Advanced (type)') : tr('রাউন্ড ১ · কঠিন', 'Round 1 · Hard')) : quiz.mode === 'review' ? (q.adv ? tr('রিভিশন · অ্যাডভান্সড (টাইপ)', 'Review · Advanced (type)') : tr('রিভিশন · কঠিন', 'Review · Hard')) : q.adv ? tr('রাউন্ড ২ · অ্যাডভান্সড', 'Round 2 · Advanced') : q.type === 'match' ? tr('ধাপ ১ · শব্দ–সংজ্ঞা মেলানো', 'Part 1 · Match words to meanings') : quiz.n <= (CONFIG.NEW_BOSS_MAX || 0) && quiz.boss ? tr('ধাপ ২ · বাক্যে ব্যবহার', 'Part 2 · Use in a sentence') : tr('রাউন্ড ১ · ইন্টারমিডিয়েট', 'Round 1 · Intermediate')}<span class="qt">⏱ <b id="qt-text">${qSecs(q)}</b>s</span></div>
      <div class="tbar qtbar"><i id="qt-bar" style="width:100%"></i></div>` : ''}
   <div class="cnt">${tr('প্রশ্ন', 'Question')} ${quiz.i + 1} / ${quiz.questions.length} · ${tr('সঠিক', 'Correct')} ${quiz.score}${quiz.units !== quiz.questions.length ? ' / ' + quiz.units : ''}</div>
   <div class="qcard">
-    ${q.w._carry ? '<span class="carry-tag">🔁 আগের ভুল শব্দ</span>' : ''}
+    ${q.w._carry ? '<span class="carry-tag">🔁 আগের ভুল শব্দ</span>' : ''}${quiz.mode === 'stage' && q.w._weak ? `<span class="carry-tag weak-tag">🎯 ${tr('তোমার দুর্বল শব্দ', 'Your weak word')}</span>` : ''}
     ${q.prompt}
     ${q.type === 'match' ? matchHtml(q) : q.input ? `<div class="ex-type"><input id="ex-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${tr('এখানে টাইপ করুন…', 'Type here…')}">
         <button class="btn p" data-action="quiz.type">${tr('জমা দিন', 'Submit')}</button></div>`
@@ -463,14 +491,17 @@ function afterAnswer(correct) {
 
 function drawBreak() {
   stopTimer();
+  const secs = quiz.mode === 'stage' ? CONFIG.STAGE_EXAM.SECS : CONFIG.EXAM_SECS.adv;
+  const passPct = Math.round((quiz.mode === 'stage' ? CONFIG.STAGE_EXAM.PASS : CONFIG.PASS_MARK) * 100);
+  const left = quiz.questions.length - quiz.breakAt;
   const N = quiz.breakAt, pct = Math.round(quiz.score / N * 100);
   render(`<button class="bk" data-action="quiz.leave">← ফিরে যান</button>
   <div class="qcard center g-intro">
     <div class="emoji-xl">⚡</div>
     <h1>${tr('রাউন্ড ১ শেষ', 'Round 1 done')} — ${quiz.score}/${N} (${pct}%)</h1>
-    <p>${tr(`এবার <b>রাউন্ড ২ · অ্যাডভান্সড</b>: কোনো অপশন নেই, শব্দটা নিজে <b>টাইপ</b> করতে হবে। প্রতি প্রশ্নে মাত্র <b>${CONFIG.EXAM_SECS.adv} সেকেন্ড</b>।`,
-      `Now <b>Round 2 · Advanced</b>: no options — <b>type</b> the word yourself. Only <b>${CONFIG.EXAM_SECS.adv} seconds</b> per question.`)}</p>
-    <p class="tbn">${tr(`পাস করতে দুই রাউন্ড মিলিয়ে ${Math.round(CONFIG.PASS_MARK * 100)}% লাগবে।`, `You need ${Math.round(CONFIG.PASS_MARK * 100)}% across both rounds to pass.`)}</p>
+    <p>${tr(`এবার <b>রাউন্ড ২ · অ্যাডভান্সড</b>${quiz.mode === 'stage' ? ` (${left}টি প্রশ্ন — তোমার সবচেয়ে দুর্বল শব্দগুলো)` : ''}: কোনো অপশন নেই, শব্দটা নিজে <b>টাইপ</b> করতে হবে। প্রতি প্রশ্নে মাত্র <b>${secs} সেকেন্ড</b>।`,
+      `Now <b>Round 2 · Advanced</b>: no options — <b>type</b> the word yourself. Only <b>${secs} seconds</b> per question.`)}</p>
+    <p class="tbn">${tr(`পাস করতে দুই রাউন্ড মিলিয়ে ${passPct}% লাগবে।`, `You need ${passPct}% across both rounds to pass.`)}</p>
     <div class="ctrl"><button class="btn g lg" data-action="quiz.round2">⚔️ ${tr('রাউন্ড ২ শুরু', 'Start Round 2')}</button></div>
   </div>`);
 }
@@ -509,7 +540,7 @@ function settle(correct, el, { ev, given, timeout } = {}) {
     if (quiz.timed && quiz.qTotal) quiz.timeBonus += quiz.qLeft / quiz.qTotal;
     // বস ব্যাটলে প্রতি উত্তরে পয়েন্ট নেই (পাস করলে একসাথে); ঝালাইয়ে +১; অন্য অনুশীলনে +১ (দৈনিক সীমা)
     if (quiz.srsBatch || quiz.srsLesson) addPoints(CONFIG.POINTS.REVIEW_CORRECT, ev);
-    else if (quiz.mode !== 'exam') earnPractice(CONFIG.POINTS.PRACTICE_CORRECT, ev);
+    else if (quiz.mode !== 'exam' && quiz.mode !== 'stage') earnPractice(CONFIG.POINTS.PRACTICE_CORRECT, ev);
     if (quiz.mode === 'review' || w._carry) markRight(w.word);
     if (quiz.tally && w._rn) { const t = quiz.tally[w._rn] = quiz.tally[w._rn] || [0, 0]; t[0]++; t[1]++; }
     fb.innerHTML = `✅ সঠিক! ${q.type === 'sent_sa' && q.fill.toLowerCase() !== w.word.toLowerCase() ? `<b class="serif">${esc(q.fill)}</b> ≈ ` : ''}<b class="serif">${esc(w.word)}</b> = ${esc(w.bn)}${q.explainSA ? synAntHtml(w, { compact: true }) : ''}`;
@@ -601,19 +632,49 @@ function finished() {
       save();
       confetti();
       const got = earnOnce(`L${quiz.n}.boss`, CONFIG.POINTS.BOSS_PASS) + earnBest(`L${quiz.n}.bossGrade`, bossBonus(pct));
-      const nx = nextLesson(quiz.n);
+      let nx = nextLesson(quiz.n);
+      const gate = nx ? stageLockFor(nx.n) : null;   // ধাপের শেষ লেসন: আগে ধাপের ফাইনাল পরীক্ষা
+      if (gate != null) nx = null;
       extra = bossLine + `<h2>${quiz.boss ? quiz.bossIc[0] + ' ' + tr('বস পরাজিত!', 'Boss defeated!') : '🎉'} অভিনন্দন! আপনি পাস করেছেন${got ? ` — +${got} ⭐` : ''}</h2>
                ${nx ? `<p>🔓 Lesson ${nx.n} এখন খুলে গেছে!</p>` : ''}
+               ${gate != null ? `<p>🏁 ${tr(`ধাপ ${gate}-এর সব লেসন শেষ হলে <b>ধাপের ফাইনাল পরীক্ষা</b> খুলবে — ${Math.round(CONFIG.STAGE_EXAM.PASS * 100)}% পেলে পরের ধাপ শুরু।`, `When all lessons of stage ${gate} are passed, the stage final exam opens.`)}</p>` : ''}
                ${first ? `<p>🔁 কাল এই লেসনটা আবার রিভিশনে আসবে (তারপর ৩, ৭, ১৪, ৩০, ৬০ ও ১২০ দিন পর) — <a href="#daily">আজকের রুটিন</a> দেখুন।</p>` : ''}`;
       buttons = `<button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-board">🏆 ${tr('লিডারবোর্ড', 'Leaderboard')}</button>
                  <button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-duel">⚔️ ${tr('বন্ধুকে চ্যালেঞ্জ', 'Challenge a friend')}</button>`
-        + (nx ? `<button class="btn p" data-action="nav.go" data-to="lesson-${nx.n}">Lesson ${nx.n} শুরু করুন →</button>` : '');
+        + (nx ? `<button class="btn p" data-action="nav.go" data-to="lesson-${nx.n}">Lesson ${nx.n} শুরু করুন →</button>`
+          : gate != null ? `<button class="btn p" data-action="nav.go" data-to="stage-${gate}">🏁 ${tr('ধাপের ফাইনাল পরীক্ষা', 'Stage final exam')} →</button>` : '');
     } else {
       save();
       extra = bossLine + `<h2>${quiz.boss ? quiz.bossIc[0] + ' ' + tr('বস এবার জিতে গেল।', 'The boss won this time.') + ' ' : ''}${outOfHearts ? tr('৩টি ❤️-ই শেষ — আবার টেস্ট দিতে হবে।', 'All 3 hearts lost — take the test again.') : `আরেকটু চেষ্টা! পাস করতে ${Math.round(CONFIG.PASS_MARK * 100)}% লাগবে।`}</h2>
                <p>ভুল শব্দগুলো রিভিশনে যোগ হয়েছে। ফ্লাশকার্ডে একবার দেখে আবার পরীক্ষা দিন।</p>`;
       buttons = `<button class="btn" data-action="nav.go" data-to="lesson-${quiz.n}-flash">ফ্লাশকার্ড দেখুন</button>
                  <button class="btn p" data-action="nav.go" data-to="lesson-${quiz.n}-boss">👹 আবার লড়াই করুন</button>`;
+    }
+  }
+
+  if (quiz.mode === 'stage') {
+    markDayActive();
+    const ch = quiz.ch, S = stageProgress(ch);
+    S.tries = (S.tries || 0) + 1;
+    if (pct > (S.best || 0)) S.best = pct;
+    const passPct = Math.round(CONFIG.STAGE_EXAM.PASS * 100);
+    const nc = nextChapter(ch), first = nc != null ? firstLessonOf(nc) : null;
+    if (pct >= passPct) {
+      S.passed = true;
+      save();
+      confetti();
+      const got = earnOnce(`S${ch}.pass`, CONFIG.POINTS.STAGE_PASS) + earnBest(`S${ch}.grade`, stageBonus(pct));
+      extra = `<h2>🏁 ${tr(`ধাপ ${ch} — ${chapterName(ch)} সম্পন্ন! অভিনন্দন`, `Stage ${ch} complete! Congratulations`)}${got ? ` — +${got} ⭐` : ''}</h2>`
+        + (first ? `<p>🔓 ${tr(`পরের ধাপ <b>${esc(chapterName(nc))}</b> খুলে গেছে — Lesson ${first.n} থেকে শুরু।`, `The next stage is open — start with Lesson ${first.n}.`)}</p>`
+          : `<p>🏆 ${tr('সব ধাপ শেষ — পুরো কোর্স জয় করেছ!', 'All stages done — you conquered the whole course!')}</p>`);
+      buttons = first ? `<button class="btn p" data-action="nav.go" data-to="lesson-${first.n}">Lesson ${first.n} ${tr('শুরু করুন', 'start')} →</button>`
+        : `<button class="btn p" data-action="nav.go" data-to="home">${tr('ড্যাশবোর্ডে ফিরুন', 'Back to dashboard')}</button>`;
+    } else {
+      save();
+      extra = `<h2>${tr(`আরেকটু! ধাপ পার হতে ${bnNum(passPct)}% লাগবে।`, `Almost! You need ${passPct}% to clear the stage.`)}</h2>
+        <p>${tr('ভুল হওয়া শব্দগুলো রিভিশনে গেছে। সেগুলো ঝালাই করে আবার পরীক্ষা দাও — পরের বার এই দুর্বল শব্দগুলোই বেশি আসবে।', 'Your wrong words went to revision. Revise them and try again — they will come up more next time.')}</p>`;
+      buttons = `<button class="btn" data-action="nav.go" data-to="review-cards">🔖 ${tr('ভুল শব্দ ঝালাই', 'Revise wrong words')}</button>
+        <button class="btn p" data-action="nav.go" data-to="stage-${ch}-go">🔁 ${tr('আবার পরীক্ষা দিন', 'Take the exam again')}</button>`;
     }
   }
 

@@ -5,13 +5,15 @@
           ২) preview মোড  → সব খোলা
           ৩) পেইড অধ্যায় কেনা না থাকলে → 💳 কিনতে হবে (PAYWALL চালু থাকলে)
           ৪) আগের লেসনের পরীক্ষায় PASS_MARK (৬০%) পেলে পরের লেসন খোলে
-          ৫) লেসনের ভেতরে ধাপগুলো ক্রমানুসারে খোলে
+          ৫) নতুন ধাপের (লেভেলের) প্রথম লেসন খোলে আগের ধাপের ফাইনাল পরীক্ষায় পাস করলে
+          ৬) লেসনের ভেতরে ধাপগুলো ক্রমানুসারে খোলে
    ========================================================== */
 import { CONFIG } from '../config.js';
-import { hash } from './utils.js';
+import { hash, bnNum } from './utils.js';
 import { lessonProgress } from './store.js';
 import { content, prevLesson } from './data.js';
 import { auth } from './auth.js';
+import { stageLockFor, stageExamReady as stageLessonsPassed } from './stage.js';
 
 const OWNER_FLAG = 'wordsmith.owner';
 
@@ -58,8 +60,21 @@ export function needsPurchase(chapter) {
 export function isLessonOpen(n) {
   if (unrestricted()) return true;
   const prev = prevLesson(n);
-  return !prev || lessonProgress(prev.n).passed;
+  if (prev && !lessonProgress(prev.n).passed) return false;
+  return stageLockFor(n) == null;
 }
+
+/** তালার কারণ (টোস্টে দেখানোর জন্য) */
+export function lockMessage(n) {
+  const ch = unrestricted() ? null : stageLockFor(n);
+  const prev = prevLesson(n);
+  if (ch != null && (!prev || lessonProgress(prev.n).passed))
+    return `🔒 আগে ধাপ ${bnNum(ch)}-এর ফাইনাল পরীক্ষায় ${bnNum(Math.round(CONFIG.STAGE_EXAM.PASS * 100))}% পেতে হবে`;
+  return `🔒 আগের লেসনের পরীক্ষায় ${Math.round(CONFIG.PASS_MARK * 100)}% পেলে খুলবে`;
+}
+
+/** ধাপের ফাইনাল পরীক্ষা খোলা? (মালিক/প্রিভিউতে সবসময়) */
+export const isStageExamOpen = ch => unrestricted() || stageLessonsPassed(ch);
 
 /** উদাহরণ ধাপ শেষ? আগে থেকে গেম খেলে ফেলা ছাত্রদের অগ্রগতি যেন আটকে না যায় */
 /** নতুন ফরম্যাটের লেসন (সব লেসন): বোমা গেম নেই, নতুন বস, অপশনাল সমার্থক/বিপরীতার্থক পরীক্ষা */
